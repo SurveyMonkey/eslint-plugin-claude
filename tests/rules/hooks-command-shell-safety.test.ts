@@ -349,6 +349,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `}` in a word is text. A `}` after a word is an argument, so it is text too. bash
       // 5.3.9 prints `[}` here, then `a b]`.
       `echo "\${ echo a} $X; }"`,
+      `echo "\${ a} $X; }"`,
       `echo "\${ echo }; echo $X; }"`,
       `echo "\${ echo a }; echo $X; }"`,
       `echo "\${ echo $(echo a) }; echo $X; }"`,

@@ -171,16 +171,12 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
       if (/[;&|\n)]/.test(char)) {
         command = true
         word = undefined
-        previous = undefined
       } else if (/\s/.test(char)) {
         if (word !== undefined) {
           command = BEFORE_BRACE.has(word) || previous === 'function'
           previous = word
           word = undefined
         }
-      } else if (/[<>]/.test(char)) {
-        command = false
-        word = undefined
       } else if (word !== undefined) {
         word += char
       } else if (command) {
