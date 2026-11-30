@@ -29,16 +29,14 @@ The rule reads managed files only. It skips a hidden drop-in in `managed-setting
 Setting any of `environment`, `allow`, `soft_deny` or `hard_deny` without `"$defaults"` replaces the whole default list
 of that section.[^override] The loss differs by list:
 
-- `soft_deny`: every built-in soft block rule, including force push, `curl | bash`, production deploys, and auto-mode bypass.[^override]
-- `hard_deny`: the built-in data exfiltration rule.[^override]
+- `soft_deny`: the built-in soft block rules.[^override]
+- `hard_deny`: the built-in `hard_deny` rules.[^override]
 - `environment`: the built-in context, trust and sensitivity slots.[^trusted]
 - `allow`: the built-in exceptions to the soft block rules.[^override]
 
-The Danger block of the docs names the `soft_deny` and `hard_deny` loss. Its first sentence covers all four lists. Claude
-Code writes the `environment` list of its own draft with no `"$defaults"`, so a managed copy of that draft is reported.
+The Caution block of the docs says to include `"$defaults"` in every list you set.[^override]
 
-The rule reports the array that has no `"$defaults"` entry. An empty array has none, so the rule reports it. The docs say
-to leave out `"$defaults"` only to own the whole list.[^override] The rule gives a warning for that choice.
+The rule reports the array that has no `"$defaults"` entry. An empty array has none, so the rule reports it.
 
 ### Scope
 

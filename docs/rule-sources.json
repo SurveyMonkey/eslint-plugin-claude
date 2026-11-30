@@ -4742,6 +4742,11 @@
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
+      "heading": "Fields",
+      "hash": "a933f82a8a0dc4681dcfeeeef76362c7c79654720c11e951683a7c88ca93609a"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "Directory listing fields",
       "hash": "cbbcf882b385d4f312893ea72dc4fadc148b2a357582bc72762be40a22e37c50"
     }
