@@ -370,7 +370,14 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) { echo a; };; esac; echo $X; }"`,
       `echo "\${ f() { echo a; }; f; echo $X; }"`,
       `echo "\${ function f { echo a; }; f; echo $X; }"`,
+      `echo "\${ if { true; }; then echo $X; fi; }"`,
+      `echo "\${ if false; then :; else { true; }; echo $X; fi; }"`,
+      `echo "\${ if false; then :; elif { true; }; then echo $X; fi; }"`,
+      `echo "\${ while { false; }; do :; done; echo $X; }"`,
+      `echo "\${ until { true; }; do :; done; echo $X; }"`,
       `echo "\${ { { true; } }; echo $X; }"`,
+      // In a `[[ ]]` test, a reserved word is text.
+      `echo "\${ [[ then ]] && { true; }; echo $X; }"`,
       `echo "\${ echo \${ { true; }; }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
       `echo "\${ echo \${1:-$(echo } })} $X; }"`,
@@ -418,6 +425,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `{` with no blank after it, or in an expansion, opens no group.
       `echo "\${ {a,b}; }" $X`,
       `echo "\${ echo \${1:-;{ }; }" $X`,
+      // A `}` after `fi`, `esac` or `]]` ends the substitution. bash 5.3.9 prints `[][a][b]`.
+      `echo "\${ if true; then :; fi }" $X`,
+      `echo "\${ case a in a) :;; esac }" $X`,
+      `echo "\${ [[ a ]] }" $X`,
+      `echo "\${ [[ a && then ]] }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }

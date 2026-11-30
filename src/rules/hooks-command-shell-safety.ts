@@ -69,7 +69,6 @@ const BEFORE_BRACE = new Set([
   'esac',
   '!',
   'time',
-  ']]',
   'function',
 ])
 
@@ -112,6 +111,8 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
   let command = true
   let word: string | undefined
   let previous: string | undefined
+  // True in a `[[ ]]` test. There, the reader reads each word, to find the `]]`.
+  let test = false
   for (let i = open + 1; i < text.length; i++) {
     const char = text.charAt(i)
     const before: boolean = boundary
@@ -172,14 +173,20 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
         command = true
         word = undefined
       } else if (/\s/.test(char)) {
-        if (word !== undefined) {
+        // A blank after a blank, or after a word that is not reserved, keeps `command`.
+        if (word !== undefined && test) {
+          // In a `[[ ]]` test, only the `]]` word matters. A `}` can come after it.
+          command = word === ']]'
+          test = !command
+        } else if (word !== undefined) {
           command = BEFORE_BRACE.has(word) || previous === 'function'
-          previous = word
-          word = undefined
+          test = word === '[['
         }
+        previous = word ?? previous
+        word = undefined
       } else if (word !== undefined) {
         word += char
-      } else if (command) {
+      } else if (command || test) {
         word = char
         command = false
       }
