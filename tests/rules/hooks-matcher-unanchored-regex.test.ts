@@ -72,6 +72,13 @@ describe(`${name}: the report`, () => {
     )
     expect(message?.message).toContain('so it also matches ListAgents, NotebookEdit.')
   })
+
+  it('lists the skill and plugin tools', () => {
+    const [message] = lintJson(name, settings(hooks('PreToolUse', [], 'Skill.*')), FILES.project)
+    expect(message?.message).toContain(
+      'so it also matches ListSkills, SearchSkills, SuggestSkills.',
+    )
+  })
 })
 
 describe(`${name}: the silent cases`, () => {
