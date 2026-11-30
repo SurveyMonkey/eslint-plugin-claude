@@ -8,6 +8,10 @@ import { describe, expect, it } from 'vitest'
 import { SANDBOX_SHAPES, type Shape } from '../src/data/sandbox-keys.ts'
 import { hasInvalidSandboxValue } from '../src/sandbox-values.ts'
 
+/** True for `credentials` and each key below it. The check uses the same test. */
+const isCredentials = (key: string): boolean =>
+  key === 'sandbox.credentials' || key.startsWith('sandbox.credentials.')
+
 /** The types of `shape` and of each field below it. */
 const typesOf = (shape: Shape): string[] => [
   shape.type,
@@ -20,6 +24,7 @@ describe('hasInvalidSandboxValue', () => {
     const sandbox = {
       enabled: true,
       excludedCommands: ['git'],
+      bwrapPath: '/usr/bin/bwrap',
       ripgrep: { command: 'rg', args: null },
       ignoreViolations: { '*': ['/tmp'] },
       filesystem: { allowWrite: ['/a'], disabled: false },
@@ -91,13 +96,13 @@ describe('hasInvalidSandboxValue', () => {
       'absolutePath',
     ]
     const types = Object.entries(SANDBOX_SHAPES)
-      .filter(([key]) => !key.startsWith('sandbox.credentials'))
+      .filter(([key]) => !isCredentials(key))
       .flatMap(([, shape]) => typesOf(shape))
     expect(types.filter((type) => !read.includes(type))).toEqual([])
     // The walk reaches the fields of an object and the item of a list: below `credentials`, it
     // finds the other types.
     const below = Object.entries(SANDBOX_SHAPES)
-      .filter(([key]) => key.startsWith('sandbox.credentials'))
+      .filter(([key]) => isCredentials(key))
       .flatMap(([, shape]) => typesOf(shape))
     expect(below).toEqual(expect.arrayContaining(['list', 'enum', 'envName']))
   })
