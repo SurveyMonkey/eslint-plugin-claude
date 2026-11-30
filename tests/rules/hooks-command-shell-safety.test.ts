@@ -378,6 +378,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ { { true; } }; echo $X; }"`,
       // In a `[[ ]]` test, a reserved word is text.
       `echo "\${ [[ then ]] && { true; }; echo $X; }"`,
+      `echo "\${ [[ a ]]; if { true; }; then echo $X; fi; }"`,
+      `echo "\${ function  f { true; }; echo $X; }"`,
       `echo "\${ echo \${ { true; }; }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
       `echo "\${ echo \${1:-$(echo } })} $X; }"`,

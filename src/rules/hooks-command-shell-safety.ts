@@ -169,10 +169,7 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
       i = closingParen(text, i)
     } else {
       boundary = /[\s;|&<>]/.test(char)
-      if (/[;&|\n)]/.test(char)) {
-        command = true
-        word = undefined
-      } else if (/\s/.test(char)) {
+      if (/[\s;&|)]/.test(char)) {
         // A blank after a blank, or after a word that is not reserved, keeps `command`.
         if (word !== undefined && test) {
           // In a `[[ ]]` test, only the `]]` word matters. A `}` can come after it.
@@ -184,6 +181,8 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
         }
         previous = word ?? previous
         word = undefined
+        // A command can start after `;`, `&`, `|`, a new line and a `)`.
+        command ||= /[;&|\n)]/.test(char)
       } else if (word !== undefined) {
         word += char
       } else if (command || test) {
