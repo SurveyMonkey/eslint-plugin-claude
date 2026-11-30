@@ -42,8 +42,15 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       { code: '# C\n', filename: `.claude/commands/${id}.md`, options: [{ allow: [id] }] },
       { code: named(id), filename: inFolder('s'), options: [{ allow: [id] }] },
     ]),
+    {
+      code: named('clear'),
+      filename: inFolder('ship-local'),
+      options: [{ allow: ['ship-local'] }],
+    },
     // The match is exact, and a command in a subfolder has a name with `:`.
     { code: bare, filename: inFolder('Ship') },
+    { code: bare, filename: inFolder('ship-it') },
+    { code: named('steward-notes'), filename: inFolder('s') },
     { code: named('Steward'), filename: inFolder('s') },
     { code: '# C\n', filename: '.claude/commands/ns/ship.md' },
     // A plugin skill and a plugin command have the namespace `plugin:name`.
@@ -185,11 +192,29 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       filename: `.claude/commands/${command}.md`,
       errors: [{ messageId: 'notLoaded' as const, data: { name: command } }],
     })),
-    // A `name` field with one of these names does not load either, whatever the folder.
+    // A `name` field with one of these names does not take. The folder `s` still invokes the
+    // skill (skills.md, How a skill gets its command name).
     ...['ship', 'ship-local', 'steward'].map((field) => ({
       code: named(field),
       filename: inFolder('s'),
-      errors: [{ messageId: 'notLoaded' as const, data: { name: field }, line: 2, column: 7 }],
+      errors: [
+        { messageId: 'notTaken' as const, data: { name: field, folder: 's' }, line: 2, column: 7 },
+      ],
+    })),
+    {
+      code: named('ship'),
+      filename: inFolder('clear'),
+      errors: [
+        { messageId: 'builtIn', data: { name: 'clear' }, line: 1, column: 1 },
+        { messageId: 'notTaken', data: { name: 'ship', folder: 'clear' }, line: 2, column: 7 },
+      ],
+    },
+    // Claude Code does not load a skill in the folder `ship`, so the folder does not invoke it.
+    // The `name` field gets no report, also when `allow` silences the folder.
+    ...['clear', 'batch', 'steward'].map((field) => ({
+      code: named(field),
+      filename: inFolder('ship'),
+      errors: [{ messageId: 'notLoaded' as const, data: { name: 'ship' }, line: 1, column: 1 }],
     })),
     // The folder and the `name` field give one report, on the field.
     {

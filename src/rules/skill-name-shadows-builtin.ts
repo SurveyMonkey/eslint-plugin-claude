@@ -91,17 +91,15 @@ const rule: MarkdownRuleDefinition<{
         if (messageId !== null) {
           context.report({ loc: ownLoc, messageId, data: { name: escapeName(own) } })
         }
-        // A `name` field that is a name Claude Code owns does not take. A `name` field that is
-        // a name that Claude Code does not load gets the report of that name.
-        if (named && given !== own) {
-          const givenId = ownerOf(given)
-          if (givenId !== null) {
-            context.report({
-              loc: fm.at(field.valueStart, field.valueEnd),
-              messageId: givenId === 'notLoaded' ? 'notLoaded' : 'notTaken',
-              data: { name: escapeName(given), folder: escapeName(own) },
-            })
-          }
+        // A `name` field that is a name Claude Code owns does not take, and the folder still
+        // invokes the skill. Claude Code does not load a skill whose folder is in
+        // `NOT_LOADED_SKILLS`, so the folder does not invoke it, and the field gets no report.
+        if (named && given !== own && !NOT_LOADED_SKILLS.includes(own) && ownerOf(given) !== null) {
+          context.report({
+            loc: fm.at(field.valueStart, field.valueEnd),
+            messageId: 'notTaken',
+            data: { name: escapeName(given), folder: escapeName(own) },
+          })
         }
       },
     }
