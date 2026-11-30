@@ -40,8 +40,10 @@ function levelReference(line: string): string | undefined {
   return found.find((_, mark) => words.some((word) => word.includes(`${mark} ${mark}`)))
 }
 
-/** A `case` word in the place of a command. */
-const CASE = /(?:^|[;&|(\n])\s*case\s/
+/** A `case` word with an `in` word after it. A `case` command can come after a reserved word, such
+ *  as `then case` or `! case`. So the test does not look at the place of the word. It also finds a
+ *  text such as `echo case x in y`. Then the rule gives no report for the line. */
+const CASE = /(?:^|[\s;&|(){}!])case\s[\s\S]*?\sin\s/
 
 /** The text of each command substitution and backtick pair in `line`, at the level of `line`. A
  *  nested one is in the text of its outer one. Single quotes and comments hide a substitution.

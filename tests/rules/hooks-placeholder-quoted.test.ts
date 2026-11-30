@@ -173,6 +173,7 @@ describe(`${name}: a quoted placeholder`, () => {
       `echo 'a $(cat ${P}/a)`,
       `echo $(cat "${P}"/a) "${P}"`,
       `echo "\\$(cat ${P}/a)"`,
+      `echo "a" '$(cat ${P}/a)'`,
     ]) {
       expect(run(text), text).toEqual([])
     }
@@ -190,6 +191,14 @@ describe(`${name}: a quoted placeholder`, () => {
       `echo a \\\n# "$(cat ${P}/a)"`,
       `(# a "$(cat ${P}/a)"\ntrue)`,
       `(true)# "$(cat ${P}/a)"`,
+      `echo a;# "$(cat ${P}/a)"`,
+      `echo a|# "$(cat ${P}/a)"`,
+      `echo a&# "$(cat ${P}/a)"`,
+      `cat <#x "$(cat ${P}/a)"`,
+      `echo a >#x "$(cat ${P}/a)"`,
+      `echo a\t# "$(cat ${P}/a)"`,
+      `echo a\n# "$(cat ${P}/a)"`,
+      `echo "a" # $(cat ${P}/a)`,
     ]) {
       expect(run(text), text).toEqual([])
     }
@@ -203,10 +212,27 @@ describe(`${name}: a quoted placeholder`, () => {
     // The rule makes no report for the line, also when a placeholder has no quotes.
     expect(run(`echo "$(case x in a) cat ${P}/f;; esac)"`)).toEqual([])
     expect(run(`echo $(case x in a) cat ${P}/f;; esac)`)).toEqual([])
+    // bash 5.3.9 gives one word for each of these lines too. A case command can come after a
+    // separator or a reserved word.
+    for (const text of [
+      `echo "$(true && case x in a) cat "${P}"/f;; esac)"`,
+      `echo "$(true | case x in a) cat "${P}"/f;; esac)"`,
+      `echo "$( (case x in a) cat "${P}"/f;; esac) )"`,
+      `echo "$(true\ncase x in a) cat "${P}"/f;; esac)"`,
+      `echo "$(if true; then case x in a) cat "${P}"/f;; esac; fi)"`,
+      `echo "$(! case x in a) cat "${P}"/f;; esac)"`,
+      `echo "$({ case x in a) cat "${P}"/f;; esac; })"`,
+      `echo "$(for i in 1; do case x in a) cat "${P}"/f;; esac; done)"`,
+      `echo "$(time case x in a) cat "${P}"/f;; esac)"`,
+      `echo "$(case "a b" in a) cat "${P}"/f;; esac)"`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
     // A case command out of the substitution, or in a backtick pair, does not stop the rule.
     expect(run(`case x in a) cat ${P}/f;; esac; echo "$(pwd)"`)).toEqual(['unquoted'])
     expect(run(`echo "\`case x in a) cat ${P}/f;; esac\`"`)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
+    expect(run(`echo "$(casework ${P}/f)"`)).toEqual(['unquoted'])
   })
 
   it('is silent for a substitution that is too deep to read', () => {
@@ -243,6 +269,11 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       `echo a\\\n#"$(cat ${P}/a)"`,
       `echo "a # $(cat ${P}/a)"`,
       `echo hi # x\necho "$(cat ${P}/a)"`,
+      `echo 'x'"$(cat ${P}/a)"`,
+      `echo \\x#"$(cat ${P}/a)"`,
+      `echo $(true)#"$(cat ${P}/a)"`,
+      // bash removes one backslash of each pair in the backticks. So the quotes are text.
+      `echo \`cat \\\\"${P}\\\\"/a\``,
     ]) {
       expect(run(text), text).toEqual(['unquoted'])
     }
