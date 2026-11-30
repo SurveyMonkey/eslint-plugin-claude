@@ -105,8 +105,9 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
   // One item for each open brace.
   const levels: ('expansion' | 'group' | 'substitution')[] = []
   // `boundary` is true at the start of a word, for a comment. `command` is true where a reserved
-  // word can start. `word` holds a word that started where `command` was true, else undefined.
-  // A quote, a backslash or a `$` in a word makes it a word that is not reserved.
+  // word can start. `word` holds a word that started where `command` was true or in a `[[ ]]`
+  // test, else undefined. A quote, a backslash or a `$` in a word makes it a word that is not
+  // reserved. `previous` is the last word that `word` held.
   let boundary = true
   let command = true
   let word: string | undefined
@@ -170,7 +171,7 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
     } else {
       boundary = /[\s;|&<>]/.test(char)
       if (/[\s;&|)]/.test(char)) {
-        // A blank after a blank, or after a word that is not reserved, keeps `command`.
+        // The end of a word. With no `word`, a blank keeps `command`.
         if (word !== undefined && test) {
           // In a `[[ ]]` test, only the `]]` word matters. A `}` can come after it.
           command = word === ']]'

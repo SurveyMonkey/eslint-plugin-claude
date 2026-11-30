@@ -346,8 +346,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo $(echo }) $X; }"`,
       `echo "\${ (echo }); echo $X; }"`,
       `echo "\${ echo \${1:-<(echo } })} $X; }"`,
-      // A `}` in a word is text. A `}` after a word is an argument, so it is text too. bash
-      // 5.3.9 prints `[}` here, then `a b]`.
+      // A `}` in a word is text. A `}` after a word is an argument, so it is text too. For
+      // `echo }; echo $X`, bash 5.3.9 prints `[}`, then `a b]`.
       `echo "\${ echo a} $X; }"`,
       `echo "\${ a} $X; }"`,
       `echo "\${ echo }; echo $X; }"`,
@@ -370,6 +370,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) { echo a; };; esac; echo $X; }"`,
       `echo "\${ f() { echo a; }; f; echo $X; }"`,
       `echo "\${ function f { echo a; }; f; echo $X; }"`,
+      `echo "\${ function  f { true; }; echo $X; }"`,
       `echo "\${ if { true; }; then echo $X; fi; }"`,
       `echo "\${ if false; then :; else { true; }; echo $X; fi; }"`,
       `echo "\${ if false; then :; elif { true; }; then echo $X; fi; }"`,
@@ -379,7 +380,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // In a `[[ ]]` test, a reserved word is text.
       `echo "\${ [[ then ]] && { true; }; echo $X; }"`,
       `echo "\${ [[ a ]]; if { true; }; then echo $X; fi; }"`,
-      `echo "\${ function  f { true; }; echo $X; }"`,
+      // A group can start a nested substitution of commands.
       `echo "\${ echo \${ { true; }; }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
       `echo "\${ echo \${1:-$(echo } })} $X; }"`,
