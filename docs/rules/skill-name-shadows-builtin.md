@@ -48,8 +48,8 @@ case. The lists leave out these names:
   supported setup. `/verify` records its recipe in `.claude/skills/verify/SKILL.md`. From v2.1.286,
   Claude Code runs a skill with either name before a commit, except for changes to docs or tests.
 
-A skill or command with the name `ship`, `ship-local` or `steward` gets the message `notLoaded`.
-Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
+A skill folder or a command file with the name `ship`, `ship-local` or `steward` gets the message
+`notLoaded`. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
 `/steward` runs instead.[^resolve] The table of that section is about a folder or a file name.
 A `name` field with one of these names gets the message `notTaken`, as a later paragraph shows.
 The set `NOT_LOADED_SKILLS` in `src/data/command-names.ts` holds these names. The option `allow`

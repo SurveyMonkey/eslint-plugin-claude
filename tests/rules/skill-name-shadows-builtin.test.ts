@@ -210,7 +210,7 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       ],
     },
     // Claude Code does not load a skill in the folder `ship`, so the folder does not invoke it.
-    // The `name` field gets no report, also when `allow` silences the folder.
+    // The `name` field gets no report. A valid case shows the same when `allow` silences the folder.
     ...['clear', 'batch', 'steward'].map((field) => ({
       code: named(field),
       filename: inFolder('ship'),
