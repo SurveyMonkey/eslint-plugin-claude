@@ -55,7 +55,7 @@ function append(into: string[], from: readonly string[]): void {
 }
 
 /** A reserved word after which bash reads a `{` or a `}` as a reserved word too (bash 5.3.9 probe).
- *  After `function`, the name comes first. */
+ *  After `function` and `coproc`, a name can come first. After `time`, an option can come first. */
 const BEFORE_BRACE = new Set([
   'if',
   'then',
@@ -70,7 +70,12 @@ const BEFORE_BRACE = new Set([
   '!',
   'time',
   'function',
+  'coproc',
 ])
+
+/** The value of `word` in `closingBrace` for a word that holds a quote, a backslash or a `$`. Such
+ *  a word is not a reserved word. A blank ends each word, so no word starts with a blank. */
+const PLAIN = ' '
 
 /** The index of the `'` that ends the ANSI-C quote `$'...'` whose `'` is at `start` in `text`, or
  *  the length of `text`. In this quote, a backslash escapes the next character. */
@@ -86,18 +91,21 @@ function ansiQuoteEnd(text: string, start: number): number {
   return text.length
 }
 
-/** The index of the `}` that ends the bash 5.3 substitution of commands, `${ cmd; }` or
- *  `${| cmd; }`, whose `{` is at `open` in `text`. When no `}` ends it, the result is the length of
- *  `text`. When `nesting` is more than `MAX_NESTING`, or a nested substitution stops at that
- *  limit, the result is undefined.
+/** The index of the `}` that ends a bash 5.3 substitution of commands in `text`. The form is
+ *  `${ cmd; }` or `${| cmd; }`, and its `{` is at `open`. When no `}` ends it, the result is the
+ *  length of `text`. When `nesting` is more than `MAX_NESTING`, or a nested substitution stops at
+ *  that limit, the result is undefined.
  *
- *  A `{` or a `}` is a reserved word only where a command can start. Examples are the start, the
- *  text after `;`, `&`, `|`, a new line or `then`, and the text after the end of a group. So in
- *  `echo }` and in `a{ b`, a brace is text. A quote, a backslash, a backtick pair, a parenthesis
- *  level and a comment hold a `}`. An expansion and a group in braces each end at their own `}`.
- *  In an expansion, a `#` and a `(` are text, unless the `(` starts a substitution. The reader
- *  does not know a here-document, as the other readers of `src/shell-words.ts` do not. So a `}`
- *  at the start of a line in a here-document ends the substitution. */
+ *  A `{` or a `}` is a reserved word only where a command can start. Examples are the start and
+ *  the text after `;`, `&`, `|`, a new line or `then`. Another example is the text after the end
+ *  of a group. So in `echo }`, in `a{ b` and in a `[[ ]]` test, a brace is text. A quote, a
+ *  backslash, a backtick pair, a parenthesis level and a comment hold a `}`. An expansion and a
+ *  group in braces each end at their own `}`. In an expansion, a `#`, a `{` and a `(` are text.
+ *  The one exception is a `(` that starts a substitution or a process substitution.
+ *
+ *  The reader does not know a here-document, as the other readers of `src/shell-words.ts` do not.
+ *  So a `}` at the start of a line in a here-document ends the substitution. The reader also
+ *  does not know a `case` pattern. So a `}` that starts a pattern after `;;` or a new line ends it. */
 function closingBrace(text: string, open: number, nesting = 0): number | undefined {
   if (nesting > MAX_NESTING) {
     return undefined
@@ -106,8 +114,8 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
   const levels: ('expansion' | 'group' | 'substitution')[] = []
   // `boundary` is true at the start of a word, for a comment. `command` is true where a reserved
   // word can start. `word` holds a word that started where `command` was true or in a `[[ ]]`
-  // test, else undefined. A quote, a backslash or a `$` in a word makes it a word that is not
-  // reserved. `previous` is the last word that `word` held.
+  // test, else undefined. A quote, a backslash, a backtick or a `$` in a word makes it `PLAIN`.
+  // `previous` is the last word that `word` held.
   let boundary = true
   let command = true
   let word: string | undefined
@@ -119,12 +127,15 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
     const before: boolean = boundary
     boundary = false
     const expansion = levels.at(-1) === 'expansion'
-    if (/[\\'"`$]/.test(char)) {
-      // A backslash and a new line join two lines, so they keep `command`.
-      command = command && char === '\\' && text.charAt(i + 1) === '\n'
-      word = undefined
+    // A backslash and a new line join two lines, so they keep `command`, `boundary` and `word`.
+    const join = char === '\\' && text.charAt(i + 1) === '\n'
+    if (/[\\'"`$]/.test(char) && !join) {
+      // The character starts a plain word, or makes the word plain.
+      word = word !== undefined || command || test ? PLAIN : undefined
+      command = false
     }
     if (char === '\\') {
+      boundary = before && join
       i++
     } else if (char === "'") {
       const end = text.indexOf("'", i + 1)
@@ -143,6 +154,7 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
       // A nested substitution of commands. A command can start in it.
       levels.push('substitution')
       command = true
+      word = undefined
       i++
     } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
       // `$$` is a parameter, so a `{` after it opens no expansion.
@@ -163,10 +175,14 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
       const end = text.indexOf('\n', i)
       i = end === -1 ? text.length : end - 1
     } else if (char === '(' && (!expansion || /[$<>]/.test(text.charAt(i - 1)))) {
-      // After a group in parentheses, as after `f()`, a command or a `}` can come. After a
-      // substitution, the word goes on.
-      command = !/[$<>]/.test(text.charAt(i - 1))
-      word = undefined
+      if (!/[$<>]/.test(text.charAt(i - 1))) {
+        // After a group in parentheses, as after `f()`, a command or a `}` can come. In a
+        // `[[ ]]` test, a parenthesis groups the test.
+        command = !test
+        previous = word ?? previous
+        word = undefined
+      }
+      // After a substitution, the word goes on.
       i = closingParen(text, i)
     } else {
       boundary = /[\s;|&<>]/.test(char)
@@ -177,13 +193,17 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
           command = word === ']]'
           test = !command
         } else if (word !== undefined) {
-          command = BEFORE_BRACE.has(word) || previous === 'function'
+          command =
+            BEFORE_BRACE.has(word) ||
+            previous === 'function' ||
+            previous === 'coproc' ||
+            (previous === 'time' && word.startsWith('-'))
           test = word === '[['
         }
         previous = word ?? previous
         word = undefined
-        // A command can start after `;`, `&`, `|`, a new line and a `)`.
-        command ||= /[;&|\n)]/.test(char)
+        // A command can start after `;`, `&`, `|`, a new line and a `)`, but not in a `[[ ]]` test.
+        command ||= !test && /[;&|\n)]/.test(char)
       } else if (word !== undefined) {
         word += char
       } else if (command || test) {
@@ -196,13 +216,27 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
 }
 
 /** The index of the double quote that ends the one at `start` in `text`, or the length of `text`.
- *  A substitution or a backtick pair in the quote holds quotes of its own. When `closingBrace`
- *  stops at its limit, the result is undefined. */
+ *  A substitution, a backtick pair and a `${...}` expansion in the quote hold quotes of their own.
+ *  bash 5.3.9 reads `"${x:-"; }"}"` as one word. When `closingBrace` stops at its limit, the
+ *  result is undefined. */
 function quoteEnd(text: string, start: number, nesting: number): number | undefined {
+  // The open expansions in the current quote, and the counts of the outer quotes.
+  let braces = 0
+  const outer: number[] = []
   for (let i = start + 1; i < text.length; i++) {
     const char = text.charAt(i)
     if (char === '\\') {
       i++
+    } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
+      // `$$` is a parameter, so a `{` after it opens no expansion.
+      braces += text.charAt(i + 1) === '{' ? 1 : 0
+      i++
+    } else if (char === '}' && braces > 0) {
+      braces--
+    } else if (char === '"' && braces > 0) {
+      // A quote in an expansion opens a new quote.
+      outer.push(braces)
+      braces = 0
     } else if (char === '$' && text.startsWith('(', i + 1)) {
       i = closingParen(text, i + 1)
     } else if (char === '`') {
@@ -214,7 +248,10 @@ function quoteEnd(text: string, start: number, nesting: number): number | undefi
       }
       i = end
     } else if (char === '"') {
-      return i
+      if (outer.length === 0) {
+        return i
+      }
+      braces = outer.pop() as number
     }
   }
   return text.length
