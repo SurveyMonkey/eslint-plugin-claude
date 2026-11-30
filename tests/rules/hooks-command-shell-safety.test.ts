@@ -371,9 +371,6 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ function f { echo a; }; f; echo $X; }"`,
       `echo "\${ { { true; } }; echo $X; }"`,
       `echo "\${ echo \${ { true; }; }; echo $X; }"`,
-      // A `{` with no blank after it, or in an expansion, opens no group.
-      `echo "\${ {a,b}; echo $X; }"`,
-      `echo "\${ echo \${1:-;{ }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
       `echo "\${ echo \${1:-$(echo } })} $X; }"`,
       `echo "\${ echo \${1:->(echo } })} $X; }"`,
@@ -417,6 +414,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `#` in a word starts no comment. bash 5.3.9 prints `[a#b][a][b]` and `[0][a][b]`.
       `echo "\${ echo a#b; }" $X`,
       `echo "\${ echo $#; }" $X`,
+      // A `{` with no blank after it, or in an expansion, opens no group.
+      `echo "\${ {a,b}; }" $X`,
+      `echo "\${ echo \${1:-;{ }; }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
