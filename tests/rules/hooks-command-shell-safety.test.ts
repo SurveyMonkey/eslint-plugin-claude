@@ -277,8 +277,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
-  // bash 5.3.9 runs each case of this block with X="a b" and Y="c d", and an `echo` function that
-  // puts each argument in brackets. bash 3.2.57 does not have the `${ cmd; }` form.
+  // bash 5.3.9 runs each case of this block with X="a b" and Y="c d". An `echo` function puts each
+  // argument in brackets. bash 3.2.57 does not have the `${ cmd; }` form.
   const names = (text: string) =>
     lintJson(
       name,
@@ -359,8 +359,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo $'\\'}'; }" $X`,
       // A quote at the start of a word makes a word that is not reserved, also before a new line.
       `echo "\${ '\n' }; echo $X; }"`,
-      // A group in braces opens where a command can start: after `then`, `&&`, `|`, `!`, `time`,
-      // `do`, a case pattern, `f()`, `function f` or the end of a group.
+      // A group in braces opens where a command can start. Examples are the text after `then`,
+      // `&&`, `|`, `!`, `time` and `do`. Others are a case pattern, `f()`, `function f` and a group.
       `echo "\${ if true; then { echo a; }; fi; echo $X; }"`,
       `echo "\${ true && { echo a; }; echo $X; }"`,
       `echo "\${ echo a | { cat; }; echo $X; }"`,
@@ -399,11 +399,30 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // #336).
       `echo "\${ cat <#x }\necho $X; }"`,
       `echo "\${ echo >#x }\necho $X; }"`,
+      // A group opens after `coproc`, `coproc NAME`, `time -p` and `time --`.
+      `echo "\${ coproc { true; }; echo $X; }"`,
+      `echo "\${ coproc N { true; }; echo $X; }"`,
+      `echo "\${ time -p { true; }; echo $X; }"`,
+      `echo "\${ time -- { true; }; echo $X; }"`,
+      // After `function f()`, the name is not `function`. So the `}` after `echo` is text.
+      `echo "\${ function f() { echo }; }; f; echo $X; }"`,
+      // A quote in an expansion in a quote holds a `}`. bash 5.3.9 prints `[}`, then `a b]`.
+      `echo "\${ echo "\${x:-"; }"}"; echo $X; }"`,
+      // In a `[[ ]]` test, a brace after `&&` is text.
+      `echo "\${ [[ a && } ]]; echo $X; }"`,
+      // After a process substitution, a backtick pair or a `$$`, the word goes on. So the `}` is
+      // text.
+      `echo "\${ cat <(true) }; echo $X; }"`,
+      `echo "\${ tee >(true) }; echo $X; }"`,
+      `echo "\${ \`true\` }; echo $X; }"`,
+      `echo "\${ $$ }; echo $X; }"`,
+      // A tab after a nested `\${` also opens a substitution of commands.
+      `echo "\${ echo \${\techo a}; }; echo $X; }"`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
-    // bash 5.3.9 prints the output of the substitution, then `[a][b]`. If the scan does not end
-    // the substitution at its `}`, it reads to the end, and the outer quote holds `$X`.
+    // bash 5.3.9 prints the output of the substitution, then `[a][b]`. If the scan misses the `}`
+    // of the substitution, it reads to the end. Then the outer quote holds `$X`.
     for (const text of [
       // `$$` is a parameter, so the `#` after `{a` starts a comment.
       `echo "\${ echo $\${a #'\n}" $X`,
@@ -433,11 +452,22 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) :;; esac }" $X`,
       `echo "\${ [[ a ]] }" $X`,
       `echo "\${ [[ a && then ]] }" $X`,
+      // A `}` after a new line starts a word.
+      `echo "\${ echo a\n}" $X`,
+      // A word that starts with a quote, a backslash or an expansion and ends in `]]` does not
+      // end the test.
+      `echo "\${ [[ ""]] ]] }" $X`,
+      `echo "\${ [[ a\\ ]] ]] }" $X`,
+      `echo "\${ [[ \${x}]] ]] }" $X`,
+      // In a `[[ ]]` test, a `{` after `&&` opens no group.
+      `echo "\${ [[ a && { ]] }" $X`,
+      // After `coproc NAME`, a `}` ends the substitution.
+      `echo "\${ coproc echo }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
-    // bash 5.3.9 prints `[{ a][a b]`. The substitution ends at the first `}`, so `"$X"` is in quotes.
-    // A `}` after a group, a group in parentheses or `done` also ends it.
+    // For the first case, bash 5.3.9 prints `[{ a][a b]`. The substitution ends at the first `}`,
+    // so `"$X"` is in quotes. A `}` after a group, a group in parentheses or `done` also ends it.
     for (const text of [
       `echo "\${ echo { a; }" "$X"`,
       `echo "\${ { echo a; } }" "$X"`,
@@ -445,6 +475,14 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ while false; do :; done }" "$X"`,
     ]) {
       expect(line(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `[}`, then `a b]`. After `time -p echo`, the `}` is text, so `"$X"` is in
+    // the inner quote.
+    expect(line(`echo "\${ time -p echo }; echo "$X"; }"`)).toEqual([])
+    // A `#` after `;` starts a comment, also after a backslash and a new line. bash 5.3.9 prints
+    // `[]`, and `$X` is in quotes.
+    for (const text of [`echo "\${ true;# ;} " $X "\n}"`, `echo "\${ true;\\\n# ;} " $X "\n}"`]) {
+      expect(line(text), JSON.stringify(text)).toEqual([])
     }
     // No `}` ends these. bash 5.3.9 exits with status 2: "unexpected EOF".
     expect(line(`echo "\${ echo $X`)).toEqual(['unquoted'])
@@ -464,6 +502,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
     const deep = (inner: string) => `echo ${'$(echo '.repeat(100)}${inner}${')'.repeat(100)}`
     expect(names(deep(`"\${ true; }" "$Y"`))).toEqual(['$Y'])
     expect(names(deep(`"$(true)" "$Y"`))).toEqual(['$Y'])
+    // Out of quotes, the scan reads the form as plain text, and gets to no limit. So `"$Y"` stays
+    // in quotes.
+    expect(names(deep(`\${ true; } "$Y"`))).toEqual([])
     // The reader that finds the `}` reads 101 levels of `"\${ `, and stops at level 102. Then each
     // variable in the rest of the command counts, also `"$Y"` after the substitution.
     const chain = (n: number) => `echo "${'${ echo "'.repeat(n)}x${'"; }'.repeat(n)}" "$Y"`
