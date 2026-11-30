@@ -235,6 +235,7 @@ describe(`${name}: a quoted placeholder`, () => {
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
+    expect(run(`echo "$(echo case login ${P}/f)"`)).toEqual(['unquoted'])
   })
 
   it('is silent for a substitution that is too deep to read', () => {
