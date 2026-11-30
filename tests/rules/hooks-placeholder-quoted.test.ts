@@ -216,6 +216,7 @@ describe(`${name}: a quoted placeholder`, () => {
     // separator or a reserved word.
     for (const text of [
       `echo "$(true && case x in a) cat "${P}"/f;; esac)"`,
+      `echo "$(true;case x in a) cat "${P}"/f;; esac)"`,
       `echo "$(true | case x in a) cat "${P}"/f;; esac)"`,
       `echo "$( (case x in a) cat "${P}"/f;; esac) )"`,
       `echo "$(true\ncase x in a) cat "${P}"/f;; esac)"`,
@@ -232,7 +233,8 @@ describe(`${name}: a quoted placeholder`, () => {
     expect(run(`case x in a) cat ${P}/f;; esac; echo "$(pwd)"`)).toEqual(['unquoted'])
     expect(run(`echo "\`case x in a) cat ${P}/f;; esac\`"`)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
-    expect(run(`echo "$(casework ${P}/f)"`)).toEqual(['unquoted'])
+    expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
+    expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
   })
 
   it('is silent for a substitution that is too deep to read', () => {
