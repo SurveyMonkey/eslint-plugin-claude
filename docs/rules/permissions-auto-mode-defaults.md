@@ -30,12 +30,11 @@ Setting any of `environment`, `allow`, `soft_deny` or `hard_deny` without `"$def
 of that section.[^override] The loss differs by list:
 
 - `soft_deny`: the built-in soft block rules.[^override]
-- `hard_deny`: the built-in hard block rules.[^override]
+- `hard_deny`: the built-in `hard_deny` rules.[^override]
 - `environment`: the built-in context, trust and sensitivity slots.[^trusted]
 - `allow`: the built-in exceptions to the soft block rules.[^override]
 
-The Caution block of the docs says to include `"$defaults"` in every list you set.[^override] Claude
-Code writes the `environment` list of its own draft with no `"$defaults"`, so a managed copy of that draft is reported.
+The Caution block of the docs says to include `"$defaults"` in every list you set.[^override]
 
 The rule reports the array that has no `"$defaults"` entry. An empty array has none, so the rule reports it.
 

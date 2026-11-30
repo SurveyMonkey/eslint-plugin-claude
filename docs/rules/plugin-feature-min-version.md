@@ -64,8 +64,8 @@ The rule makes no report in these cases:
 
 When a key appears twice, the rule reads the last one, as `JSON.parse` does.
 
-Fail, with `minVersion` set to `2.1.200`: `"skills": "."` or a `userConfig`
-field with `"options": ["a", "b"]`.
+Fail, with `minVersion` set to `2.1.200`: `"skills": "."`, a `userConfig`
+field with `"options": ["a", "b"]`, or an `engines` key.
 
 Pass: `"skills": "./"`.
 

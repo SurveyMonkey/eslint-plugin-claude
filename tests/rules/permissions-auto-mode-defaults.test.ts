@@ -57,7 +57,7 @@ describe(`${name}: the report`, () => {
       expect(message?.message).not.toContain(claim)
     }
     const [hard] = at(repo({}), MANAGED, auto({ hard_deny: ['a'] }))
-    expect(hard?.message).toContain('the built-in hard block rules')
+    expect(hard?.message).toContain('the built-in hard_deny rules')
     expect(hard?.message).not.toContain('exfiltration')
     const [environment] = at(repo({}), MANAGED, auto({ environment: ['a'] }))
     expect(environment?.message).toContain('trust')

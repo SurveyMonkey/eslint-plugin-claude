@@ -18,7 +18,7 @@ const DROPPED: Readonly<Record<string, string>> = {
   environment: 'the built-in environment entries: the context, trust and sensitivity slots',
   allow: 'the built-in allow exceptions',
   soft_deny: 'the built-in soft block rules',
-  hard_deny: 'the built-in hard block rules',
+  hard_deny: 'the built-in hard_deny rules',
 }
 
 const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'replaced' }> = {
