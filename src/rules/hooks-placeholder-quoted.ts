@@ -52,7 +52,7 @@ const CASE = /(?:^|[\s;&|(){}!])case\s[\s\S]*?\sin\s/
  *  `$`, a backtick or a backslash. In double quotes, it also removes one before a double quote.
  *
  *  `closingParen` cannot tell the `)` of a `case` pattern from the `)` that ends a substitution.
- *  So the result is undefined when the text of a `$(...)` holds a `case` command. */
+ *  So the result is undefined when the text of a `$(...)` holds a `case` command (see `CASE`). */
 function substitutionsIn(line: string): string[] | undefined {
   const texts: string[] = []
   let quoted = false

@@ -53,7 +53,8 @@ and of a project subagent.
   reads the quote rules of PowerShell.
 - A placeholder in a shell comment. The shell does not run a comment.
 - A line with a `case` command in `$(...)`. The rule cannot tell the `)` of a pattern from the `)` that ends the
-  substitution.
+  substitution. It also skips a line with a `case` word and a later `in` word in `$(...)`, such as
+  `$(echo case x in y)`.
 - A `command` that is not a string, and a handler that is not a `command` hook.
 
 [`hooks-prefer-exec-form`](hooks-prefer-exec-form.md) reports a placeholder in shell form, quoted or not. A hook
