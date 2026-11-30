@@ -1,9 +1,19 @@
 // `hasInvalidSandboxValue` reads a plain `sandbox` object by the types of `SANDBOX_SHAPES`. A
 // wrong type of a known key or array entry is invalid. An unknown key is not. `credentials` is
-// not read. A `null` is no value. Source:
+// not read. A key set to `null` is no value. Source:
 // https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
+// The docs give the quoted Boolean reading with the per-field handling of v2.1.283. Before it, a
+// quoted Boolean is invalid, and a `null` array entry is invalid (ruling 7 of #979).
 import { describe, expect, it } from 'vitest'
+import { SANDBOX_SHAPES, type Shape } from '../src/data/sandbox-keys.ts'
 import { hasInvalidSandboxValue } from '../src/sandbox-values.ts'
+
+/** The types of `shape` and of each field below it. */
+const typesOf = (shape: Shape): string[] => [
+  shape.type,
+  ...(shape.type === 'object' ? Object.values(shape.fields ?? {}).flatMap(typesOf) : []),
+  ...(shape.type === 'list' ? typesOf(shape.item) : []),
+]
 
 describe('hasInvalidSandboxValue', () => {
   it('accepts a valid block, an unset field and a null', () => {
@@ -38,6 +48,7 @@ describe('hasInvalidSandboxValue', () => {
       { ignoreViolations: [] },
       { ignoreViolations: { a: 'x' } },
       { ignoreViolations: { a: [1] } },
+      { ignoreViolations: { a: ['/x'], b: 'y' } },
       { filesystem: [] },
       { filesystem: { allowWrite: 'x' } },
       { network: 'x' },
@@ -60,5 +71,34 @@ describe('hasInvalidSandboxValue', () => {
     expect(hasInvalidSandboxValue({ credentials: { files: 'x', allowPlaintextInject: 1 } })).toBe(
       false,
     )
+    // The docs keep `credentials` itself too: "drops every `sandbox` field except `credentials`".
+    for (const credentials of ['x', []]) {
+      expect(hasInvalidSandboxValue({ credentials }), JSON.stringify(credentials)).toBe(false)
+    }
+  })
+
+  // The check reads a `list` shape as a string. That is wrong for a list, so no `list` shape can
+  // be outside `credentials`. A new type of shape there needs a case in the check.
+  it('meets only the shapes that it reads, outside credentials', () => {
+    const read = [
+      'boolean',
+      'port',
+      'strings',
+      'machNames',
+      'violations',
+      'object',
+      'string',
+      'absolutePath',
+    ]
+    const types = Object.entries(SANDBOX_SHAPES)
+      .filter(([key]) => !key.startsWith('sandbox.credentials'))
+      .flatMap(([, shape]) => typesOf(shape))
+    expect(types.filter((type) => !read.includes(type))).toEqual([])
+    // The walk reaches the fields of an object and the item of a list: below `credentials`, it
+    // finds the other types.
+    const below = Object.entries(SANDBOX_SHAPES)
+      .filter(([key]) => key.startsWith('sandbox.credentials'))
+      .flatMap(([, shape]) => typesOf(shape))
+    expect(below).toEqual(expect.arrayContaining(['list', 'enum', 'envName']))
   })
 })

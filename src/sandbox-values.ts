@@ -1,12 +1,12 @@
 // A check of the plain values of a `sandbox` object against the types of `SANDBOX_SHAPES`. It
 // reads the type of each known key, and the type of each array entry. It does not read an
-// unknown key, a `null`, or anything below `credentials`. Before v2.1.283, Claude Code drops
-// the managed `sandbox` block when one such value is invalid
-// (https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox).
+// unknown key, a key set to `null`, or anything below `credentials`. A `null` array entry is
+// invalid. Before v2.1.283, Claude Code drops the managed `sandbox` block when one such value is
+// invalid (https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox).
 // `sandbox-schema` checks AST nodes and reads a managed quoted Boolean as valid. This check does
 // not: a quoted `"true"` has the wrong type here.
 import { SANDBOX_SHAPES, type Shape } from './data/sandbox-keys.ts'
-import { isObject } from './permission-source.ts'
+import { at, isObject } from './permission-source.ts'
 
 const isStrings = (value: unknown): boolean =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
@@ -32,33 +32,21 @@ function matches(value: unknown, shape: Shape): boolean {
         )
       )
     default:
-      // string, absolutePath and enum are strings. A `list` shape is only below `credentials`,
-      // which this check does not read.
+      // Outside `credentials`, only string and absolutePath come here. The `list`, `enum` and
+      // `envName` shapes are only below `credentials`, which this check does not read.
+      // tests/sandbox-values.test.ts checks that no `list` shape is outside `credentials`.
       return typeof value === 'string'
   }
-}
-
-/** The value at the dotted `key` below `sandbox`, or undefined when a key on the way is not an
- *  object. */
-function valueBelow(sandbox: Record<string, unknown>, key: string): unknown {
-  let value: unknown = sandbox
-  for (const part of key.split('.').slice(1)) {
-    value = isObject(value) ? value[part] : undefined
-  }
-  return value
 }
 
 /** True when `sandbox` is an object with a known key, outside `credentials`, whose value has the
  *  wrong type. A value that is not an object has no key to read. */
 export function hasInvalidSandboxValue(sandbox: unknown): boolean {
-  if (!isObject(sandbox)) {
-    return false
-  }
   return Object.entries(SANDBOX_SHAPES).some(([key, shape]) => {
-    if (key.startsWith('sandbox.credentials')) {
+    if (key === 'sandbox.credentials' || key.startsWith('sandbox.credentials.')) {
       return false
     }
-    const value = valueBelow(sandbox, key)
+    const value = at(sandbox, key.split('.').slice(1))
     return value !== undefined && value !== null && !matches(value, shape)
   })
 }
