@@ -349,6 +349,13 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `}` in a word is text. A comment holds the `}`, and ends at the new line.
       `echo "\${ echo a} $X; }"`,
       `echo "\${ echo a # }\necho $X; }"`,
+      `echo "\${ echo a|# }\ncat; echo $X; }"`,
+      `echo "\${ echo \${| true # }\n}; echo $X; }"`,
+      // bash 5.3.9 also reads a `#` after a redirect as a comment. The redirect has no target, so
+      // bash gives a syntax error. The other readers read that `#` as a comment too (ruling 11 on
+      // #336).
+      `echo "\${ cat <#x }\necho $X; }"`,
+      `echo "\${ echo >#x }\necho $X; }"`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
@@ -357,9 +364,13 @@ describe(`${name}: an unquoted variable in the command`, () => {
     for (const text of [
       // `$$` is a parameter, so the `#` after `{a` starts a comment.
       `echo "\${ echo $\${a #'\n}" $X`,
-      // In an expansion, a `#` starts no comment, and a `(` is text.
+      // In an expansion, a `#` starts no comment, and a `(` and a `{` are text.
       `echo "\${ echo \${1:- #}; }" $X`,
       `echo "\${ echo \${1:-(}; }" $X`,
+      `echo "\${ echo \${1:-{ }; }" $X`,
+      // A `}` after a `;` or a `&` starts a word.
+      `echo "\${ true;}" $X`,
+      `echo "\${ true&}" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
@@ -383,6 +394,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(names(chain(101))).toEqual([])
     expect(names(chain(102))).toEqual(['$Y'])
     expect(names(chain(20_000))).toEqual(['$Y'])
+    // A known false positive: the count holds a variable in single quotes too, at each level.
+    expect(names(chain(101).replace('"$Y"', `'$Y'`))).toEqual([])
+    expect(names(chain(102).replace('"$Y"', `'$Y'`))).toEqual(['$Y'])
+    // The limit also holds for a chain in a quote in the substitution.
+    const inner = `${'${ echo "'.repeat(101)}x${'"; }'.repeat(101)}`
+    expect(names(`echo "\${ true; "${inner}"; }" '$Y'`)).toEqual(['$Y'])
   }, 30_000)
 
   it('reads the commands after a case pattern in a substitution in an expansion', () => {
