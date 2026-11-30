@@ -51,7 +51,7 @@ describe(`${name}: the report`, () => {
     expect([message?.line, message?.column]).toEqual([3, 18])
     expect(message?.message).toContain('soft_deny')
     expect(message?.message).toBe(
-      '"autoMode.soft_deny" has no "$defaults" entry, so it replaces the built-in soft block rules, such as production deploys. Add "$defaults" to keep them.',
+      '"autoMode.soft_deny" has no "$defaults" entry, so it replaces the built-in soft block rules. Add "$defaults" to keep them.',
     )
     for (const claim of ['force push', 'curl', 'bypass', 'own the whole list']) {
       expect(message?.message).not.toContain(claim)

@@ -17,7 +17,7 @@ const name = 'permissions-auto-mode-defaults' as const
 const DROPPED: Readonly<Record<string, string>> = {
   environment: 'the built-in environment entries: the context, trust and sensitivity slots',
   allow: 'the built-in allow exceptions',
-  soft_deny: 'the built-in soft block rules, such as production deploys',
+  soft_deny: 'the built-in soft block rules',
   hard_deny: 'the built-in hard block rules',
 }
 
