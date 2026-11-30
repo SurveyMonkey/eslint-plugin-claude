@@ -356,9 +356,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ \\x }; echo $X; }"`,
       // An ANSI-C quote holds the `}`, also after an escaped quote. bash 5.3.9 prints `['}]`.
       `echo "\${ echo $'\\'}'; }" $X`,
-      // A `#` in a word starts no comment.
-      `echo "\${ echo a#b }; echo $X; }"`,
-      `echo "\${ echo $# }; echo $X; }"`,
+      // A quote at the start of a word makes a word that is not reserved, also before a new line.
+      `echo "\${ '\n' }; echo $X; }"`,
       // A group in braces opens where a command can start: after `then`, `&&`, `|`, `!`, `time`,
       // `do`, a case pattern, `f()`, `function f` or the end of a group.
       `echo "\${ if true; then { echo a; }; fi; echo $X; }"`,
@@ -371,6 +370,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ f() { echo a; }; f; echo $X; }"`,
       `echo "\${ function f { echo a; }; f; echo $X; }"`,
       `echo "\${ { { true; } }; echo $X; }"`,
+      `echo "\${ echo \${ { true; }; }; echo $X; }"`,
+      // A `{` with no blank after it, or in an expansion, opens no group.
+      `echo "\${ {a,b}; echo $X; }"`,
+      `echo "\${ echo \${1:-;{ }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
       `echo "\${ echo \${1:-$(echo } })} $X; }"`,
       `echo "\${ echo \${1:->(echo } })} $X; }"`,
@@ -411,6 +414,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo { b; }" $X`,
       // A quote in a reserved word makes it a plain word, so the `{` after it is text.
       `echo "\${ then"" { b; }" $X`,
+      // A `#` in a word starts no comment. bash 5.3.9 prints `[a#b][a][b]` and `[0][a][b]`.
+      `echo "\${ echo a#b; }" $X`,
+      `echo "\${ echo $#; }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
