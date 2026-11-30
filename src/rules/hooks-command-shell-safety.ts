@@ -103,10 +103,11 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
   if (nesting > MAX_NESTING) {
     return undefined
   }
-  // One item for each open brace: true for an expansion, false for a group or a substitution.
-  const levels: boolean[] = []
+  // One item for each open brace.
+  const levels: ('expansion' | 'group' | 'substitution')[] = []
   // `boundary` is true at the start of a word, for a comment. `command` is true where a reserved
   // word can start. `word` holds a word that started where `command` was true, else undefined.
+  // A quote, a backslash or a `$` in a word makes it a word that is not reserved.
   let boundary = true
   let command = true
   let word: string | undefined
@@ -115,47 +116,47 @@ function closingBrace(text: string, open: number, nesting = 0): number | undefin
     const char = text.charAt(i)
     const before: boolean = boundary
     boundary = false
-    const expansion = levels.at(-1) === true
+    const expansion = levels.at(-1) === 'expansion'
+    if (/[\\'"`$]/.test(char)) {
+      // A backslash and a new line join two lines, so they keep `command`.
+      command = command && char === '\\' && text.charAt(i + 1) === '\n'
+      word = undefined
+    }
     if (char === '\\') {
-      command = command && text.charAt(i + 1) === '\n'
       i++
     } else if (char === "'") {
-      command = false
       const end = text.indexOf("'", i + 1)
       i = end === -1 ? text.length : end
     } else if (char === '"') {
-      command = false
       const end = quoteEnd(text, i, nesting)
       if (end === undefined) {
         return undefined
       }
       i = end
     } else if (char === '`') {
-      command = false
       i = tickEnd(text, i)
     } else if (char === '$' && text.charAt(i + 1) === "'") {
-      command = false
       i = ansiQuoteEnd(text, i + 1)
     } else if (char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
       // A nested substitution of commands. A command can start in it.
-      levels.push(false)
+      levels.push('substitution')
       command = true
       i++
     } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
       // `$$` is a parameter, so a `{` after it opens no expansion.
-      command = false
       if (text.charAt(i + 1) === '{') {
-        levels.push(true)
+        levels.push('expansion')
       }
       i++
     } else if (char === '{' && command && !expansion && /\s/.test(text.charAt(i + 1))) {
-      levels.push(false)
+      levels.push('group')
     } else if (char === '}' && (expansion || command)) {
       if (levels.length === 0) {
         return i
       }
-      // After a group, bash reads a `}` as a reserved word. An expansion is part of a word.
-      command = levels.pop() === false
+      // After a group, bash reads a `}` as a reserved word. A substitution and an expansion are
+      // part of a word.
+      command = levels.pop() === 'group'
     } else if (char === '#' && before && !expansion) {
       const end = text.indexOf('\n', i)
       i = end === -1 ? text.length : end - 1

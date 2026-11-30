@@ -377,6 +377,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A nested substitution of commands out of quotes ends at its own `}`. bash 5.3.9 prints
       // `[a}`, then `a b]`.
       `echo "\${ echo \${ echo a}; }; echo $X; }"`,
+      // After it, the word goes on, so a `}` is an argument. bash 5.3.9 prints `[}`, then `a b]`.
+      `echo "\${ echo \${ true; } }; echo $X; }"`,
       // A comment holds the `}`, and ends at the new line.
       `echo "\${ echo a # }\necho $X; }"`,
       `echo "\${ echo a|# }\ncat; echo $X; }"`,
@@ -407,6 +409,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // 5.3.9 prints `[a{ b][a][b]`.
       `echo "\${ echo a{ b; }" $X`,
       `echo "\${ echo { b; }" $X`,
+      // A quote in a reserved word makes it a plain word, so the `{` after it is text.
+      `echo "\${ then"" { b; }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
