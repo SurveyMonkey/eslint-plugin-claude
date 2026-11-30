@@ -73,8 +73,8 @@ const BEFORE_BRACE = new Set([
   'coproc',
 ])
 
-/** The value of `word` in `closingBrace` for a word that holds a quote, a backslash or a `$`. Such
- *  a word is not a reserved word. A blank ends each word, so no word starts with a blank. */
+/** The value of `word` in `closingBrace` for a word that holds a quote, a backslash, a backtick or
+ *  a `$`. Such a word is not a reserved word. A blank ends each word, so no word starts with a blank. */
 const PLAIN = ' '
 
 /** The index of the `'` that ends the ANSI-C quote `$'...'` whose `'` is at `start` in `text`, or
