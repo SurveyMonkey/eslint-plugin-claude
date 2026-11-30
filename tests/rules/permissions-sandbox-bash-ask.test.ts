@@ -253,8 +253,8 @@ describe(`${name}: a managed source, on disk`, () => {
     expect(at(root, DROP_IN, file(REPORTING), [{ minVersion: '2.1.282' }])).toEqual([])
   })
 
-  // The same text: a value of any other managed `sandbox` field outside `credentials` that is
-  // invalid also drops `enabled` before v2.1.283. An unknown key is not invalid, and the rule
+  // The same text: an invalid value of another managed `sandbox` field outside `credentials` also
+  // drops `enabled` before v2.1.283. An unknown key is not invalid, and the rule
   // does not read `credentials`:
   // https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
   it('is silent for an invalid value of another managed field before v2.1.283', () => {

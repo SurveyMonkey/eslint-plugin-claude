@@ -1,8 +1,9 @@
 // A check of the plain values of a `sandbox` object against the types of `SANDBOX_SHAPES`. It
 // reads the type of each known key, and the type of each array entry. It does not read an
 // unknown key, a key set to `null`, or anything below `credentials`. A `null` array entry is
-// invalid. Before v2.1.283, Claude Code drops the managed `sandbox` block when one such value is
-// invalid (https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox).
+// invalid. Before v2.1.283, Claude Code drops every managed `sandbox` field except `credentials`
+// when one such value is invalid
+// (https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox).
 // `sandbox-schema` checks AST nodes and reads a managed quoted Boolean as valid. This check does
 // not: a quoted `"true"` has the wrong type here.
 import { SANDBOX_SHAPES, type Shape } from './data/sandbox-keys.ts'
