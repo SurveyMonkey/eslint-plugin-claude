@@ -6304,6 +6304,11 @@
       "hash": "b93aed6d8299a720478aee9c9f4358f7b7b2c0a6dd237f68bb02fd8484243a94"
     },
     {
+      "url": "https://code.claude.com/docs/en/network-config",
+      "heading": "Environment variables",
+      "hash": "cfc5b14779d047d8a1df83adf597d4e2cb4a075980a16639184bd97dd445d062"
+    },
+    {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Adjust effort level",
       "hash": "b7656dcb9549f5465bf20c088599ba645c527ba91258ec8957fc6392b35a48b7"

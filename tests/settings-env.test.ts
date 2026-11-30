@@ -8,6 +8,7 @@ import {
   ENV_FIRST_VERSIONS,
   envFirstVersion,
   envIgnoredIn,
+  envValueForm,
   IGNORED_IN_EVERY_FILE,
   IGNORED_IN_PROJECT_FILES,
   removedEnvVarSince,
@@ -177,6 +178,8 @@ describe('the value forms, against the docs', () => {
       'CLAUDE_CODE_WEBFETCH_DEADLINE_MS',
       'CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR',
       'CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE',
+      'HTTPS_PROXY',
+      'HTTP_PROXY',
     ]) {
       expect(VARIABLES).toContain(`| \`${name}\` |`)
     }
@@ -188,6 +191,24 @@ describe('the value forms, against the docs', () => {
     expect(VARIABLES).toContain('at most `10080`')
     expect(VARIABLES).toContain('from `1` to `256`')
     expect(VARIABLES).toContain('from `1` to `86400`')
+  })
+
+  it('gives the proxy variables an example URL with a scheme, in the env vars reference and the network page', () => {
+    const network = snapshotText('network-config', 'environment-variables')
+    expect(network).toContain('HTTPS_PROXY=https://proxy.example.com:8080')
+    expect(network).toContain('HTTP_PROXY=http://proxy.example.com:8080')
+    for (const name of ['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']) {
+      expect(network).toContain(`\`${name}\``)
+    }
+    expect(VARIABLES).toContain('plain `host:port` in `HTTPS_PROXY` or `https_proxy`')
+  })
+
+  it('gives each proxy variable a form that needs a scheme', () => {
+    for (const name of ['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']) {
+      const form = envValueForm(name)
+      expect(form?.accepts('proxy:8080')).toBe(false)
+      expect(form?.accepts('socks5://proxy:1080')).toBe(true)
+    }
   })
 
   it('names the kinds of the memory limit as the tools reference does', () => {

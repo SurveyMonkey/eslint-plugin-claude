@@ -314,6 +314,33 @@ const FORMS: { name: string; pass: string[]; fail: string[]; expected: string }[
     expected:
       'a comma-separated list of effort, xhigh_effort, max_effort, thinking, adaptive_thinking, interleaved_thinking',
   },
+  ...['HTTPS_PROXY', 'HTTP_PROXY', 'https_proxy', 'http_proxy'].map((name) => ({
+    // The network page gives `https://proxy.example.com:8080`, `http://proxy.example.com:8080`
+    // and `http://username:password@proxy.example.com:8080`. The env vars row for
+    // `CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR` names a plain `host:port`. Any scheme is valid.
+    name,
+    pass: [
+      'http://proxy:8080',
+      'https://proxy:8080',
+      'http://user:pass@proxy:8080',
+      'socks5://proxy:1080',
+      'HTTP://proxy:8080',
+      'http://proxy.example.com:8080',
+      'git+ssh://proxy',
+      'a.b-c://proxy',
+    ],
+    fail: [
+      'proxy:8080',
+      'proxy.example.com',
+      'proxy.example.com:8080',
+      '//proxy:8080',
+      '://proxy:8080',
+      '1x://proxy',
+      'http:/x',
+      'proxy http://x',
+    ],
+    expected: 'a proxy URL that starts with a scheme, such as http://proxy.example.com:8080',
+  })),
 ]
 
 // Every family member takes the capabilities form.
@@ -344,16 +371,10 @@ jsonTester.run('settings-env-value-format (valid)', rule, {
     ...CAPABILITY_VARIABLES.filter((name) => !FORMS.some((form) => form.name === name)).map(
       (name) => ({ code: env({ [name]: '' }), filename: project }),
     ),
-    // The values that each form accepts, in a project file and a managed file.
+    // The values that each form accepts, in each file.
     ...FORMS.flatMap(({ name, pass }) =>
-      pass.flatMap((value) =>
-        [project, managed].map((filename) => ({ code: env({ [name]: value }), filename })),
-      ),
+      pass.flatMap((value) => ALL.map((filename) => ({ code: env({ [name]: value }), filename }))),
     ),
-    ...CAPABILITY_VARIABLES.map((name) => ({
-      code: env({ [name]: 'effort,thinking' }),
-      filename: local,
-    })),
     // The suffix of a variable with a form is part of the name. A near name has no form.
     ...ALL.map((filename) => ({
       code: env({
@@ -361,6 +382,10 @@ jsonTester.run('settings-env-value-format (valid)', rule, {
         ANTHROPIC_DEFAULT_MODEL_SUPPORTED_CAPABILITIES_X: 'a',
         MY_ANTHROPIC_DEFAULT_OPUS_MODEL_SUPPORTED_CAPABILITIES: 'a',
         CLAUDE_CODE_SHELL_X: 'fish',
+        NO_PROXY: 'localhost,.corp',
+        ALL_PROXY: 'proxy:8080',
+        HTTPS_PROXY_X: 'proxy:8080',
+        Https_Proxy: 'proxy:8080',
       }),
       filename,
     })),
@@ -456,7 +481,7 @@ jsonTester.run('settings-env-value-format (invalid)', rule, {
     // A known variable whose value breaks its form, in each file. The report is on the value.
     ...FORMS.flatMap(({ name, fail, expected }) =>
       fail.flatMap((value) =>
-        [project, managed].map((filename) => ({
+        ALL.map((filename) => ({
           code: env({ [name]: value }),
           filename,
           errors: [{ messageId: 'badForm' as const, data: { name, expected }, line: 1 }],
