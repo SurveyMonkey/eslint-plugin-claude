@@ -392,6 +392,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
     const chain = (n: number) => `echo "${'${ echo "'.repeat(n)}x${'"; }'.repeat(n)}" "$Y"`
     expect(names(chain(50))).toEqual([])
     expect(names(chain(101))).toEqual([])
+    // Each `"\${ ` is one more level of the scan. At level 101, the `"$Z"` in it counts. bash 5.3.9
+    // keeps `"$Z"` as one word.
+    expect(names(chain(100).replace('x', '$Z'))).toEqual([])
+    expect(names(chain(101).replace('x', '$Z'))).toEqual(['$Z'])
     expect(names(chain(102))).toEqual(['$Y'])
     expect(names(chain(20_000))).toEqual(['$Y'])
     // A known false positive: the count holds a variable in single quotes too, at each level.
