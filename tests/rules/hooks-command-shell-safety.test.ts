@@ -346,8 +346,38 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo $(echo }) $X; }"`,
       `echo "\${ (echo }); echo $X; }"`,
       `echo "\${ echo \${1:-<(echo } })} $X; }"`,
-      // A `}` in a word is text. A comment holds the `}`, and ends at the new line.
+      // A `}` in a word is text. A `}` after a word is an argument, so it is text too. bash
+      // 5.3.9 prints `[}` here, then `a b]`.
       `echo "\${ echo a} $X; }"`,
+      `echo "\${ echo }; echo $X; }"`,
+      `echo "\${ echo a }; echo $X; }"`,
+      `echo "\${ echo $(echo a) }; echo $X; }"`,
+      `echo "\${ x=1 }; echo $X; }"`,
+      `echo "\${ \\x }; echo $X; }"`,
+      // An ANSI-C quote holds the `}`, also after an escaped quote. bash 5.3.9 prints `['}]`.
+      `echo "\${ echo $'\\'}'; }" $X`,
+      // A `#` in a word starts no comment.
+      `echo "\${ echo a#b }; echo $X; }"`,
+      `echo "\${ echo $# }; echo $X; }"`,
+      // A group in braces opens where a command can start: after `then`, `&&`, `|`, `!`, `time`,
+      // `do`, a case pattern, `f()`, `function f` or the end of a group.
+      `echo "\${ if true; then { echo a; }; fi; echo $X; }"`,
+      `echo "\${ true && { echo a; }; echo $X; }"`,
+      `echo "\${ echo a | { cat; }; echo $X; }"`,
+      `echo "\${ ! { true; }; echo $X; }"`,
+      `echo "\${ time { true; }; echo $X; }"`,
+      `echo "\${ for i in 1; do { echo a; }; done; echo $X; }"`,
+      `echo "\${ case a in a) { echo a; };; esac; echo $X; }"`,
+      `echo "\${ f() { echo a; }; f; echo $X; }"`,
+      `echo "\${ function f { echo a; }; f; echo $X; }"`,
+      `echo "\${ { { true; } }; echo $X; }"`,
+      // An expansion holds a `}` in a substitution or a process substitution in it.
+      `echo "\${ echo \${1:-$(echo } })} $X; }"`,
+      `echo "\${ echo \${1:->(echo } })} $X; }"`,
+      // A nested substitution of commands out of quotes ends at its own `}`. bash 5.3.9 prints
+      // `[a}`, then `a b]`.
+      `echo "\${ echo \${ echo a}; }; echo $X; }"`,
+      // A comment holds the `}`, and ends at the new line.
       `echo "\${ echo a # }\necho $X; }"`,
       `echo "\${ echo a|# }\ncat; echo $X; }"`,
       `echo "\${ echo \${| true # }\n}; echo $X; }"`,
@@ -371,12 +401,33 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `}` after a `;` or a `&` starts a word.
       `echo "\${ true;}" $X`,
       `echo "\${ true&}" $X`,
+      // A backslash and a new line join two lines. So a command can start after them.
+      `echo "\${ true;\\\n}" $X`,
+      // A `{` in a word or after a word is text. So the first `}` ends the substitution. bash
+      // 5.3.9 prints `[a{ b][a][b]`.
+      `echo "\${ echo a{ b; }" $X`,
+      `echo "\${ echo { b; }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
+    // bash 5.3.9 prints `[{ a][a b]`. The substitution ends at the first `}`, so `"$X"` is in quotes.
+    // A `}` after a group, a group in parentheses or `done` also ends it.
+    for (const text of [
+      `echo "\${ echo { a; }" "$X"`,
+      `echo "\${ { echo a; } }" "$X"`,
+      `echo "\${ (true) }" "$X"`,
+      `echo "\${ while false; do :; done }" "$X"`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
     // No `}` ends these. bash 5.3.9 exits with status 2: "unexpected EOF".
     expect(line(`echo "\${ echo $X`)).toEqual(['unquoted'])
-    for (const text of [`echo "\${ echo '}"`, `echo "\${ echo "x`, `echo "\${ echo a # }" $X`]) {
+    for (const text of [
+      `echo "\${ echo '}"`,
+      `echo "\${ echo $'\\'}"`,
+      `echo "\${ echo "x`,
+      `echo "\${ echo a # }" $X`,
+    ]) {
       expect(line(text), text).toEqual([])
     }
   })

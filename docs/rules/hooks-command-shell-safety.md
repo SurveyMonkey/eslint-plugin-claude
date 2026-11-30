@@ -55,7 +55,7 @@ the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 
 - The scan reads 100 levels of `$(`, backtick pairs and `"${ cmd; }"`. At level 101, it stops.
 - The reader that finds the `)` of a `$(` stops after 50 levels of `"$(`, a substitution in double quotes.
-- The reader that finds the `}` of a `"${ cmd; }"` stops after 101 levels of `"${ ` in it.
+- The reader that finds the `}` of a `"${ cmd; }"` reads 101 levels of `"${ `. At level 102, it stops.
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
 the second and third limits, this text is usually the rest of the command. So the rule counts each variable and
