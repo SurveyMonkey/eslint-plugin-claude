@@ -277,6 +277,114 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
+  // bash 5.3.9 runs each case of this block with X="a b" and Y="c d", and an `echo` function that
+  // puts each argument in brackets. bash 3.2.57 does not have the `${ cmd; }` form.
+  const names = (text: string) =>
+    lintJson(
+      name,
+      settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+      path.join(repo({}), '.claude/settings.json'),
+    ).map((message) => message.message.match(/uses (\S+) with/)?.[1])
+
+  it(`reads a \${ cmd; } substitution in double quotes as commands`, () => {
+    // bash 5.3.9 prints `[[a][b]]` or `[a][b]`: the inner command splits `$X`.
+    for (const text of [
+      `echo "\${ echo $X; }"`,
+      `echo "\${| echo $X; }"`,
+      `echo "\${|echo $X;}"`,
+      `echo "\${\techo $X; }"`,
+      `echo "\${\necho $X\n}"`,
+      // A nested substitution in a quote in the substitution is a new level too.
+      `echo "\${ echo "\${ echo $X; }"; }"`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
+    }
+    // bash 5.3.9 prints `[a b]`. A value of an assignment does not split.
+    for (const text of [`echo "\${| REPLY=$X; }"`, `echo "\${|REPLY=$X;}"`]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
+  it(`reads the quotes in a \${ cmd; } substitution as a new level`, () => {
+    // bash 5.3.9 prints `[[a b]]`: the inner quote holds `$X`.
+    expect(line(`echo "\${ echo "$X"; }"`)).toEqual([])
+    // bash 5.3.9 prints `[[a b][c][d]]`: only `$Y` splits.
+    expect(names(`echo "\${ echo "$X" $Y; }"`)).toEqual(['$Y'])
+    // bash 5.3.9 prints `[[a b][a][b]]`. The rule makes one report.
+    expect(names(`echo "\${ echo "$X" $X; }"`)).toEqual(['$X'])
+  })
+
+  it(`keeps the other brace forms in double quotes as they were`, () => {
+    // bash 5.3.9 prints `[a b][a b]`. These are expansions, not substitutions of commands.
+    expect(line(`echo "\${X}" "\${X:-a b}"`)).toEqual([])
+    // Out of quotes, the scan reads the substitution as plain text. bash 5.3.9 prints `[[a][b]]`.
+    expect(line(`echo \${ echo $X; }`)).toEqual(['unquoted'])
+    // bash 5.3.9 prints `[a][b]` here: the result splits. The rule stays silent, as before.
+    expect(line(`echo \${| REPLY=$X; }`)).toEqual([])
+  })
+
+  it(`finds the } that ends a \${ cmd; } substitution in double quotes`, () => {
+    // bash 5.3.9 prints the text before `$X`, then `[a][b]`. If the scan ends the substitution
+    // at the first `}`, the outer double quote holds `$X`, and the rule is silent.
+    for (const text of [
+      // An escaped blank, a single quote and a double quote hold the `}`.
+      `echo "\${ echo \\ } $X; }"`,
+      `echo "\${ echo ' }' $X; }"`,
+      `echo "\${ echo " }" $X; }"`,
+      // In a double quote, an escaped quote, a substitution, a backtick pair or a nested
+      // substitution of commands holds the `}`.
+      `echo "\${ echo " \\" }" $X; }"`,
+      `echo "\${ echo "$(echo " }")" $X; }"`,
+      `echo "\${ echo "\`echo " }"\`" $X; }"`,
+      `echo "\${ echo "\${ echo " }"; }" $X; }"`,
+      `echo "\${ echo "\${| echo " }"; }" $X; }"`,
+      // An expansion, a group in braces, a substitution, a backtick pair and a group in
+      // parentheses hold the `}`.
+      `echo "\${ echo \${1:- } $X; }"`,
+      `echo "\${ echo \`echo }\` $X; }"`,
+      `echo "\${ { true; }; echo $X; }"`,
+      `echo "\${ echo $(echo }) $X; }"`,
+      `echo "\${ (echo }); echo $X; }"`,
+      `echo "\${ echo \${1:-<(echo } })} $X; }"`,
+      // A `}` in a word is text. A comment holds the `}`, and ends at the new line.
+      `echo "\${ echo a} $X; }"`,
+      `echo "\${ echo a # }\necho $X; }"`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
+    }
+    // bash 5.3.9 prints the output of the substitution, then `[a][b]`. If the scan does not end
+    // the substitution at its `}`, it reads to the end, and the outer quote holds `$X`.
+    for (const text of [
+      // `$$` is a parameter, so the `#` after `{a` starts a comment.
+      `echo "\${ echo $\${a #'\n}" $X`,
+      // In an expansion, a `#` starts no comment, and a `(` is text.
+      `echo "\${ echo \${1:- #}; }" $X`,
+      `echo "\${ echo \${1:-(}; }" $X`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
+    }
+    // No `}` ends these. bash 5.3.9 exits with status 2: "unexpected EOF".
+    expect(line(`echo "\${ echo $X`)).toEqual(['unquoted'])
+    for (const text of [`echo "\${ echo '}"`, `echo "\${ echo "x`, `echo "\${ echo a # }" $X`]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
+  it(`counts each variable after a \${ cmd; } substitution past the limit`, () => {
+    // The scan reads 100 levels. Here the substitution is level 101, so the scan cannot find the
+    // quotes, and `"$Y"` counts. bash 5.3.9 keeps `"$Y"` as one word.
+    const deep = (inner: string) => `echo ${'$(echo '.repeat(100)}${inner}${')'.repeat(100)}`
+    expect(names(deep(`"\${ true; }" "$Y"`))).toEqual(['$Y'])
+    expect(names(deep(`"$(true)" "$Y"`))).toEqual(['$Y'])
+    // The reader that finds the `}` reads 101 levels of `"\${ `, and stops at level 102. Then each
+    // variable in the rest of the command counts, also `"$Y"` after the substitution.
+    const chain = (n: number) => `echo "${'${ echo "'.repeat(n)}x${'"; }'.repeat(n)}" "$Y"`
+    expect(names(chain(50))).toEqual([])
+    expect(names(chain(101))).toEqual([])
+    expect(names(chain(102))).toEqual(['$Y'])
+    expect(names(chain(20_000))).toEqual(['$Y'])
+  }, 30_000)
+
   it('reads the commands after a case pattern in a substitution in an expansion', () => {
     expect(line(`D=$(jq -r .x); echo \${y:-$(case $z in a) rm -rf $D;; esac)}`)).toEqual([
       'destructive',

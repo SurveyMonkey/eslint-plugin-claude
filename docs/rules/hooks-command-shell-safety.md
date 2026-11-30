@@ -40,7 +40,9 @@ string.
 - `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A count of parameters (`${#}`, `${#@}`, `${#*}`) is not a variable. The scan skips a variable in a word that starts with `NAME=` (`A=$B`, and also `make CC=$CC`), a `[[ ... ]]` test, a comment, a special parameter such as
   `$?`, `$#` or `$$`, and a variable in single or double quotes. It scans the inside of a command substitution
   (`$(...)` or a backtick pair) on its own. So a quote in it starts a new quote level. A quote or a
-  parenthesis inside a substitution does not end it early.
+  parenthesis inside a substitution does not end it early. In double quotes, the scan also reads a bash 5.3
+  substitution (`${ cmd; }` or `${| cmd; }`) on its own. bash splits `$X` in `"${ printf '%s|' $X; }"`.
+  The value of an assignment, as in `"${| REPLY=$X; }"`, does not split.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
   when the text has the variable name outside quotes, or the variable gets its value from hook input. The match is by name, and not by position. A variable holds hook input when the text
   assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. A `destructive` report replaces an
@@ -48,14 +50,15 @@ string.
 
 ### Depth limits
 
-The scan reads each level of a command substitution or a backtick pair with one more call. Two limits keep
-the call stack small. Both come from `MAX_NESTING` (100) in `src/shell-words.ts`:
+The scan reads each level of a command substitution or a backtick pair with one more call. Three limits keep
+the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 
-- The scan reads 100 levels of `$(` and backtick pairs. At level 101, it stops.
+- The scan reads 100 levels of `$(`, backtick pairs and `"${ cmd; }"`. At level 101, it stops.
 - The reader that finds the `)` of a `$(` stops after 50 levels of `"$(`, a substitution in double quotes.
+- The reader that finds the `}` of a `"${ cmd; }"` stops after 101 levels of `"${ ` in it.
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
-the second limit, this text is usually the rest of the command. So the rule counts each variable and
+the second and third limits, this text is usually the rest of the command. So the rule counts each variable and
 parameter in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`) as out of quotes, and
 reports the first one. bash
 reads the deeper levels. In probes, bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of

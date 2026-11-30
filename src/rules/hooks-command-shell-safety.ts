@@ -54,9 +54,95 @@ function append(into: string[], from: readonly string[]): void {
   }
 }
 
+/** The index of the `}` that ends the bash 5.3 substitution of commands, `${ cmd; }` or
+ *  `${| cmd; }`, whose `{` is at `open` in `text`. When no `}` ends it, the result is the length of
+ *  `text`. When `nesting` is more than `MAX_NESTING`, the result is undefined.
+ *
+ *  A `}` ends the substitution only at the start of a word, as after `;` or a blank. A quote, a
+ *  backslash, a backtick pair, a parenthesis level and a comment hold a `}`. An expansion and a
+ *  group in braces each end at their own `}`. In an expansion, a `#` and a `(` are text, unless
+ *  the `(` starts a substitution. bash reads a `}` after a blank in a word, as in `echo }`, as
+ *  text. The reader ends the substitution there. */
+function closingBrace(text: string, open: number, nesting = 0): number | undefined {
+  if (nesting > MAX_NESTING) {
+    return undefined
+  }
+  // One item for each open brace: true for an expansion, false for a group.
+  const levels: boolean[] = []
+  let boundary = true
+  for (let i = open + 1; i < text.length; i++) {
+    const char = text.charAt(i)
+    const before: boolean = boundary
+    boundary = false
+    const expansion = levels.at(-1) === true
+    if (char === '\\') {
+      i++
+    } else if (char === "'") {
+      const end = text.indexOf("'", i + 1)
+      i = end === -1 ? text.length : end
+    } else if (char === '"') {
+      const end = quoteEnd(text, i, nesting)
+      if (end === undefined) {
+        return undefined
+      }
+      i = end
+    } else if (char === '`') {
+      i = tickEnd(text, i)
+    } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
+      // `$$` is a parameter, so a `{` after it opens no expansion.
+      if (text.charAt(i + 1) === '{') {
+        levels.push(true)
+      }
+      i++
+    } else if (char === '{' && !expansion && /[\s|]/.test(text.charAt(i + 1))) {
+      levels.push(false)
+    } else if (char === '}' && (expansion || before)) {
+      if (levels.length === 0) {
+        return i
+      }
+      levels.pop()
+    } else if (char === '#' && before && !expansion) {
+      const end = text.indexOf('\n', i)
+      i = end === -1 ? text.length : end - 1
+    } else if (char === '(' && (!expansion || /[$<>]/.test(text.charAt(i - 1)))) {
+      i = closingParen(text, i)
+    } else {
+      boundary = /[\s;|&<>]/.test(char)
+    }
+  }
+  return text.length
+}
+
+/** The index of the double quote that ends the one at `start` in `text`, or the length of `text`.
+ *  A substitution or a backtick pair in the quote holds quotes of its own. When `closingBrace`
+ *  stops at its limit, the result is undefined. */
+function quoteEnd(text: string, start: number, nesting: number): number | undefined {
+  for (let i = start + 1; i < text.length; i++) {
+    const char = text.charAt(i)
+    if (char === '\\') {
+      i++
+    } else if (char === '$' && text.startsWith('(', i + 1)) {
+      i = closingParen(text, i + 1)
+    } else if (char === '`') {
+      i = tickEnd(text, i)
+    } else if (char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
+      const end = closingBrace(text, i + 1, nesting + 1)
+      if (end === undefined) {
+        return undefined
+      }
+      i = end
+    } else if (char === '"') {
+      return i
+    }
+  }
+  return text.length
+}
+
 /** The names of the variables outside quotes in the shell text `text`. The scan skips an assignment value, a
  *  `[[ ]]` test, a comment and a special parameter. It scans the inside of a substitution or a
- *  backtick pair on its own, with a new quote level. In a backtick pair, a comment ends at the
+ *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
+ *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
+ *  form as plain text at the same level. In a backtick pair, a comment ends at the
  *  closing backtick. A `#` starts a comment only at the start of a word, and not in a
  *  `${...}` expansion. As in `closingParen`, each parenthesis level has its own count of open `${`
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.
@@ -66,7 +152,8 @@ function append(into: string[], from: readonly string[]): void {
  *  - `closingParen` can stop at its depth limit (`nestsTooDeep`). That limit counts only the
  *    levels in double quotes. So a chain of `$(` with no quotes does not get to it.
  *  - A substitution or a backtick pair is deeper than `MAX_NESTING`. The scan reads each level
- *    with one more call, so this limit keeps the call stack small (#960). */
+ *    with one more call, so this limit keeps the call stack small (#960).
+ *  - `closingBrace` stops at its limit, past `MAX_NESTING` levels of `${ cmd; }` in quotes. */
 function unquotedVariables(text: string, nesting = 0): string[] {
   const names: string[] = []
   let quote = ''
@@ -114,6 +201,15 @@ function unquotedVariables(text: string, nesting = 0): string[] {
     } else if (char === '\\') {
       i++
       boundary = before && text.charAt(i) === '\n'
+    } else if (quote === '"' && char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
+      // bash 5.3 runs the commands of `${ cmd; }` in double quotes, and splits a variable in them.
+      const end = nesting >= MAX_NESTING ? undefined : closingBrace(text, i + 1)
+      if (end === undefined) {
+        append(names, parametersIn(text.slice(i + 2)))
+        break
+      }
+      append(names, unquotedVariables(text.slice(i + 2, end), nesting + 1))
+      i = end
     } else if (quote === '"') {
       quote = char === '"' ? '' : quote
     } else if (char === '"' || char === "'") {
