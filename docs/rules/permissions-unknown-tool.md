@@ -31,13 +31,13 @@ never matches a tool. The label that the transcript shows can differ from the ca
 `Stop Task` is the tool `TaskStop`, and a rule written as `Stop Task` does not match.[^match-all]
 
 The rule reads the tool name of each rule in `permissions.allow`, `permissions.ask` and `permissions.deny`. It
-accepts the 46 tools of the tools table, and these names that the table does not list:
+accepts the 53 tools of the tools table, and these names that the table does not list:
 
 - `Task`, the old name of `Agent`[^task]
 - `MultiEdit`, a legacy tool[^never-match]
 - `Cd`, the rule name of the `/cd` command[^cd]
 
-The list is in `src/data/tool-names.ts`, as of Claude Code 2.1.287. The docs also exempt the name of a tool that Claude Code
+The list is in `src/data/tool-names.ts`, as of Claude Code 2.1.332. The docs also exempt the name of a tool that Claude Code
 removed.[^wildcards] The list holds no such name. A rule for a removed tool never matches, so the rule reports it. Use
 `additionalTools` to accept one.
 

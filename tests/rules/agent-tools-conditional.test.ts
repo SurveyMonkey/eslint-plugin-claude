@@ -23,10 +23,10 @@ markdownTester.run('agent-tools-conditional', ruleOf('agent-tools-conditional'),
     file('background: maybe\ntools: CronCreate\n'),
     file('background: [true]\ntools: CronCreate\n'),
     // Tools that no subagent keeps are for agent-tools-unavailable.
-    file('tools: AskUserQuestion, Workflow, EnterPlanMode, ExitPlanMode\n'),
+    file('tools: AskUserQuestion, Workflow, EnterPlanMode, ExitPlanMode, propose_skills\n'),
     // The background set, with the tools that follow the first filter.
     file(
-      'tools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, SubagentHandback\n',
+      'tools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, SubagentHandback\n',
     ),
     // An MCP tool, an unknown name and a name that does not parse are for other rules.
     file('tools: mcp__s__t, mcp__s, Bogus, Read(\n'),
@@ -86,9 +86,9 @@ markdownTester.run('agent-tools-conditional', ruleOf('agent-tools-conditional'),
     // Each built-in tool outside the background set that a subagent can keep.
     {
       ...file(
-        'tools: CronDelete, CronList, ListMcpResourcesTool, PushNotification, ReadMcpResourceTool, RemoteTrigger, ReportFindings, SendFeedback, SendUserFile, ShareOnboardingGuide, TaskCreate, TaskGet, TaskList, TaskOutput, TaskUpdate\n',
+        'tools: CronDelete, CronList, ListMcpResourcesTool, PushNotification, ReadMcpResourceTool, RemoteTrigger, ReportFindings, SendFeedback, SendUserFile, ShareOnboardingGuide, SuggestPluginInstall, SuggestSkills, TaskCreate, TaskGet, TaskList, TaskOutput, TaskUpdate\n',
       ),
-      errors: Array.from({ length: 15 }, () => ({ messageId: 'background' as const })),
+      errors: Array.from({ length: 17 }, () => ({ messageId: 'background' as const })),
     },
     // A list of `Agent` alone.
     {
