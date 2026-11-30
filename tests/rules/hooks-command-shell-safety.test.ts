@@ -408,8 +408,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ function f() { echo }; }; f; echo $X; }"`,
       // A quote in an expansion in a quote holds a `}`. bash 5.3.9 prints `[}`, then `a b]`.
       `echo "\${ echo "\${x:-"; }"}"; echo $X; }"`,
-      // In a `[[ ]]` test, a brace after `&&` is text.
+      // In a `[[ ]]` test, a brace after `&&` is text, also after a group in parentheses.
       `echo "\${ [[ a && } ]]; echo $X; }"`,
+      `echo "\${ [[ ( a ) && } ]]; echo $X; }"`,
+      // A command can start in a nested substitution at the start of a command.
+      `echo "\${ \${ { true; }; }; echo $X; }"`,
       // After a process substitution, a backtick pair or a `$$`, the word goes on. So the `}` is
       // text.
       `echo "\${ cat <(true) }; echo $X; }"`,
@@ -461,6 +464,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ [[ \${x}]] ]] }" $X`,
       // In a `[[ ]]` test, a `{` after `&&` opens no group.
       `echo "\${ [[ a && { ]] }" $X`,
+      // The `}` of an expansion in a quote closes the expansion.
+      `echo "\${ echo "\${x}"; }" $X`,
       // After `coproc NAME`, a `}` ends the substitution.
       `echo "\${ coproc echo }" $X`,
     ]) {

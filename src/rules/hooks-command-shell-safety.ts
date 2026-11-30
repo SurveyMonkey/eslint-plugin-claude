@@ -227,9 +227,8 @@ function quoteEnd(text: string, start: number, nesting: number): number | undefi
     const char = text.charAt(i)
     if (char === '\\') {
       i++
-    } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
-      // `$$` is a parameter, so a `{` after it opens no expansion.
-      braces += text.charAt(i + 1) === '{' ? 1 : 0
+    } else if (char === '$' && /^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
+      braces++
       i++
     } else if (char === '}' && braces > 0) {
       braces--
