@@ -481,9 +481,17 @@ describe(`${name}: an unquoted variable in the command`, () => {
     ]) {
       expect(line(text), text).toEqual([])
     }
-    // bash 5.3.9 prints `[}`, then `a b]`. After `time -p echo`, the `}` is text, so `"$X"` is in
-    // the inner quote.
-    expect(line(`echo "\${ time -p echo }; echo "$X"; }"`)).toEqual([])
+    // bash 5.3.9 prints `[a][a b]`. After the inner quote in the expansion, the expansion goes on
+    // to its `}`.
+    expect(line(`echo "\${ echo "\${x:-"a"}"; }" "$X"`)).toEqual([])
+    // bash 5.3.9 prints `[}`, then `a b]`. After `time echo` and `time -p echo`, the `}` is text,
+    // so `"$X"` is in the inner quote.
+    for (const text of [
+      `echo "\${ time echo }; echo "$X"; }"`,
+      `echo "\${ time -p echo }; echo "$X"; }"`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
     // A `#` after `;` starts a comment, also after a backslash and a new line. bash 5.3.9 prints
     // `[]`, and `$X` is in quotes.
     for (const text of [`echo "\${ true;# ;} " $X "\n}"`, `echo "\${ true;\\\n# ;} " $X "\n}"`]) {
