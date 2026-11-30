@@ -241,7 +241,8 @@ const PROMPT_CACHE_TTL = oneOf('5m or 1h', ['5m', '1h'])
 
 // The network page gives proxy URLs with a scheme, such as `http://proxy.example.com:8080`. The
 // env vars row of `CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR` names a plain `host:port` as the
-// fault. Any scheme is valid: a SOCKS proxy is a different fault, and this form does not check it.
+// fault for `HTTPS_PROXY` and `https_proxy`. This form applies the same check to the HTTP pair.
+// Any scheme is valid: a SOCKS proxy is a different fault, and this form does not check the type.
 const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//
 
 const proxyUrl: EnvForm = {
