@@ -27,8 +27,8 @@ generated:
 Claude Code removes a short list of tools from every subagent, even when `tools` lists them.[^available] The rule reports
 an entry of `tools` in these cases:
 
-- The tool is `AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ScheduleWakeup`, `WaitForMcpServers` or
-  `Workflow`.
+- The tool is `AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `propose_skills`, `ScheduleWakeup`,
+  `WaitForMcpServers` or `Workflow`.
 - The tool is `ExitPlanMode`, and `permissionMode` is not `plan`.
 - `background` is `true`, and the tool is a built-in tool outside the background set.
 
@@ -37,6 +37,7 @@ A background subagent keeps each MCP tool and only some built-in tools. The set 
 - `Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`
 - `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`
 - `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `SubagentHandback`
+- `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`
 
 `Agent` and `ExitPlanMode` follow the first filter wherever the subagent runs. Claude Code removes the other built-in
 tools with no error, unless the removal leaves the `tools` list with nothing.[^available][^zero]

@@ -56,7 +56,7 @@ The docs say that the string is comma-separated. The rule splits it at each comm
 and the rule reports it. It reports at the entry.
 
 The rule accepts each name that starts with `mcp__`, because it cannot know which servers and tools exist. For the other
-names, it uses the list in `src/data/tool-names.ts`, as of Claude Code 2.1.287, and `Task`, `MultiEdit` and `Cd`. This is
+names, it uses the list in `src/data/tool-names.ts`, as of Claude Code 2.1.332, and `Task`, `MultiEdit` and `Cd`. This is
 the base list of [`permissions-unknown-tool`](permissions-unknown-tool.md), without the tools of its option.
 
 The permission grammar rules do not read these fields. Only `disallowedTools` takes a specifier, and the specifier still

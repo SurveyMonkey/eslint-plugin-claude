@@ -327,7 +327,7 @@ Covers subagent files (`.claude/agents/**/*.md`, plugin `agents/**/*.md`), outpu
 | `agent-name-shadows-builtin` | Local agent `name` equals a built-in (`Explore`, `Plan`, `general-purpose`, `claude`, `statusline-setup`, `claude-code-guide`, `web-fetch`) and overrides it. Exact, case-sensitive match. The docs state the override for `Explore` only; the rule applies the name-priority rule of the scope table to the other six. A plugin agent has a scoped name, so the rule skips it. Option `allow` (default `[]`) for intended overrides. | recommended | warn | practice | – | [^sub-agents-built-in-subagents] |
 | `agent-plugin-scoped-name-unique` | Plugin scoped ids `<plugin>:<subfolders>:<name or file name>` are unique in the plugin. Files listed in manifest `agents` drop subfolder segments, so they can collide. Subfolder names contain no `:`. When the manifest sets `agents`, the rule compares the listed files only, because the key replaces the `agents/` scan. It gives no report for a manifest that it cannot read. (cross-file) | recommended | warn | consistency | – | [^plugins-components-organize-agents-in-subfolders] [^plugins-components-agents] |
 | `agent-tools-known` | Each `tools`/`disallowedTools` entry is a canonical built-in tool name (mcp-lsp appendix), `Task`, `MultiEdit`, `Cd`, `Agent`/`Agent(a, b)`, or `mcp__<server>`, `mcp__<server>__*`, `mcp__<server>__<tool>`. `mcp__*` only in `disallowedTools`. Value is a comma string or YAML list. The rule accepts `Task`, `MultiEdit` and `Cd` because `permissions-unknown-tool` accepts them, so it reports less than the list. It accepts each `mcp__` name, because the servers are not in the repository. | recommended | error | load | – | [^sub-agents-restrict-which-tools-a-subagent-can-use] [^sub-agents-restrict-which-subagents-can-be-spawned] [^errors-agent-would-be-spawned-with-zero-tools] |
-| `agent-tools-unavailable` | `tools` lists a tool always removed from subagents: `AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ScheduleWakeup`, `WaitForMcpServers`, `Workflow`; `ExitPlanMode` without `permissionMode: plan`. With `background: true`, any built-in outside the background set. The rule reads `background: true` only. An agent with no `background` field also runs in the background, but the run mode is not in the file, so the rule does not report that case. | recommended | error | no-op | – | [^sub-agents-available-tools] [^errors-agent-would-be-spawned-with-zero-tools] |
+| `agent-tools-unavailable` | `tools` lists a tool always removed from subagents: `AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `propose_skills`, `ScheduleWakeup`, `WaitForMcpServers`, `Workflow`; `ExitPlanMode` without `permissionMode: plan`. With `background: true`, any built-in outside the background set. The rule reads `background: true` only. An agent with no `background` field also runs in the background, but the run mode is not in the file, so the rule does not report that case. | recommended | error | no-op | – | [^sub-agents-available-tools] [^errors-agent-would-be-spawned-with-zero-tools] |
 | `agent-tools-conditional` | `tools` lists a built-in outside the background set while `background` is not `true` (unset, empty or `false`): removed in background runs, the default. The rule leaves out the tools that `agent-tools-unavailable` reports, so one entry gets one report. `tools` is only `Agent` or `Task` (any type list): resolves to nothing at the depth limit. One report, on the first entry. Condition: run mode and depth. | recommended | warn | no-op | – | [^sub-agents-available-tools] [^errors-agent-would-be-spawned-with-zero-tools] |
 | `agent-disallowed-tools-scope` | A `disallowedTools` entry with a specifier (`Bash(git push *)`) removes the whole tool; use `permissions.deny`. A tool in both `tools` and `disallowedTools` is removed; `Task` counts as `Agent` in that check (by inference from the rename). | recommended | warn | practice | – | [^sub-agents-restrict-which-tools-a-subagent-can-use] |
 | `agent-tools-task-alias` | `Task` or `Task(...)` in `tools`/`disallowedTools`: renamed to `Agent` in v2.1.63; still works as an alias. | recommended | warn | deprecated | – | [^sub-agents-restrict-which-subagents-can-be-spawned] |
@@ -372,7 +372,7 @@ Covers subagent files (`.claude/agents/**/*.md`, plugin `agents/**/*.md`), outpu
 - Plugin ignored fields: the scope Note lists three (`hooks`, `mcpServers`, `permissionMode`) [^sub-agents-choose-the-subagent-scope]. The `initialPrompt` row and the plugin page add `initialPrompt` [^plugins-components-frontmatter-fields-in-plugin-agents]. The four-field list is used. The hooks group's `hooks-plugin-agent-hooks-ignored` duplicates the `hooks` part. Keep only one of the two enabled.
 - Validate: the changelog says `claude plugin validate` checks agent frontmatter for "YAML parse errors and schema violations" (v2.1.77) [^changelog-claude-code-changelog]. The docs do not list which schema checks it runs, so only the parse checks count as covered. Validate never reads `.claude/agents` unless named. It does not read output styles beyond the manifest path checks.
 - `agent-tools-known` uses the permissions group's rule syntax for specifiers and the mcp-lsp group's canonical built-in tool list. An unrecognized entry is reported. When every entry fails, Claude Code refuses to launch the agent. An empty `tools` list launches with no tools and no error [^errors-agent-would-be-spawned-with-zero-tools].
-- Background set for `agent-tools-unavailable` and `agent-tools-conditional`: `Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `SubagentHandback`, plus MCP tools, `Agent` and `ExitPlanMode` [^sub-agents-available-tools].
+- Background set for `agent-tools-unavailable` and `agent-tools-conditional`: `Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `SubagentHandback`, `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, plus MCP tools, `Agent` and `ExitPlanMode` [^sub-agents-available-tools].
 - `agent-permission-mode-bypass` is `error`: on current versions the value is silently ignored, and before v2.1.267 it granted bypass [^sub-agents-permission-modes].
 - `agent-memory-grants-write` is `error` because `memory` grants Write and Edit that the `tools` allowlist left out [^sub-agents-enable-persistent-memory].
 - `agent-name-shadows-builtin`: overriding `Explore` with a cheaper `model` is a documented technique [^sub-agents-built-in-subagents]. Hence the `allow` option. `fork` is not a built-in agent name in the docs, so it is left out.
@@ -1020,7 +1020,7 @@ Covers the root `.mcp.json`, plugin `.mcp.json` and `plugin.json` `mcpServers`, 
 
 #### Appendix: canonical built-in tool names
 
-46 names from the tools table, case-sensitive [^tools-reference-tools-reference]. "Perm" is the table's "Permission Required" column. Rule forms come from [^tools-reference-configure-tools-with-permission-rules-and-hooks]; any built-in also takes `Tool(param:value)` in deny and ask rules [^permissions-match-by-input-parameter]. Hook matchers use the bare name only.
+53 names from the tools table, case-sensitive [^tools-reference-tools-reference]. "Perm" is the table's "Permission Required" column. Rule forms come from [^tools-reference-configure-tools-with-permission-rules-and-hooks]; any built-in also takes `Tool(param:value)` in deny and ask rules [^permissions-match-by-input-parameter]. Hook matchers use the bare name only.
 
 | Tool | Perm | Rule form | Notes |
 |------|------|-----------|-------|
@@ -1041,22 +1041,29 @@ Covers the root `.mcp.json`, plugin `.mcp.json` and `plugin.json` `mcpServers`, 
 | `Grep` | No | bare; paths via `Read(<path>)` | Absent by default on macOS, Linux and WSL. A `Grep(path)` rule is never consulted [^permissions-writepath-globpath-and-greppath-rules-dont-match]. |
 | `ListAgents` | No | bare | Bare name only [^cross-session-messaging-turn-off-cross-session-messaging]. |
 | `ListMcpResourcesTool` | No | bare | |
+| `ListPlugins` | No | bare | |
+| `ListSkills` | No | bare | |
 | `LSP` | No | bare; paths via `Read(<path>)` | Inactive until a code intelligence plugin is installed [^tools-reference-lsp-tool-behavior]. |
 | `Monitor` | Yes | command pattern, as `Bash` | |
 | `NotebookEdit` | Yes | bare; paths via `Edit(<path>)` | A `NotebookEdit(path)` rule is never consulted [^permissions-writepath-globpath-and-greppath-rules-dont-match]. |
 | `PowerShell` | Yes | `PowerShell(<command pattern>)` | |
+| `propose_skills` | No | bare | Lower-case name. Claude Code removes it from every subagent [^sub-agents-available-tools]. |
 | `PushNotification` | No | bare | |
 | `Read` | No | `Read(<path>)` | `Read(path)` also covers Grep, Glob and LSP. |
 | `ReadMcpResourceTool` | No | bare | |
 | `RemoteTrigger` | No | bare | |
 | `ReportFindings` | No | bare | |
 | `ScheduleWakeup` | No | bare | |
+| `SearchPlugins` | No | bare | |
+| `SearchSkills` | No | bare | |
 | `SendFeedback` | No | bare | |
 | `SendMessage` | No | bare | Bare name only. |
 | `SendUserFile` | No | bare | |
 | `ShareOnboardingGuide` | Yes | bare | |
 | `Skill` | Yes | `Skill(<name>)` | |
 | `SubagentHandback` | No | bare | |
+| `SuggestPluginInstall` | No | bare | |
+| `SuggestSkills` | No | bare | |
 | `TaskCreate` | No | bare | Default only on some models [^tools-reference-task-tool-availability]. |
 | `TaskGet` | No | bare | As `TaskCreate`. |
 | `TaskList` | No | bare | As `TaskCreate`. |

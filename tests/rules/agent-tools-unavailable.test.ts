@@ -23,7 +23,7 @@ markdownTester.run('agent-tools-unavailable', ruleOf('agent-tools-unavailable'),
     file('tools: CronCreate\n', pluginAgent()),
     // The background set, and the entries that the first filter keeps for `Agent`.
     file(
-      'background: true\ntools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, SubagentHandback, Agent\n',
+      'background: true\ntools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, SubagentHandback, Agent\n',
     ),
     // A background subagent keeps each MCP tool, and an unknown name is for `agent-tools-known`.
     file('background: true\ntools: mcp__s__t, mcp__s, Bogus\n'),
@@ -53,12 +53,13 @@ markdownTester.run('agent-tools-unavailable', ruleOf('agent-tools-unavailable'),
     // Each tool of the first filter.
     {
       ...file(
-        'tools: AskUserQuestion, EndConversation, EnterPlanMode, ScheduleWakeup, WaitForMcpServers, Workflow\n',
+        'tools: AskUserQuestion, EndConversation, EnterPlanMode, propose_skills, ScheduleWakeup, WaitForMcpServers, Workflow\n',
       ),
       errors: [
         { messageId: 'removed', data: { tool: 'AskUserQuestion' } },
         { messageId: 'removed', data: { tool: 'EndConversation' } },
         { messageId: 'removed', data: { tool: 'EnterPlanMode' } },
+        { messageId: 'removed', data: { tool: 'propose_skills' } },
         { messageId: 'removed', data: { tool: 'ScheduleWakeup' } },
         { messageId: 'removed', data: { tool: 'WaitForMcpServers' } },
         { messageId: 'removed', data: { tool: 'Workflow' } },
@@ -91,9 +92,9 @@ markdownTester.run('agent-tools-unavailable', ruleOf('agent-tools-unavailable'),
     // Each built-in tool outside the background set.
     {
       ...file(
-        'background: true\ntools: CronDelete, CronList, ListMcpResourcesTool, PushNotification, ReadMcpResourceTool, RemoteTrigger, ReportFindings, SendFeedback, SendUserFile, ShareOnboardingGuide, TaskCreate, TaskGet, TaskList, TaskOutput, TaskUpdate\n',
+        'background: true\ntools: CronDelete, CronList, ListMcpResourcesTool, PushNotification, ReadMcpResourceTool, RemoteTrigger, ReportFindings, SendFeedback, SendUserFile, ShareOnboardingGuide, SuggestPluginInstall, SuggestSkills, TaskCreate, TaskGet, TaskList, TaskOutput, TaskUpdate\n',
       ),
-      errors: Array.from({ length: 15 }, () => ({ messageId: 'background' as const })),
+      errors: Array.from({ length: 17 }, () => ({ messageId: 'background' as const })),
     },
     // The first filter takes priority, so one entry gets one report.
     {

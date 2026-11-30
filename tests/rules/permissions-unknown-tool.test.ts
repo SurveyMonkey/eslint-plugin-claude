@@ -19,7 +19,7 @@ const rule = ruleOf('permissions-unknown-tool')
 const settings = (permissions: unknown) => JSON.stringify({ permissions })
 
 describe('TOOL_NAMES', () => {
-  // The "Tool" column of the tools table, typed from the docs. It lists 46 tools.
+  // The "Tool" column of the tools table, typed from the docs. It lists 53 tools.
   const TABLE = [
     'Agent',
     'Artifact',
@@ -38,22 +38,29 @@ describe('TOOL_NAMES', () => {
     'Grep',
     'ListAgents',
     'ListMcpResourcesTool',
+    'ListPlugins',
+    'ListSkills',
     'LSP',
     'Monitor',
     'NotebookEdit',
     'PowerShell',
+    'propose_skills',
     'PushNotification',
     'Read',
     'ReadMcpResourceTool',
     'RemoteTrigger',
     'ReportFindings',
     'ScheduleWakeup',
+    'SearchPlugins',
+    'SearchSkills',
     'SendFeedback',
     'SendMessage',
     'SendUserFile',
     'ShareOnboardingGuide',
     'Skill',
     'SubagentHandback',
+    'SuggestPluginInstall',
+    'SuggestSkills',
     'TaskCreate',
     'TaskGet',
     'TaskList',
@@ -114,6 +121,14 @@ describe('options', () => {
 jsonTester.run('permissions-unknown-tool', rule, {
   valid: [
     { code: settings({ allow: [...TOOL_NAMES] }), filename: '.claude/settings.json' },
+    // The plugin and skill tools of the tools table.
+    {
+      code: settings({
+        allow: ['ListPlugins', 'ListSkills', 'SearchPlugins', 'SearchSkills'],
+        ask: ['SuggestPluginInstall', 'SuggestSkills', 'propose_skills'],
+      }),
+      filename: '.claude/settings.json',
+    },
     // The old name of Agent, a legacy tool, and the rule name of /cd.
     {
       code: settings({ allow: ['Task(Explore)', 'MultiEdit', 'Cd(~/code/*)'] }),
