@@ -25,7 +25,7 @@ generated:
 ## Rule details
 
 A skill with the name of a bundled skill replaces it. The names `ship`, `ship-local` and `steward` are
-the exception, as the next sections show. In a local terminal session, a skill with the
+the exception, as a later paragraph of this section shows. In a local terminal session, a skill with the
 name of a built-in command replaces the command. In both cases, the aliases still run the original. A
 project `code-review` skill replaces `/code-review`, and the alias `/review` never runs the
 skill.[^resolve] The rule reports a skill or command with such a name. The effect
@@ -50,7 +50,8 @@ case. The lists leave out these names:
 
 A skill or command with the name `ship`, `ship-local` or `steward` gets the message `notLoaded`.
 Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
-`/steward` runs instead.[^resolve] A `name` field with one of these names gets the same message.
+`/steward` runs instead.[^resolve] The table of that section is about a folder or a file name.
+A `name` field with one of these names gets the message `notTaken`, as a later paragraph shows.
 The set `NOT_LOADED_SKILLS` in `src/data/command-names.ts` holds these names. The option `allow`
 only silences the report. It does not make Claude Code load the skill.
 
@@ -62,12 +63,14 @@ A `name` field does not take a name that another command already uses.[^name] Th
 still invokes the skill. So a `name` field of a skill that holds the name of a built-in command or a bundled skill gets its
 own report. That report says that the field does not take the name. A command file has no
 `name` field that the rule reads. A skill in the folder `shadow` with `name: clear` stays
-`/shadow`, and `/clear` stays the built-in command.
+`/shadow`, and `/clear` stays the built-in command. A skill in the folder `ship`, `ship-local` or
+`steward` does not load, so its folder does not invoke it. Its `name` field gets no report.
 
 In a non-interactive session, `help` and `feedback` are not reserved. The rule still reports them,
 because a local terminal session reserves them.[^name]
 
-Names change between Claude Code versions. The data module records the version it came from.
+Names change between Claude Code versions. The data module records the version or the docs
+snapshot that each list came from.
 Add a name that the repository means to replace to the option `allow`.
 
 Fail (the file is `.claude/skills/clear/SKILL.md`):
