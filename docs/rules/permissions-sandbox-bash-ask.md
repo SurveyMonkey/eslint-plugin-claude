@@ -54,7 +54,9 @@ Claude Code still applies the ask rule in a few cases. The rule reports the entr
 - `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off.
 
 The rule does not read `permissions.defaultMode`, `excludedCommands` or the `env` block. A user file or the `--settings`
-flag can set `sandbox.enabled` or `autoAllowBashIfSandboxed`, and the repository does not hold them.
+flag can set `sandbox.enabled` or `autoAllowBashIfSandboxed`, and the repository does not hold them. Before v2.1.283,
+the rule reads only the type of a managed `sandbox` value. Claude Code can also read a value of the correct type as
+invalid, such as a relative `bwrapPath` or a port out of range. The rule can then report a block that Claude Code drops.
 
 ### One source
 
@@ -73,7 +75,7 @@ In a managed file, the rule reads `sandbox.enabled` as Claude Code does. A quote
 Boolean. Every other invalid value that is not `null` counts as `true`, because `enabled` turns the sandbox on.[^invalid]
 The docs say: "This per-field handling requires Claude Code v2.1.283 or later." Before v2.1.283, an invalid value drops
 every managed `sandbox` field except `credentials`.[^invalid] So with the option `minVersion` older than 2.1.283, an
-value in a managed `sandbox` field outside `credentials` turns the sandbox off. The rule reads a wrong type of a known
+invalid value in a managed `sandbox` field outside `credentials` turns the sandbox off. The rule reads a wrong type of a known
 key, or of an array entry, as invalid. A quoted Boolean is invalid there. An unknown key is not invalid, and the rule
 does not read `credentials`. In a project or local file, only the Boolean `true` turns the sandbox on.
 

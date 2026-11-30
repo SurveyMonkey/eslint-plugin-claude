@@ -274,7 +274,7 @@ describe(`${name}: a managed source, on disk`, () => {
       expect(alone(block(extra), MANAGED, before), text).toEqual(['skipped'])
       expect(alone(block(extra), MANAGED, floor), text).toEqual(['skipped'])
     }
-    // A project file keeps its report: the drop is a managed behaviour.
+    // A project file keeps its report: the drop is a managed behavior.
     expect(alone(block({ excludedCommands: 'x' }), PROJECT, before)).toEqual(['skipped'])
   })
 
