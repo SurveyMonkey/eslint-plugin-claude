@@ -53,10 +53,11 @@ Claude Code still applies the ask rule in a few cases. The rule reports the entr
 - A command that runs outside the sandbox, such as an excluded command, still prompts.
 - `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off.
 
-The rule does not read `permissions.defaultMode`, `excludedCommands` or the `env` block. A user file or the `--settings`
-flag can set `sandbox.enabled` or `autoAllowBashIfSandboxed`, and the repository does not hold them. Before v2.1.283,
-the rule reads only the type of a managed `sandbox` value. Claude Code can also read a value of the correct type as
-invalid, such as a relative `bwrapPath` or a port out of range. The rule can then report a block that Claude Code drops.
+The rule does not read `permissions.defaultMode` or the `env` block, and it does not match a command to
+`excludedCommands`. A user file or the `--settings` flag can set `sandbox.enabled` or `autoAllowBashIfSandboxed`, and
+the repository does not hold them. Before v2.1.283, the rule reads only the type of a managed `sandbox` value. Claude
+Code can also read a value of the correct type as invalid, such as a relative `bwrapPath`. The rule can then report a
+block that Claude Code drops.
 
 ### One source
 
