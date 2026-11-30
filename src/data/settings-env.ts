@@ -239,7 +239,21 @@ export function envIsOn(fields: Record<string, unknown>, variable: string): bool
 
 const PROMPT_CACHE_TTL = oneOf('5m or 1h', ['5m', '1h'])
 
+// The network page gives proxy URLs with a scheme, such as `http://proxy.example.com:8080`. The
+// env vars row of `CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR` names a plain `host:port` as the
+// fault. Any scheme is valid: a SOCKS proxy is a different fault, and this form does not check it.
+const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//
+
+const proxyUrl: EnvForm = {
+  expected: 'a proxy URL that starts with a scheme, such as http://proxy.example.com:8080',
+  accepts: (value) => SCHEME.test(value),
+}
+
 const FORMS = new Map<string, EnvForm>([
+  ['HTTPS_PROXY', proxyUrl],
+  ['HTTP_PROXY', proxyUrl],
+  ['https_proxy', proxyUrl],
+  ['http_proxy', proxyUrl],
   ['CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH', positiveWhole],
   ['CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS', positiveWhole],
   ['CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS', positiveWhole],

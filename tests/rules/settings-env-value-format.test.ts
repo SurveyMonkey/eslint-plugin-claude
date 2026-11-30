@@ -314,6 +314,22 @@ const FORMS: { name: string; pass: string[]; fail: string[]; expected: string }[
     expected:
       'a comma-separated list of effort, xhigh_effort, max_effort, thinking, adaptive_thinking, interleaved_thinking',
   },
+  ...['HTTPS_PROXY', 'HTTP_PROXY', 'https_proxy', 'http_proxy'].map((name) => ({
+    // The network page gives `https://proxy.example.com:8080`, `http://proxy.example.com:8080`
+    // and `http://username:password@proxy.example.com:8080`. The env vars row for
+    // `CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR` names a plain `host:port`. Any scheme is valid.
+    name,
+    pass: [
+      'http://proxy:8080',
+      'https://proxy:8080',
+      'http://user:pass@proxy:8080',
+      'socks5://proxy:1080',
+      'HTTP://proxy:8080',
+      'http://proxy.example.com:8080',
+    ],
+    fail: ['proxy:8080', 'proxy.example.com', 'proxy.example.com:8080', '//proxy:8080', 'http:/x'],
+    expected: 'a proxy URL that starts with a scheme, such as http://proxy.example.com:8080',
+  })),
 ]
 
 // Every family member takes the capabilities form.
