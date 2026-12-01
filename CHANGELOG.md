@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.1...v1.0.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m ([#1186](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1186)) ([14e258d](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/14e258d323c5e351511266f2fc11a4c9128c9465))
+
 ## [1.0.1](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.0...v1.0.1) (2026-12-01)
 
 
