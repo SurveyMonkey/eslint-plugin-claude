@@ -99,6 +99,7 @@ const PROJECT_ONLY = [
   'CLAUDE_CODE_PLUGIN_SEED_DIR',
   // "Claude Code ignores it in project and local settings" (env vars reference).
   'CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR',
+  'CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION',
   // "Variables that set your claude.ai sign-in". `CLAUDE_CODE_OAUTH_TOKEN` is not here. It is a
   // credential, and `settings-env-credential` gives its report (see `CREDENTIAL`).
   'CLAUDE_CODE_OAUTH_REFRESH_TOKEN',

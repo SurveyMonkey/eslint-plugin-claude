@@ -96,6 +96,7 @@ describe('the names in the lists, against the docs', () => {
     'CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME',
     'OTEL_LOG_MANAGED_SETTINGS',
     'CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR',
+    'CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION',
   ])
   const ignoredNamed = (name: string) =>
     ROW_ONLY.has(name) ? hasRow(name) : IGNORED.includes(`\`${name}\``)
