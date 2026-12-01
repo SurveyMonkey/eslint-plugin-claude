@@ -43,6 +43,7 @@ const MANAGED_ONLY: readonly string[] = [
   'disableBrowserExternalNavigation',
   'disableCommandPluginSources',
   'disableDesktopLocalSessions',
+  'disableDirectMcpSkills',
   'disableMobileSimulatorTools',
   'disableRemotePreviewScripts',
   'disableSideloadFlags',

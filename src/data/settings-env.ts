@@ -51,7 +51,9 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS', '2.1.233'],
   ['CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY', '2.1.283'],
   ['CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR', '2.1.327'],
+  ['CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION', '2.1.331'],
   ['CLAUDE_CODE_DISABLE_SHELL_HEAD_START', '2.1.327'],
+  ['CLAUDE_CODE_DISABLE_SHIP', '2.1.331'],
   ['CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS', '2.1.288'],
   ['CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT', '2.1.281'],
   ['CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK', '2.1.309'],
@@ -449,8 +451,9 @@ export const IGNORED_IN_PROJECT_FILES: readonly (string | RegExp)[] = [
   'CLAUDE_CODE_SYNC_PLUGINS',
   'CLAUDE_CODE_PLUGIN_CACHE_DIR',
   'CLAUDE_CODE_PLUGIN_SEED_DIR',
-  // The env vars reference: Claude Code ignores it in project and local settings.
+  // The env vars reference: Claude Code ignores them in project and local settings.
   'CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR',
+  'CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION',
   // The variables that set the claude.ai sign-in.
   'CLAUDE_CODE_OAUTH_TOKEN',
   'CLAUDE_CODE_OAUTH_REFRESH_TOKEN',

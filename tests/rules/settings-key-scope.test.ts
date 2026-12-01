@@ -42,6 +42,11 @@ jsonTester.run('settings-key-scope (valid)', rule, {
       code: obj({ disableRemotePreviewScripts: true }),
       filename,
     })),
+    // `disableDirectMcpSkills` is a Managed key (#1158).
+    ...[managed, dropIn].map((filename) => ({
+      code: obj({ disableDirectMcpSkills: false }),
+      filename,
+    })),
     // A User or managed key is for managed files.
     ...[managed, dropIn].map((filename) => ({
       code: obj({ [USER_OR_MANAGED_KEY]: [] }),
@@ -156,6 +161,12 @@ jsonTester.run('settings-key-scope (invalid)', rule, {
       code: obj({ disableRemotePreviewScripts: true }),
       filename,
       errors: [{ messageId: 'managedOnly' as const, line: 1, column: 2, endColumn: 31 }],
+    })),
+    // `disableDirectMcpSkills` is a Managed key, so it is a fault in the project files (#1158).
+    ...[project, local].map((filename) => ({
+      code: obj({ disableDirectMcpSkills: false }),
+      filename,
+      errors: [{ messageId: 'managedOnly' as const, line: 1, column: 2, endColumn: 26 }],
     })),
     // A User or managed key is a fault in the project files.
     ...[project, local].map((filename) => ({

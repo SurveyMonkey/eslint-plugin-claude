@@ -131,6 +131,7 @@ const BOOLEAN_KEYS = [
   'disableClaudeAiConnectors',
   'disableCommandPluginSources',
   'disableDesktopLocalSessions',
+  'disableDirectMcpSkills',
   'disableMobileSimulatorTools',
   'disableRemoteControl',
   'disableRemotePreviewScripts',
