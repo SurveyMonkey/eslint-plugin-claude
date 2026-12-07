@@ -3,7 +3,7 @@
 // (https://code.claude.com/docs/en/settings-reference), checked on Claude Code 2.1.296 on
 // 2026-10-10. Review these lists on or before 2027-04-10, the `stale_after` date of
 // docs/rules/settings-schema.md. The key catalog is `src/data/settings-keys.ts`. Claude Code
-// 2.1.323 removed the subagent status line key. Checked on 2026-11-13.
+// 2.1.323 removed the subagent status line key. Checked on 2026-11-13, and again on 2026-12-07.
 //
 // A key is in `SETTINGS_VALUES` only when `settings-schema` is the one rule that reports its value.
 // These keys are not in the table:
@@ -137,6 +137,7 @@ const BOOLEAN_KEYS = [
   'disableRemotePreviewScripts',
   'disableSideloadFlags',
   'disableSkillShellExecution',
+  'disableWindowsBashCommandSplit',
   'disableWorkflows',
   'emojiCompletionEnabled',
   'enableAllProjectMcpServers',
@@ -184,6 +185,7 @@ const STRING_KEYS = [
   'advisorModel',
   'agent',
   'apiKeyHelper',
+  'attributionProject',
   'awsAuthRefresh',
   'awsCredentialExport',
   'forceLoginGatewayUrl',
@@ -209,6 +211,10 @@ const STRINGS_KEYS = [
 
 /** The shapes, enums, ranges and forms. */
 const SHAPES: Record<string, ValueSpec> = {
+  allowedAdminConsoleOrgUUIDs: {
+    kind: 'anyOf',
+    options: [shaped(UUID, 'a UUID'), { kind: 'array', items: shaped(UUID, 'a UUID') }],
+  },
   allowedChannelPlugins: {
     kind: 'array',
     items: {
@@ -252,6 +258,7 @@ const SHAPES: Record<string, ValueSpec> = {
       { kind: 'literal', value: false },
     ],
   },
+  attributionProjectPolicy: { kind: 'object', fields: { default: STRING } },
   autoCompactWindow: AUTO_WINDOW,
   autoUpdatesChannel: words('latest', 'stable'),
   availableModelsMatch: words('prefix', 'exact'),

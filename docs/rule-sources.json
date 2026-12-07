@@ -3,7 +3,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Write subagent files",
-      "hash": "42f65ba773832e25221eaa1b1289916c62e825328a7962e99ed704ff22b5a09f"
+      "hash": "48c4313bac6324ceb0f6de9f5a3ba05084671fc3d0001277fe5269ef798af4d1"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -44,14 +44,14 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which tools a subagent can use",
-      "hash": "cbcb88ee1873cb7bb1dd2d470e74c18cba212154998e135c006cd91c7f4ecc7d"
+      "hash": "c84dfeca14c0b70faf398032fef26b0e1e3465c4649fc41003fb3bebbccc0875"
     }
   ],
   "agent-field-min-version": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -63,7 +63,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/claude-directory",
@@ -73,12 +73,12 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Set the auto-compact window for one subagent",
-      "hash": "111b448d41913ea0eeb77bea0dd5474dece01d5cd3767e30a089bb28319a638e"
+      "hash": "efeea01c5fb89731bec7b535ad701209b669569ce1037c05b4a16ee706e3fbbb"
     },
     {
       "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
       "heading": "AgentDefinition configuration",
-      "hash": "e38f4ea5018d6326cb895ff2a9ba75c97ae8cd8b933ccda49cc77afa13206a6e"
+      "hash": "86ca4d45bdc63d51fdc8573f35f3a44d8a1d9f3791b597772f46d0928cfba2da"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -88,7 +88,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "agent-frontmatter-valid": [
@@ -100,7 +100,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -122,12 +122,12 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Invoke subagents explicitly",
-      "hash": "4e418775d44225607d135fee7273cccbf0539188eb61884fe564888ab4f7a523"
+      "hash": "76ebf4c0d91cd234bb057ec79ce5be54ed42290baa2110042de57c23cade36fe"
     }
   ],
   "agent-mcp-servers-inline-trust": [
@@ -163,7 +163,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -175,19 +175,19 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Settings precedence",
-      "hash": "7031c4046f002a2f1864b20913013b5b7935c330457c7659d6262b357f8d68c5"
+      "hash": "e386b707ffaf65a6a7ba2ca97bf9ac64da788e28b84209158d66da9b5ff83e55"
     }
   ],
   "agent-memory-grants-write": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     }
   ],
   "agent-memory-scope-project": [
@@ -199,7 +199,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -216,14 +216,14 @@
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Settings precedence",
-      "hash": "7031c4046f002a2f1864b20913013b5b7935c330457c7659d6262b357f8d68c5"
+      "hash": "e386b707ffaf65a6a7ba2ca97bf9ac64da788e28b84209158d66da9b5ff83e55"
     }
   ],
   "agent-model-value": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -233,14 +233,14 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "d99aa04150e18f15652eaa0c29525bde74dbf7906e37f1883a1a3a639d2059f0"
+      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
     }
   ],
   "agent-name-kebab-case": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -259,7 +259,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Built-in subagents",
-      "hash": "f3a6db7cd4b120a0d3aae98125254c437fe54fce49341f5e988192036cf0d1c2"
+      "hash": "c3a8de414b21626ae78dcbe299894bb0b17af82bd6eafccd5ac8fc601634e85a"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -285,17 +285,17 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Invoke subagents explicitly",
-      "hash": "4e418775d44225607d135fee7273cccbf0539188eb61884fe564888ab4f7a523"
+      "hash": "76ebf4c0d91cd234bb057ec79ce5be54ed42290baa2110042de57c23cade36fe"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Settings precedence",
-      "hash": "7031c4046f002a2f1864b20913013b5b7935c330457c7659d6262b357f8d68c5"
+      "hash": "e386b707ffaf65a6a7ba2ca97bf9ac64da788e28b84209158d66da9b5ff83e55"
     }
   ],
   "agent-permission-mode-auto-unavailable": [
@@ -312,7 +312,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Which mode a session starts in",
-      "hash": "fe5298b4b48ca3619985243b23dfb7da8e939eff7f92cd08761e70ffd71de758"
+      "hash": "035096915350e4a887f9f789e183cc9c9b2883775d8658fd66237baf57dbfc51"
     }
   ],
   "agent-permission-mode-bypass": [
@@ -331,7 +331,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     }
   ],
   "agent-plugin-ignored-fields": [
@@ -382,7 +382,7 @@
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "e0e180b699bf51794c949e53cef343ba8d5f09eef5053226ff9339ab231299aa"
+      "hash": "e6ced5031e52c43a829cc65d66870b4ebe7488b2ca1e275b34bc0b85f49218bc"
     }
   ],
   "agent-skills-preload-limit": [
@@ -401,19 +401,19 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Control who invokes a skill",
-      "hash": "0d51b44b57b7701fbe8f55b48064f33592f57612e73360c60b713f1aef804d63"
+      "hash": "6a08a549353348bcd77f8030bca6baca0be57ac5b44a43212003548ef5abc848"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "agent-teammate-ignored-fields": [
     {
       "url": "https://code.claude.com/docs/en/agent-teams",
       "heading": "Use subagent definitions for teammates",
-      "hash": "3879dec8bcfc05d3edfd747c2281a575f292329808b5ac5d4830557ac442d3be"
+      "hash": "0ab7c62c5cbf334cd736528d2227b26137f6b73997671a34aedfba7f2acbace9"
     },
     {
       "url": "https://code.claude.com/docs/en/agent-teams",
@@ -430,19 +430,19 @@
     {
       "url": "https://code.claude.com/docs/en/agent-teams",
       "heading": "Architecture",
-      "hash": "11ecea8da4d580fdc6177b5a40425531c11a40f04dc5221fac5d9906c8997418"
+      "hash": "f1a26f444e8ad0b78437953a695caac12f55ac007113d456b198e682ddccb2bd"
     }
   ],
   "agent-tools-agent-type-list": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Invoke subagents explicitly",
-      "hash": "4e418775d44225607d135fee7273cccbf0539188eb61884fe564888ab4f7a523"
+      "hash": "76ebf4c0d91cd234bb057ec79ce5be54ed42290baa2110042de57c23cade36fe"
     }
   ],
   "agent-tools-conditional": [
@@ -454,7 +454,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -466,17 +466,17 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which tools a subagent can use",
-      "hash": "cbcb88ee1873cb7bb1dd2d470e74c18cba212154998e135c006cd91c7f4ecc7d"
+      "hash": "c84dfeca14c0b70faf398032fef26b0e1e3465c4649fc41003fb3bebbccc0875"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -488,7 +488,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -500,7 +500,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     }
   ],
   "agent-tools-unavailable": [
@@ -622,19 +622,19 @@
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "Claude isn't following my CLAUDE.md",
-      "hash": "36e3e2495e5a5b57e16cea544174e1afcf2d42776d0696d297fe67ac435c3215"
+      "hash": "e78fa3fbce32ce69d649db9adbbdce0c648ecdccd1cef03e29731a1a130a7ba4"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "claude-md-guardrail-to-hook": [
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "Claude isn't following my CLAUDE.md",
-      "hash": "36e3e2495e5a5b57e16cea544174e1afcf2d42776d0696d297fe67ac435c3215"
+      "hash": "e78fa3fbce32ce69d649db9adbbdce0c648ecdccd1cef03e29731a1a130a7ba4"
     },
     {
       "url": "https://code.claude.com/docs/en/features-overview",
@@ -715,7 +715,7 @@
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "How it works",
-      "hash": "f34282cc0bc12212f53582f4af137f3615a12cac9363556899752971af30c31b"
+      "hash": "9b2913e82f469d7f71389ef9632fb0ed9a48473d2ee607691a4ceda5091ff828"
     },
     {
       "url": "https://code.claude.com/docs/en/memory",
@@ -790,7 +790,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Extend Claude with skills",
-      "hash": "37647c4c24849e4ad922bdfc620c4eed851bb624214b0af43a16725313f34a0f"
+      "hash": "859dd7d9d9add225d6bf92d0b9fde6728a186fd6239ff64657def7384c67be84"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -812,7 +812,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Frontmatter reference",
-      "hash": "90ddd15370ad3d77e020bc6076ec037410b318eb88f2a50c1701531b02153700"
+      "hash": "5a9b4f13761a148896331cbda6126e8861298a3567022a9e5c30b8c87c0d3abf"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -822,7 +822,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/claude-directory",
@@ -863,12 +863,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Exit code 2 behavior per event",
-      "hash": "16c7a97b74eab46a708bb51876ae97f712d18d360415f8d12ac8677dddac392a"
+      "hash": "354b3a2310327d4f12ab8612e60d670c5f725eb386b020fc1b3472c81d1fc95b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Decision control",
-      "hash": "8341421c07ec92e5280dff69061c78ce64bf1e562264f2ca2937362ca419d18c"
+      "hash": "c6f3bfd63f80a6f7b860fdf92bf5e21238eea7d1e8d41e703699f621736d9f99"
     }
   ],
   "hooks-broad-auto-approve": [
@@ -880,7 +880,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "PreToolUse decision control",
-      "hash": "94a4e1f4fde2c6c1e32c92c0906a0fd7e56f1573cb576e75436fdf0249d08cb9"
+      "hash": "4955d639178f779855ab0c55c2bcb376ed75dd93581873cf146d39a735f979a6"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -897,7 +897,7 @@
     {
       "url": "https://code.claude.com/docs/en/cli-reference",
       "heading": "CLI flags",
-      "hash": "bbd862a95f4d71aeb432b892019f2215361e92c8b3e285cadf8a29afc375f494"
+      "hash": "08d18111f75f4c46089691d0ee7fe5e92ed09a4b00dfac24d15fd1b08e72743a"
     }
   ],
   "hooks-command-path-variable": [
@@ -914,7 +914,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks-guide",
       "heading": "Hook error in output",
-      "hash": "d01057e87f160b07171ed160c089339088053b06feb76e4fd66c21b27454fe0d"
+      "hash": "3aa3aa94986e4508b723621f1a51c14bb64a267a8f609bd4ec7fdf0186f767d5"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -931,7 +931,7 @@
     {
       "url": "https://code.claude.com/docs/en/cli-reference",
       "heading": "CLI flags",
-      "hash": "bbd862a95f4d71aeb432b892019f2215361e92c8b3e285cadf8a29afc375f494"
+      "hash": "08d18111f75f4c46089691d0ee7fe5e92ed09a4b00dfac24d15fd1b08e72743a"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -970,7 +970,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Workspace trust",
-      "hash": "0c020c6a9188b86f027a94c136720af98d831a2a00eac35be07aa6c4ca3f4d6e"
+      "hash": "5e03e676cf5feecde0b801e69a4c85fbf6fa286794201ad934087aec85554af9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/security",
@@ -980,7 +980,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What runs before you trust a folder",
-      "hash": "b5253423e39469b1a7442752d55a2e0e50723d0f787a8d33e6f22988b8383509"
+      "hash": "c7284e1de4c7ed4938fdc95db27028f4c3b170cf5168b6f175a5bd498125e884"
     }
   ],
   "hooks-config-schema": [
@@ -992,17 +992,17 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Hook handler fields",
-      "hash": "ee6e6310f197f2061d72bc7dc47c6bc3703249beed5629c04edf97bd7a98392e"
+      "hash": "7b3f12422db961602e09d0d2b2ae84e86f69b85fd7f9a5a4e5794ca454949754"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Common fields",
-      "hash": "1624a2e77c40e9ea5aaf9444f7def0d0b2f36ef8966dfb7d113edbf4dae7e51b"
+      "hash": "e1e58f24fd83214d3e9621a851ed27b0236e7f5aec017c705c8b2ed95b99834b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Command hook fields",
-      "hash": "7ac132b5b7125d6292a172e246ef35281aeeb689d28451989d7398f003bbb9b7"
+      "hash": "5c4f83036eafa8a3cc1ce8fb522eed56c950827881024a32855993df7444826b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1069,7 +1069,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What runs before you trust a folder",
-      "hash": "b5253423e39469b1a7442752d55a2e0e50723d0f787a8d33e6f22988b8383509"
+      "hash": "c7284e1de4c7ed4938fdc95db27028f4c3b170cf5168b6f175a5bd498125e884"
     }
   ],
   "hooks-disabled-by-disableallhooks": [
@@ -1103,7 +1103,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Hook handler fields",
-      "hash": "ee6e6310f197f2061d72bc7dc47c6bc3703249beed5629c04edf97bd7a98392e"
+      "hash": "7b3f12422db961602e09d0d2b2ae84e86f69b85fd7f9a5a4e5794ca454949754"
     }
   ],
   "hooks-env-var-unavailable": [
@@ -1172,12 +1172,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Common fields",
-      "hash": "1624a2e77c40e9ea5aaf9444f7def0d0b2f36ef8966dfb7d113edbf4dae7e51b"
+      "hash": "e1e58f24fd83214d3e9621a851ed27b0236e7f5aec017c705c8b2ed95b99834b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Command hook fields",
-      "hash": "7ac132b5b7125d6292a172e246ef35281aeeb689d28451989d7398f003bbb9b7"
+      "hash": "5c4f83036eafa8a3cc1ce8fb522eed56c950827881024a32855993df7444826b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1187,12 +1187,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Agent hook configuration",
-      "hash": "f7a223a5e278cba0dc28cc7cfeac7f90bb6ccfb2133ffce3f34c787c8ecec654"
+      "hash": "759add00419db7d4af816a5bf1e1e4655a5bc2f118e795093fee281462d449b7"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Response schema",
-      "hash": "fbb9dbaa103320f75bcb89f8aac54aeea68c7dd5b377be92d1ae84dd94f31e3f"
+      "hash": "c418e0d1421c4aab87e5d83b8c19822429a22837611bdd15d0ad066b96f1157c"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1214,7 +1214,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Hook handler fields",
-      "hash": "ee6e6310f197f2061d72bc7dc47c6bc3703249beed5629c04edf97bd7a98392e"
+      "hash": "7b3f12422db961602e09d0d2b2ae84e86f69b85fd7f9a5a4e5794ca454949754"
     }
   ],
   "hooks-handler-type-event-support": [
@@ -1236,7 +1236,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Response schema",
-      "hash": "fbb9dbaa103320f75bcb89f8aac54aeea68c7dd5b377be92d1ae84dd94f31e3f"
+      "hash": "c418e0d1421c4aab87e5d83b8c19822429a22837611bdd15d0ad066b96f1157c"
     }
   ],
   "hooks-http-env-allowlist": [
@@ -1262,7 +1262,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Common fields",
-      "hash": "1624a2e77c40e9ea5aaf9444f7def0d0b2f36ef8966dfb7d113edbf4dae7e51b"
+      "hash": "e1e58f24fd83214d3e9621a851ed27b0236e7f5aec017c705c8b2ed95b99834b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1284,12 +1284,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Common fields",
-      "hash": "1624a2e77c40e9ea5aaf9444f7def0d0b2f36ef8966dfb7d113edbf4dae7e51b"
+      "hash": "e1e58f24fd83214d3e9621a851ed27b0236e7f5aec017c705c8b2ed95b99834b"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "How deep a pattern matches",
-      "hash": "63a3da33e7cf7d950add92d4c265388c096aaa4a0bdb295d654a8d29b32fbda0"
+      "hash": "8d26df2c43ba45b6f2548cb8f3625e850409aa272d82a524d83f59f21f0bdc76"
     }
   ],
   "hooks-matcher-bash-without-powershell": [
@@ -1306,7 +1306,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-matcher-deprecated-value": [
@@ -1318,14 +1318,14 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-matcher-enum": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1342,12 +1342,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Notification",
-      "hash": "2b6acb4af7af375b5881ba7597174be46c05d259a22f8d26c20250de4b3adcc6"
+      "hash": "9f20d467cec6f4e56877d299c50cb3acf35e773046d56571f62dfa745a3e8fd7"
     }
   ],
   "hooks-matcher-mcp-name": [
@@ -1359,7 +1359,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-matcher-name-unresolved": [
@@ -1376,7 +1376,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Built-in subagents",
-      "hash": "f3a6db7cd4b120a0d3aae98125254c437fe54fce49341f5e988192036cf0d1c2"
+      "hash": "c3a8de414b21626ae78dcbe299894bb0b17af82bd6eafccd5ac8fc601634e85a"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1393,7 +1393,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     },
     {
       "url": "https://code.claude.com/docs/en/debug-your-config",
@@ -1437,7 +1437,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1454,26 +1454,26 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-matcher-unsupported-event": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
-      "hash": "ec857cda8e22e638830f527ecc08c0a71eadb7a28bf284eaa43069103c5f361c"
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-multiple-updatedinput": [
     {
       "url": "https://code.claude.com/docs/en/hooks-guide",
       "heading": "Limitations",
-      "hash": "81318f1d6ddf70a118a0ac1bc34aec8d539e4578c319b6f86dd6c82a56d7708d"
+      "hash": "d7a99e77ecfdcfa6363c34d4949a16fd8759505b990a4b90f69c506665b5cd29"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "PreToolUse decision control",
-      "hash": "94a4e1f4fde2c6c1e32c92c0906a0fd7e56f1573cb576e75436fdf0249d08cb9"
+      "hash": "4955d639178f779855ab0c55c2bcb376ed75dd93581873cf146d39a735f979a6"
     }
   ],
   "hooks-no-standalone-file": [
@@ -1512,12 +1512,12 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Other exit codes",
-      "hash": "afca3ecc1d8aeaba636c252fbde0a42b8b72f703823e4bcdc61e022d73afb467"
+      "hash": "b4390ce9a8a9e577cace0e9ac50d6724b32cbc1c872a82ba0ede541923788c76"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Exit code 2 behavior per event",
-      "hash": "16c7a97b74eab46a708bb51876ae97f712d18d360415f8d12ac8677dddac392a"
+      "hash": "354b3a2310327d4f12ab8612e60d670c5f725eb386b020fc1b3472c81d1fc95b"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1527,29 +1527,29 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Exit code output",
-      "hash": "109514492c0add2b932975d3647f85c0a628a30e08217e23487cd1afe537846d"
+      "hash": "c2a95ee5337a6b8c892f45163a67ab1ccdaec66017bb9344de0659e45ffd15d8"
     }
   ],
   "hooks-output-deprecated-fields": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "PreToolUse decision control",
-      "hash": "94a4e1f4fde2c6c1e32c92c0906a0fd7e56f1573cb576e75436fdf0249d08cb9"
+      "hash": "4955d639178f779855ab0c55c2bcb376ed75dd93581873cf146d39a735f979a6"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "PostToolUse decision control",
-      "hash": "0c627e5394a2ab3b92fef53d2dd7bf33c375c7554e13afe78ed6fb9acc44cd48"
+      "hash": "b87b40b2ac249b64dee59ed0ef2756b7a700fd4cb594cfbfeedf967a14ad2c59"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "TaskCreated input",
-      "hash": "18f9350b5b2c46428cec0979e42d590951ea4220378735b357c9cccecec169bd"
+      "hash": "b97d0f01b252ab2693e9fff290537167a4870935b7cfe7500bdf20afa8b91434"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "TaskCompleted input",
-      "hash": "00a46c27bbeba8ce867e2a69064723ca8bf1608136a6590795a727a19a39f8e8"
+      "hash": "43149915e3993f5d8c4eea6a8091dd9f44eaade1c05d1f3be1a5b12b5e96c5b2"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1561,7 +1561,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "JSON output",
-      "hash": "8d30815515f446317973bcd4b7f3ccc77017ace8ab573a042b50ccf8ec2974c1"
+      "hash": "3b020eb3fa942979745cd6c272eb4f9c3f78e273b1c33d7cee23554fdcd947ff"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks-guide",
@@ -1571,7 +1571,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Decision control",
-      "hash": "8341421c07ec92e5280dff69061c78ce64bf1e562264f2ca2937362ca419d18c"
+      "hash": "c6f3bfd63f80a6f7b860fdf92bf5e21238eea7d1e8d41e703699f621736d9f99"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1581,19 +1581,19 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Annotate a result for the auto mode classifier",
-      "hash": "6caac381ec52be0b9ff5d873b8bbccdf28d2f3aaed20663e72803347a93760a5"
+      "hash": "e208d17019c220b3c64574040cb6198fa6cff50c3913bd4f269a4ba3b95f57c3"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "ConfigChange decision control",
-      "hash": "ef7c4162c133f2bba0375c8dfe2a4f78cd88723419851be053c8892eba230f61"
+      "hash": "3069f9e641299c92c0df629771169a39c9e38dd74cba952eec342d9cada8a444"
     }
   ],
   "hooks-output-size": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "JSON output",
-      "hash": "8d30815515f446317973bcd4b7f3ccc77017ace8ab573a042b50ccf8ec2974c1"
+      "hash": "3b020eb3fa942979745cd6c272eb4f9c3f78e273b1c33d7cee23554fdcd947ff"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1603,7 +1603,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Exit code 0",
-      "hash": "ea3ead1a34066925e13d45434c63c5fe63c6e6020ec9e02fb983f6f4cfe82809"
+      "hash": "78d5be4c7891907174c3ce3d529b26426c8c0452fb283a2be652bb3777ad867e"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1648,7 +1648,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Notification",
-      "hash": "2b6acb4af7af375b5881ba7597174be46c05d259a22f8d26c20250de4b3adcc6"
+      "hash": "9f20d467cec6f4e56877d299c50cb3acf35e773046d56571f62dfa745a3e8fd7"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1658,7 +1658,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "ConfigChange",
-      "hash": "14927705cffc2b8dff528e5a092a1b6f6e5ea6ffabf1fb9c824102dc7423e638"
+      "hash": "03038da02f1c5b38059842d503039328cd296c91749a806355b552ab5d51d372"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1678,7 +1678,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Annotate a result for the auto mode classifier",
-      "hash": "6caac381ec52be0b9ff5d873b8bbccdf28d2f3aaed20663e72803347a93760a5"
+      "hash": "e208d17019c220b3c64574040cb6198fa6cff50c3913bd4f269a4ba3b95f57c3"
     }
   ],
   "hooks-placeholder-quoted": [
@@ -1694,8 +1694,8 @@
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
-      "heading": "hook error notices in the transcript",
-      "hash": "a693b253821206ac5433930d23044c41e6ef1d9352e640412b4983e13e45e48a"
+      "heading": "hook failed notices in the transcript",
+      "hash": "a67b3b7cf9b712e14b41b7d38ff3ffc1b06e99473db22c4bfe7d1fda79156045"
     }
   ],
   "hooks-powershell-placeholder": [
@@ -1707,7 +1707,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Command hook fields",
-      "hash": "7ac132b5b7125d6292a172e246ef35281aeeb689d28451989d7398f003bbb9b7"
+      "hash": "5c4f83036eafa8a3cc1ce8fb522eed56c950827881024a32855993df7444826b"
     }
   ],
   "hooks-powershell-quoted-program": [
@@ -1729,7 +1729,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Command hook fields",
-      "hash": "7ac132b5b7125d6292a172e246ef35281aeeb689d28451989d7398f003bbb9b7"
+      "hash": "5c4f83036eafa8a3cc1ce8fb522eed56c950827881024a32855993df7444826b"
     }
   ],
   "hooks-prefer-exec-form": [
@@ -1751,14 +1751,14 @@
     {
       "url": "https://code.claude.com/docs/en/hooks-guide",
       "heading": "Hook error in output",
-      "hash": "d01057e87f160b07171ed160c089339088053b06feb76e4fd66c21b27454fe0d"
+      "hash": "3aa3aa94986e4508b723621f1a51c14bb64a267a8f609bd4ec7fdf0186f767d5"
     }
   ],
   "hooks-prompt-on-permission-request": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Response schema",
-      "hash": "fbb9dbaa103320f75bcb89f8aac54aeea68c7dd5b377be92d1ae84dd94f31e3f"
+      "hash": "c418e0d1421c4aab87e5d83b8c19822429a22837611bdd15d0ad066b96f1157c"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1770,12 +1770,12 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Conditional rules with hooks",
-      "hash": "5ac666af6b30951f09cda31006430fea2efb0014a191a8151937b056d3e7b938"
+      "hash": "756625b843a158a841fe8a61047c2bc0bb82affa7da18ed08463ddbe068c26da"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Command hook fields",
-      "hash": "7ac132b5b7125d6292a172e246ef35281aeeb689d28451989d7398f003bbb9b7"
+      "hash": "5c4f83036eafa8a3cc1ce8fb522eed56c950827881024a32855993df7444826b"
     }
   ],
   "hooks-script-executable": [
@@ -1787,7 +1787,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Conditional rules with hooks",
-      "hash": "5ac666af6b30951f09cda31006430fea2efb0014a191a8151937b056d3e7b938"
+      "hash": "756625b843a158a841fe8a61047c2bc0bb82affa7da18ed08463ddbe068c26da"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -1799,7 +1799,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Other exit codes",
-      "hash": "afca3ecc1d8aeaba636c252fbde0a42b8b72f703823e4bcdc61e022d73afb467"
+      "hash": "b4390ce9a8a9e577cace0e9ac50d6724b32cbc1c872a82ba0ede541923788c76"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1814,7 +1814,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks-guide",
       "heading": "Hook error in output",
-      "hash": "d01057e87f160b07171ed160c089339088053b06feb76e4fd66c21b27454fe0d"
+      "hash": "3aa3aa94986e4508b723621f1a51c14bb64a267a8f609bd4ec7fdf0186f767d5"
     }
   ],
   "hooks-script-shebang": [
@@ -1852,7 +1852,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Limits on skill hooks",
-      "hash": "5bf0af55d6f095ea1fc63e9285cc5288113fa39d9104cbf84e776c57cdd8a700"
+      "hash": "f46dc5ad258b346a661e9b0e2dff01d10ecf341070c8b7b2969b1cc23f9234ce"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1872,7 +1872,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "How entry fields combine with plugin.json",
-      "hash": "2b7ed0f2975803e9fed335b6913fb0254c65ddfc3186a9afe62c9b32e8e50ba0"
+      "hash": "614bac6b28eb9c3f572a93aaa9f3022ba2b413449fa9e1330a56ec324895dbd9"
     }
   ],
   "hooks-stop-loop-guard": [
@@ -1889,14 +1889,14 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Stop decision control",
-      "hash": "287b86688424db62968b1a1d3ddc520e26991daff37ac075d6431ab1b5ba3da9"
+      "hash": "45f297eedb13706e79850e516c6a8e79b6b473537d08b69683d015a03a25a3b0"
     }
   ],
   "hooks-timeout-units": [
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Common fields",
-      "hash": "1624a2e77c40e9ea5aaf9444f7def0d0b2f36ef8966dfb7d113edbf4dae7e51b"
+      "hash": "e1e58f24fd83214d3e9621a851ed27b0236e7f5aec017c705c8b2ed95b99834b"
     }
   ],
   "hooks-worktree-create-without-remove": [
@@ -1910,7 +1910,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "lspServers",
-      "hash": "7f9b488492dfcb845be50542e9cddcc885a6bb0869e5ec4fb27f3ad196383731"
+      "hash": "aeddfad9894417dd1e0bcde7153a2b725e3113e11d0e1ad557dba0afee99fc99"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -1927,7 +1927,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "lspServers",
-      "hash": "7f9b488492dfcb845be50542e9cddcc885a6bb0869e5ec4fb27f3ad196383731"
+      "hash": "aeddfad9894417dd1e0bcde7153a2b725e3113e11d0e1ad557dba0afee99fc99"
     }
   ],
   "lsp-json-location": [
@@ -1956,7 +1956,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "lspServers",
-      "hash": "7f9b488492dfcb845be50542e9cddcc885a6bb0869e5ec4fb27f3ad196383731"
+      "hash": "aeddfad9894417dd1e0bcde7153a2b725e3113e11d0e1ad557dba0afee99fc99"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -1968,7 +1968,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "lspServers",
-      "hash": "7f9b488492dfcb845be50542e9cddcc885a6bb0869e5ec4fb27f3ad196383731"
+      "hash": "aeddfad9894417dd1e0bcde7153a2b725e3113e11d0e1ad557dba0afee99fc99"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -2065,7 +2065,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Hooks in an entry",
-      "hash": "9507e979be52f296c481e28bcbea85c45710869175610bfeff866de42d70ebdb"
+      "hash": "054e079213e99e03f3d77ddb10cbd0c3e4803c60ff7dde5f66ce2072c36898f9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2082,7 +2082,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "How entry fields combine with plugin.json",
-      "hash": "2b7ed0f2975803e9fed335b6913fb0254c65ddfc3186a9afe62c9b32e8e50ba0"
+      "hash": "614bac6b28eb9c3f572a93aaa9f3022ba2b413449fa9e1330a56ec324895dbd9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2092,7 +2092,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Hooks in an entry",
-      "hash": "9507e979be52f296c481e28bcbea85c45710869175610bfeff866de42d70ebdb"
+      "hash": "054e079213e99e03f3d77ddb10cbd0c3e4803c60ff7dde5f66ce2072c36898f9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -2119,7 +2119,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "How an entry combines with plugin.json",
-      "hash": "ee3dfb1696fd2fc43f2ff874c61de0488cdcf7ce031f42eba4836daa9b4a6778"
+      "hash": "05355439b26eb8fc58db5ceca369d900f2db11d97a604d05bc100a696e39825d"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2158,7 +2158,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "How entry fields combine with plugin.json",
-      "hash": "2b7ed0f2975803e9fed335b6913fb0254c65ddfc3186a9afe62c9b32e8e50ba0"
+      "hash": "614bac6b28eb9c3f572a93aaa9f3022ba2b413449fa9e1330a56ec324895dbd9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -2185,7 +2185,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2212,7 +2212,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Allowed source types",
-      "hash": "b7f5077bdc8d37b407fb0854d48adb76ad0e36042bded57aa594c15f9984b4b1"
+      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
     }
   ],
   "marketplace-location": [
@@ -2226,7 +2226,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Top-level fields",
-      "hash": "a28ce10a7a6b5074acf265904d60775d6ce817bba4589373d6b4ce76bb9e543f"
+      "hash": "f159345b6ff085baa08401432fded668f02f36df3818e774367388b557f5d017"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2358,7 +2358,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2385,7 +2385,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Top-level fields",
-      "hash": "a28ce10a7a6b5074acf265904d60775d6ce817bba4589373d6b4ce76bb9e543f"
+      "hash": "f159345b6ff085baa08401432fded668f02f36df3818e774367388b557f5d017"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
@@ -2464,7 +2464,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     }
   ],
   "marketplace-strict-false-conflict": [
@@ -2476,7 +2476,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
       "heading": "How entry fields combine with plugin.json",
-      "hash": "2b7ed0f2975803e9fed335b6913fb0254c65ddfc3186a9afe62c9b32e8e50ba0"
+      "hash": "614bac6b28eb9c3f572a93aaa9f3022ba2b413449fa9e1330a56ec324895dbd9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
@@ -2520,7 +2520,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "allowedMcpServers",
-      "hash": "453b6fc319b23f184cc03c3ca9d2e6631a31caf8ef6edb7c21b79fe15b931b92"
+      "hash": "b0b8859cb59725c45b65739f4c48899c94eaae6d7f044b2c1a056fb9c41ef3fb"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -2532,12 +2532,12 @@
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
       "heading": "Match servers by URL, command, or name",
-      "hash": "3470472e8eccbf40d25b67baddce37ddfb65a556008e2951e82081e1d2d8216c"
+      "hash": "e53359b9b4aefcd6dc9a210abc5b25eab9b0664cc7dc80d501211f4bb00f4aa9"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "allowedMcpServers",
-      "hash": "453b6fc319b23f184cc03c3ca9d2e6631a31caf8ef6edb7c21b79fe15b931b92"
+      "hash": "b0b8859cb59725c45b65739f4c48899c94eaae6d7f044b2c1a056fb9c41ef3fb"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -2549,7 +2549,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
       "heading": "How a server is evaluated",
-      "hash": "b7f2d2ae840607b51d791b9e22a3e0c3b266895c74e234fc5ab1a4d30bfe13fb"
+      "hash": "f6753195c237ab86276e80321a7f17c271383b10d66d4ce733cacd60ea3fe8a2"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
@@ -2621,7 +2621,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Authenticate with remote MCP servers",
-      "hash": "b45013b8e429188f1fef749193a37c03a29ed92fd7a58e99e224e19eb49418fe"
+      "hash": "42f8bd9f3b54f9301822cfcdfaac6ea3c1c86d1998ec9d6d39c5537f7720ed2d"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -2640,12 +2640,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "disableClaudeAiConnectors",
-      "hash": "28e1de63bf8382604df73704202b00ff34e0a6ccb3f518894111c669fbe793a3"
+      "hash": "fbdad21e7662b28663cd2a32bcaf27a403673f2b8bf08a71522e1f4bd7ee0d6b"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Disable claude.ai connectors",
-      "hash": "f5cfaaf96dbb64796c1367ff809a5aa977914b425888707d1c75e9542aaa7de1"
+      "hash": "2a60d1f9000d87d20e4ab21d93a51a48c3b70dcf7f6a00742cc3233a3afa5696"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -2667,19 +2667,19 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     }
   ],
   "mcp-env-client-secret": [
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Use pre-configured OAuth credentials",
-      "hash": "8ea9afa1b4ffb298bd3825d318f7c6ad8c50085b1b3296396b5ca6781acfc072"
+      "hash": "3b1678af80ab1fce69d2ce4b163403a3a69a0b1fdd068d2029660f49e4177a9e"
     }
   ],
   "mcp-env-expansion-field": [
@@ -2708,7 +2708,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -2720,7 +2720,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -2872,7 +2872,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Use pre-configured OAuth credentials",
-      "hash": "8ea9afa1b4ffb298bd3825d318f7c6ad8c50085b1b3296396b5ca6781acfc072"
+      "hash": "3b1678af80ab1fce69d2ce4b163403a3a69a0b1fdd068d2029660f49e4177a9e"
     }
   ],
   "mcp-no-sse-transport": [
@@ -2891,7 +2891,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Use pre-configured OAuth credentials",
-      "hash": "8ea9afa1b4ffb298bd3825d318f7c6ad8c50085b1b3296396b5ca6781acfc072"
+      "hash": "3b1678af80ab1fce69d2ce4b163403a3a69a0b1fdd068d2029660f49e4177a9e"
     }
   ],
   "mcp-oauth-values": [
@@ -2910,7 +2910,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -2939,7 +2939,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -2951,7 +2951,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "allowedMcpServers",
-      "hash": "453b6fc319b23f184cc03c3ca9d2e6631a31caf8ef6edb7c21b79fe15b931b92"
+      "hash": "b0b8859cb59725c45b65739f4c48899c94eaae6d7f044b2c1a056fb9c41ef3fb"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -2966,7 +2966,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
       "heading": "Match servers by URL, command, or name",
-      "hash": "3470472e8eccbf40d25b67baddce37ddfb65a556008e2951e82081e1d2d8216c"
+      "hash": "e53359b9b4aefcd6dc9a210abc5b25eab9b0664cc7dc80d501211f4bb00f4aa9"
     }
   ],
   "mcp-policy-literal-values": [
@@ -2985,7 +2985,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
       "heading": "How a server is evaluated",
-      "hash": "b7f2d2ae840607b51d791b9e22a3e0c3b266895c74e234fc5ab1a4d30bfe13fb"
+      "hash": "f6753195c237ab86276e80321a7f17c271383b10d66d4ce733cacd60ea3fe8a2"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -2997,7 +2997,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Option 3: Add a local stdio server",
-      "hash": "373d0f9d79c009ceb4e6f70691b38ddcf243f383671108edc533640a39b2957b"
+      "hash": "42a94a6f972830298ad00a8532ef1de0f2e23c11c4c3195d7977f19fcd0bb91d"
     }
   ],
   "mcp-project-plugin-bundle": [
@@ -3026,7 +3026,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Disable a server without removing it",
-      "hash": "b9d51c5a0d299d4a7747d46ea7eb03af778f8c1121bad3b1bef6042a9358821b"
+      "hash": "f8a445fa88840206b1ab5f9ae7ca8e537cd2a265c6cd9296fef7480dd0c7b380"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -3072,7 +3072,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     }
   ],
   "mcp-server-name-reserved": [
@@ -3106,7 +3106,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
       "heading": "Server is configured but never connects",
-      "hash": "ef7b8323907981ade73f066d85f4936d7b87baa7568b7281bef819ee2cc033af"
+      "hash": "99db499a6938fae8f2d8546a94c05a00ce2e5843be3dd8b2050d35f3e77b716b"
     }
   ],
   "mcp-settings-mcpservers": [
@@ -3125,7 +3125,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Option 3: Add a local stdio server",
-      "hash": "373d0f9d79c009ceb4e6f70691b38ddcf243f383671108edc533640a39b2957b"
+      "hash": "42a94a6f972830298ad00a8532ef1de0f2e23c11c4c3195d7977f19fcd0bb91d"
     }
   ],
   "mcp-stdio-relative-path": [
@@ -3137,12 +3137,12 @@
     {
       "url": "https://code.claude.com/docs/en/channels-reference",
       "heading": "Example: build a webhook receiver",
-      "hash": "44c25113a5699c036b6458c06cf6ce33ab1ea8e670a27f81486c786dcec8d59e"
+      "hash": "2e946b9f9754adbab827d164ae612bfef27fc7158254c2bcf3dc3ab70651eb5b"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Option 3: Add a local stdio server",
-      "hash": "373d0f9d79c009ceb4e6f70691b38ddcf243f383671108edc533640a39b2957b"
+      "hash": "42a94a6f972830298ad00a8532ef1de0f2e23c11c4c3195d7977f19fcd0bb91d"
     }
   ],
   "mcp-timeout-min": [
@@ -3173,7 +3173,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     }
   ],
   "mcp-unknown-keys": [
@@ -3190,7 +3190,7 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Use pre-configured OAuth credentials",
-      "hash": "8ea9afa1b4ffb298bd3825d318f7c6ad8c50085b1b3296396b5ca6781acfc072"
+      "hash": "3b1678af80ab1fce69d2ce4b163403a3a69a0b1fdd068d2029660f49e4177a9e"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -3215,21 +3215,21 @@
     {
       "url": "https://code.claude.com/docs/en/managed-mcp",
       "heading": "How a server is evaluated",
-      "hash": "b7f2d2ae840607b51d791b9e22a3e0c3b266895c74e234fc5ab1a4d30bfe13fb"
+      "hash": "f6753195c237ab86276e80321a7f17c271383b10d66d4ce733cacd60ea3fe8a2"
     }
   ],
   "memory-agent-memory-local-untracked": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     }
   ],
   "memory-agent-memory-orphan": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     }
   ],
   "memory-auto-memory-directory-committed": [
@@ -3248,19 +3248,19 @@
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "How it works",
-      "hash": "f34282cc0bc12212f53582f4af137f3615a12cac9363556899752971af30c31b"
+      "hash": "9b2913e82f469d7f71389ef9632fb0ed9a48473d2ee607691a4ceda5091ff828"
     }
   ],
   "memory-index-max-size": [
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Enable persistent memory",
-      "hash": "6d9bb3526b740f58f999e6fb98ea6ec7737efad5689be5c68ae6ce0775719dcf"
+      "hash": "f1aac82456300ad744e487ed5d3712acc51773b7b395f51119ab1195f7b78f99"
     },
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "How it works",
-      "hash": "f34282cc0bc12212f53582f4af137f3615a12cac9363556899752971af30c31b"
+      "hash": "9b2913e82f469d7f71389ef9632fb0ed9a48473d2ee607691a4ceda5091ff828"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -3311,7 +3311,7 @@
     {
       "url": "https://code.claude.com/docs/en/memory",
       "heading": "How it works",
-      "hash": "f34282cc0bc12212f53582f4af137f3615a12cac9363556899752971af30c31b"
+      "hash": "9b2913e82f469d7f71389ef9632fb0ed9a48473d2ee607691a4ceda5091ff828"
     }
   ],
   "output-style-force-for-plugin": [
@@ -3340,7 +3340,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "output-style-frontmatter-valid": [
@@ -3369,7 +3369,7 @@
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Change your output style",
-      "hash": "3ca926145b67465a2130119e48ad927b4420614979f0a30a3e141b78977fa40b"
+      "hash": "88192e7d4ce232d6f09412dfd5ff4313faec32488410b0fb15a7fdd531c092f5"
     }
   ],
   "output-style-plugin-name-description": [
@@ -3417,17 +3417,17 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "Agent (subagents)",
-      "hash": "77d5f77fff615e2ff98457ca752d2a9595360766955fca89b3fce0e21637a86d"
+      "hash": "8d9676aedfe66dc8252cd85addf4ef87cc58ccc0a6b2d46673dc2386ea9510c5"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Disable specific subagents",
-      "hash": "0a27d1ce1f15c5bf6965bca5e50dcf928ca64b88f37599b1db7f2af960696bbd"
+      "hash": "8b8844c733814f3d400369c4ee4694fcf7745c8b3f6f8653807ea1535bd52f23"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Built-in subagents",
-      "hash": "f3a6db7cd4b120a0d3aae98125254c437fe54fce49341f5e988192036cf0d1c2"
+      "hash": "c3a8de414b21626ae78dcbe299894bb0b17af82bd6eafccd5ac8fc601634e85a"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -3444,7 +3444,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "How deep a pattern matches",
-      "hash": "63a3da33e7cf7d950add92d4c265388c096aaa4a0bdb295d654a8d29b32fbda0"
+      "hash": "8d26df2c43ba45b6f2548cb8f3625e850409aa272d82a524d83f59f21f0bdc76"
     }
   ],
   "permissions-allow-unrestricted": [
@@ -3473,12 +3473,12 @@
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Override the block and allow rules",
-      "hash": "72085f6512baa656c485bc54e90e29fd4176a74fad575908838e8157bec94bf4"
+      "hash": "8e569d3034bd408d1a76d49882930e3eba39d0b7712764c2ab836979b5decd33"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Define trusted infrastructure",
-      "hash": "4ac7410536a300659fa5eff9a308bcdd4ef970c55cc5ae310fa9018df2a24fb5"
+      "hash": "f214c387f8309c4a1d3b472482154ceb4b72218b623fbdf39e8fb725e090534b"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
@@ -3495,7 +3495,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "How auto mode evaluates actions",
-      "hash": "153a4b6bb9f5f2b076bd2bbf10334b358be0564bfdbf18beabdcac5a5b8d9477"
+      "hash": "d39967e2da724665cd0a98d2a8aee77aa0d804f600ce65feba88440f8abbf4b8"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
@@ -3510,7 +3510,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "permissions-auto-mode-push-ask": [
@@ -3537,7 +3537,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Which mode a session starts in",
-      "hash": "fe5298b4b48ca3619985243b23dfb7da8e939eff7f92cd08761e70ffd71de758"
+      "hash": "035096915350e4a887f9f789e183cc9c9b2883775d8658fd66237baf57dbfc51"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -3547,7 +3547,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -3559,12 +3559,12 @@
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Define trusted infrastructure",
-      "hash": "4ac7410536a300659fa5eff9a308bcdd4ef970c55cc5ae310fa9018df2a24fb5"
+      "hash": "f214c387f8309c4a1d3b472482154ceb4b72218b623fbdf39e8fb725e090534b"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Override the block and allow rules",
-      "hash": "72085f6512baa656c485bc54e90e29fd4176a74fad575908838e8157bec94bf4"
+      "hash": "8e569d3034bd408d1a76d49882930e3eba39d0b7712764c2ab836979b5decd33"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
@@ -3586,12 +3586,12 @@
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Override the block and allow rules",
-      "hash": "72085f6512baa656c485bc54e90e29fd4176a74fad575908838e8157bec94bf4"
+      "hash": "8e569d3034bd408d1a76d49882930e3eba39d0b7712764c2ab836979b5decd33"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
       "heading": "Define trusted infrastructure",
-      "hash": "4ac7410536a300659fa5eff9a308bcdd4ef970c55cc5ae310fa9018df2a24fb5"
+      "hash": "f214c387f8309c4a1d3b472482154ceb4b72218b623fbdf39e8fb725e090534b"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
@@ -3601,7 +3601,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "permissions-bash-argument-constraint": [
@@ -3644,12 +3644,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.deny",
-      "hash": "c3a72d1ca47850c3846cee7ebec78a8d4eb47c7362b56e885dfb0ea85d1a28bc"
+      "hash": "0a6782cfe9260d6ca878cc3128a00770287eba32349c797f0cfe6662687b5ad3"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "022e7d8ad0ed02310d4e926a18760d7645d88fa05a48ef063f772d072ee4d53c"
+      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
     },
     {
       "url": "https://code.claude.com/docs/en/debug-your-config",
@@ -3767,7 +3767,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Available modes",
-      "hash": "7118d2fdb90d7efab0706cdf7c4e2b1d937da09281834b9bbaa175bf22d1ca6d"
+      "hash": "2e31f3ef954185682e5a5e5724ef8ffe7357d96cea528da03fe37b7fae94ea13"
     }
   ],
   "permissions-cd-allowlist": [
@@ -3798,7 +3798,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.disableBypassPermissionsMode",
-      "hash": "b0cd405ab2318f7a05388470335992622b09443dd255bf839313e36a3f512cb1"
+      "hash": "afe1ac195d0ebd4beff022ecc6ca854492433782bb891f7d4213a015c9565d01"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -3820,12 +3820,12 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Available modes",
-      "hash": "7118d2fdb90d7efab0706cdf7c4e2b1d937da09281834b9bbaa175bf22d1ca6d"
+      "hash": "2e31f3ef954185682e5a5e5724ef8ffe7357d96cea528da03fe37b7fae94ea13"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "permissions-default-mode-project-ignored": [
@@ -3842,7 +3842,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Which mode a session starts in",
-      "hash": "fe5298b4b48ca3619985243b23dfb7da8e939eff7f92cd08761e70ffd71de758"
+      "hash": "035096915350e4a887f9f789e183cc9c9b2883775d8658fd66237baf57dbfc51"
     }
   ],
   "permissions-default-mode-surface": [
@@ -3854,7 +3854,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Allow only pre-approved tools with dontAsk mode",
-      "hash": "09c1fe597009b8ff4ef3314fc9b62ea3e08c220f59dda73b43bcf8a2bf793bc0"
+      "hash": "171c51dbdbf1f5b7220b723a8dc788761b8666575b5cb82e7071f146341013c4"
     },
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
@@ -3864,7 +3864,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Switch permission modes",
-      "hash": "9605f1a15befd981d90860670550111403f1459c3ab57269b28bea197890647d"
+      "hash": "dcf65eafbbca4598aa87473898f32e198f8f21c0ff1b8943a0b9be3b9be11c61"
     }
   ],
   "permissions-default-mode-value": [
@@ -3881,7 +3881,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "permissions-deny-all-tools": [
@@ -3893,14 +3893,14 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.deny",
-      "hash": "c3a72d1ca47850c3846cee7ebec78a8d4eb47c7362b56e885dfb0ea85d1a28bc"
+      "hash": "0a6782cfe9260d6ca878cc3128a00770287eba32349c797f0cfe6662687b5ad3"
     }
   ],
   "permissions-deny-dir-listable": [
     {
       "url": "https://code.claude.com/docs/en/large-codebases",
       "heading": "Block reads of generated and vendored code",
-      "hash": "4918da41887ebc8da7cbda31368f8a1e0733b76c76ff7b63c44b7f324e1f5b5b"
+      "hash": "a4799175425adf89943932cace66c787e619d40d6550ab1690878f1a358bd094"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -3912,12 +3912,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.deny",
-      "hash": "c3a72d1ca47850c3846cee7ebec78a8d4eb47c7362b56e885dfb0ea85d1a28bc"
+      "hash": "0a6782cfe9260d6ca878cc3128a00770287eba32349c797f0cfe6662687b5ad3"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "022e7d8ad0ed02310d4e926a18760d7645d88fa05a48ef063f772d072ee4d53c"
+      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -3927,14 +3927,14 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "How deep a pattern matches",
-      "hash": "63a3da33e7cf7d950add92d4c265388c096aaa4a0bdb295d654a8d29b32fbda0"
+      "hash": "8d26df2c43ba45b6f2548cb8f3625e850409aa272d82a524d83f59f21f0bdc76"
     }
   ],
   "permissions-disable-mode-value": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.disableBypassPermissionsMode",
-      "hash": "b0cd405ab2318f7a05388470335992622b09443dd255bf839313e36a3f512cb1"
+      "hash": "afe1ac195d0ebd4beff022ecc6ca854492433782bb891f7d4213a015c9565d01"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -3949,7 +3949,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "permissions-duplicate-rule": [
@@ -3993,14 +3993,14 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.deny",
-      "hash": "c3a72d1ca47850c3846cee7ebec78a8d4eb47c7362b56e885dfb0ea85d1a28bc"
+      "hash": "0a6782cfe9260d6ca878cc3128a00770287eba32349c797f0cfe6662687b5ad3"
     }
   ],
   "permissions-glob-grep-allow": [
     {
       "url": "https://code.claude.com/docs/en/tools-reference",
       "heading": "Glob tool behavior",
-      "hash": "387d3b6b3f6b564fa97bbcca31e742d23e78f5cd82aa53dd87a2438a807ef2cf"
+      "hash": "8433d20590e5289d8eaa13ecbf147af08d901d0669d0a276ac24d130d6416612"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4012,7 +4012,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "permissions.deny",
-      "hash": "c3a72d1ca47850c3846cee7ebec78a8d4eb47c7362b56e885dfb0ea85d1a28bc"
+      "hash": "0a6782cfe9260d6ca878cc3128a00770287eba32349c797f0cfe6662687b5ad3"
     }
   ],
   "permissions-invalid-path-pattern": [
@@ -4036,12 +4036,12 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "022e7d8ad0ed02310d4e926a18760d7645d88fa05a48ef063f772d072ee4d53c"
+      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4075,12 +4075,12 @@
     {
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Plugin-provided MCP servers",
-      "hash": "1f52c7d41172910d5128b0a2ce27ee45a0e3260bb11637d5e8948b93eb147088"
+      "hash": "0f887a56f83e8a01801d6db79ef7dc145830439fcd1185a2e565d456392493f9"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "enabledPlugins",
-      "hash": "e33a8a226a2c755b8e1832350351015dfbb725704729245996c9fe74e7e47e28"
+      "hash": "cf8ad612baabc58b71597430c864cafc021bedfd0b8f3c8ff6f41a8731a209d3"
     }
   ],
   "permissions-negation": [
@@ -4104,12 +4104,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-param-rule-intent": [
@@ -4160,19 +4160,19 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-protected-path-allow": [
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Protected paths",
-      "hash": "6185a6d050f13ab2c3d52ed7d0a52685e9616cc10b51eececcdc7f817f0f195c"
+      "hash": "7fac347f09b900cb2ec4d476bffbdfabb80a83fa4c6aa931b2b6c46acd9ab911"
     },
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
@@ -4199,7 +4199,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "022e7d8ad0ed02310d4e926a18760d7645d88fa05a48ef063f772d072ee4d53c"
+      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4241,12 +4241,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-sandbox-bash-ask": [
@@ -4290,7 +4290,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
@@ -4302,7 +4302,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Restrict Claude's skill access",
-      "hash": "942d7f353dfd0145477e93b47dc89bf85805e44f02b4978a6737f379fd2b7b25"
+      "hash": "f9fa0d2702022bfac9317e42b3f01da1709ccdf1c5c5131778b3b545a3aab006"
     }
   ],
   "permissions-specifier-unsupported": [
@@ -4324,7 +4324,7 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4334,12 +4334,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-tool-name-glob": [
@@ -4356,12 +4356,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-unknown-tool": [
@@ -4393,17 +4393,17 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Restrict which subagents can be spawned",
-      "hash": "16f1296c1fdac60ba668cb8e011672d8f5ab2d563b69d644bda41c0d37d17bb8"
+      "hash": "b7945bf52f44fb81edbc805b4f62874e2efcf2bdf2124a2184f781d2ff202fe6"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "permissions-webfetch-apex": [
@@ -4542,7 +4542,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Constrain a dependency that has a non-git source",
-      "hash": "f71b443a1e4e025edd29af3d5b53b683c02e26c5ded636316561afaa59f93494"
+      "hash": "aae7d309ec2e4f1622da4be902ddeb345618cf5332ede7dbf218526a6630aeda"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -4554,12 +4554,12 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Declare a dependency with a version constraint",
-      "hash": "de47bc27873204731ebb3568257258b98930ae73e90d774173343426193418a9"
+      "hash": "263705ccd0706ceb4879f77e8a2eb448dbbdc28d671bdb53b8f10910d7a7a2aa"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "How a constraint resolves against tags",
-      "hash": "c4deeb4795fe982234c57a4e601bd160a6a938babbb9df7fcae90d8debfb5913"
+      "hash": "a9dd515544d14785ea22440ebd84f0e6599e570d88c4b04e8e2a718286f04db9"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
@@ -4576,17 +4576,17 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Declare a dependency with a version constraint",
-      "hash": "de47bc27873204731ebb3568257258b98930ae73e90d774173343426193418a9"
+      "hash": "263705ccd0706ceb4879f77e8a2eb448dbbdc28d671bdb53b8f10910d7a7a2aa"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Depend on a plugin from another marketplace",
-      "hash": "8b0d6df8d63383be54639684afde969608c0b2550b4a35c62c64f0679f28f021"
+      "hash": "40f2e97e8a5c2d8c37607b76820b5e014dc6a3a16e9494e859061495627b23a5"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Constrain a dependency that has a non-git source",
-      "hash": "f71b443a1e4e025edd29af3d5b53b683c02e26c5ded636316561afaa59f93494"
+      "hash": "aae7d309ec2e4f1622da4be902ddeb345618cf5332ede7dbf218526a6630aeda"
     }
   ],
   "plugin-dir-not-marketplace-root": [
@@ -4598,7 +4598,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "plugin-evals-case-yaml": [
@@ -4808,7 +4808,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
       "heading": "Declare a dependency with a version constraint",
-      "hash": "de47bc27873204731ebb3568257258b98930ae73e90d774173343426193418a9"
+      "hash": "263705ccd0706ceb4879f77e8a2eb448dbbdc28d671bdb53b8f10910d7a7a2aa"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/dependencies",
@@ -4883,7 +4883,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "9a8dc22cfc8cb724f680dda6996b144d37fc53701ab8a4316c2acb9d50bb65ff"
+      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
@@ -5067,7 +5067,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
       "heading": "claude plugin validate reports errors",
-      "hash": "4e5c85a26b9680fa90b8eb62c104897918c2df0e3fc5e299a5438e3fe22356b0"
+      "hash": "56a573053538243b4a6df196ac6f54930e5dae8c3611dc60967952a4c8f1e63e"
     }
   ],
   "plugin-skills-key-redundant-default": [
@@ -5096,7 +5096,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "9a8dc22cfc8cb724f680dda6996b144d37fc53701ab8a4316c2acb9d50bb65ff"
+      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
     }
   ],
   "plugin-symlink-escapes-plugin": [
@@ -5108,7 +5108,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "9a8dc22cfc8cb724f680dda6996b144d37fc53701ab8a4316c2acb9d50bb65ff"
+      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
     }
   ],
   "plugin-themes-layout": [
@@ -5120,7 +5120,7 @@
     {
       "url": "https://code.claude.com/docs/en/terminal-config",
       "heading": "Create a custom theme",
-      "hash": "a23fcee9b068aa6067a929d7b48bb398246df4f0cd999c53b5b31b9d58f79b9e"
+      "hash": "e5c1694b4ac72f3c0902719dba1bfe9878f3145df1edd3f35b020496286e9e49"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -5279,7 +5279,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "Configure sandboxing",
-      "hash": "6b65145295bef3e0fc2ebfa4b0b986c306ce4770cf4c085e9346d334ead88a5e"
+      "hash": "afed3f6e90105281e917fb37e6b1360db91b426e7fc8854293d51c626626a1c9"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5296,7 +5296,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.credentials.envVars",
-      "hash": "4191a660a467410ad3a31ed9df19bd19d06e992e2803e5cd1cbdb6bf1402bd95"
+      "hash": "70b825989ecd7af24a14d8115bcc517c9af57ac958436b1c5d3db13159d6ec99"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5323,7 +5323,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.credentials.envVars",
-      "hash": "4191a660a467410ad3a31ed9df19bd19d06e992e2803e5cd1cbdb6bf1402bd95"
+      "hash": "70b825989ecd7af24a14d8115bcc517c9af57ac958436b1c5d3db13159d6ec99"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5348,7 +5348,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "Mask environment variables",
-      "hash": "b471feeddf16e2a560b32b28db6f32c0a555e046da8bdf585080f526c5cf01f9"
+      "hash": "e06838620b27dbae1e791d88db8edf6dc0bd5a1b55fbbf0c7ff60d29a1e0de94"
     }
   ],
   "sandbox-credentials-mask-fallback": [
@@ -5414,7 +5414,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "Run commands outside the sandbox with excludedCommands",
-      "hash": "a818700cf6d5b6c89a40be98af3cc7f01ad3be8417b93bdc983bf6e62116db52"
+      "hash": "c520b40a3b6fd365e2770e097cc9781f837222c2ccd5a1058d93a2b2a102fc76"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5494,7 +5494,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "Run commands outside the sandbox with excludedCommands",
-      "hash": "a818700cf6d5b6c89a40be98af3cc7f01ad3be8417b93bdc983bf6e62116db52"
+      "hash": "c520b40a3b6fd365e2770e097cc9781f837222c2ccd5a1058d93a2b2a102fc76"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5523,7 +5523,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.filesystem.disabled",
-      "hash": "4d8af4fc6a89446d098e9f50fc57c40f55b315155bc09d9980b36cbc16a42048"
+      "hash": "de0e9885e02974ff6c361c5ec29322a383bd8fec9fb061a68c8986bcf7002804"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5664,7 +5664,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.credentials.envVars",
-      "hash": "4191a660a467410ad3a31ed9df19bd19d06e992e2803e5cd1cbdb6bf1402bd95"
+      "hash": "70b825989ecd7af24a14d8115bcc517c9af57ac958436b1c5d3db13159d6ec99"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5701,7 +5701,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.credentials.envVars",
-      "hash": "4191a660a467410ad3a31ed9df19bd19d06e992e2803e5cd1cbdb6bf1402bd95"
+      "hash": "70b825989ecd7af24a14d8115bcc517c9af57ac958436b1c5d3db13159d6ec99"
     }
   ],
   "sandbox-settings-without-enabled": [
@@ -5735,7 +5735,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "The unsandboxed retry escape hatch",
-      "hash": "a8e293dfb4090bb3f17b25521b467c485d99bff2099c28184dcfe4fc38d8f489"
+      "hash": "9d645b0f5aac02bc929c45034aa60f37b37c254d90cadf18d0c5e2a0b6bc8e5f"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5807,7 +5807,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
       "heading": "Disable filesystem isolation",
-      "hash": "7b95396456e733320065cdb108e0e95278367301648ee2ee13e38044ae2355ba"
+      "hash": "1d4ccb328cae6e52275e4a47cf5dc27a0cf6457ad7b8064f3ed895fb0a4a6416"
     },
     {
       "url": "https://code.claude.com/docs/en/sandboxing",
@@ -5824,14 +5824,14 @@
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Invoke subagents explicitly",
-      "hash": "4e418775d44225607d135fee7273cccbf0539188eb61884fe564888ab4f7a523"
+      "hash": "76ebf4c0d91cd234bb057ec79ce5be54ed42290baa2110042de57c23cade36fe"
     }
   ],
   "settings-attribution-false": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "attribution",
-      "hash": "d487af7487c02a8ff93ae1edca42837f2e7e8aaca23f5fe507ddb6245d15806e"
+      "hash": "3a94f5d34671b1dcc8e7450000b5b06075c5d9f5f97d0253c19c082e981bbb41"
     }
   ],
   "settings-committed-helper-command": [
@@ -5873,19 +5873,19 @@
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Security approval dialogs",
-      "hash": "d79cae09b73a386b990d27e655370f288d9eced71269d6b5c03832b04b211cdd"
+      "hash": "3196444a5825594110381834333c5def660694c676c7e80821c1bee4ee29cfee"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What runs before you trust a folder",
-      "hash": "b5253423e39469b1a7442752d55a2e0e50723d0f787a8d33e6f22988b8383509"
+      "hash": "c7284e1de4c7ed4938fdc95db27028f4c3b170cf5168b6f175a5bd498125e884"
     }
   ],
   "settings-conflicting-keys": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "viewMode",
-      "hash": "4426a84be2955f9177c8a582c595a747d21a8fe1676b4ad66f40823005fc89d6"
+      "hash": "c228883b5da4307d51c13577309a3515b39fa34a0325511efefa1a19856ae85b"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5952,19 +5952,19 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-deprecated-key": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "includeCoAuthoredBy",
-      "hash": "bb34994383117487ed22aea91dab8e5a4a85b7a3ac9fac75891f51e3224d71fd"
+      "hash": "9db479a9688c6c7e74c31a2b12009dc54efd9f45f7301d6e78635815496c7247"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "attribution",
-      "hash": "d487af7487c02a8ff93ae1edca42837f2e7e8aaca23f5fe507ddb6245d15806e"
+      "hash": "3a94f5d34671b1dcc8e7450000b5b06075c5d9f5f97d0253c19c082e981bbb41"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5981,7 +5981,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "enabledPlugins",
-      "hash": "e33a8a226a2c755b8e1832350351015dfbb725704729245996c9fe74e7e47e28"
+      "hash": "cf8ad612baabc58b71597430c864cafc021bedfd0b8f3c8ff6f41a8731a209d3"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/create-marketplace",
@@ -6006,7 +6006,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org",
@@ -6035,7 +6035,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "enabledPlugins",
-      "hash": "e33a8a226a2c755b8e1832350351015dfbb725704729245996c9fe74e7e47e28"
+      "hash": "cf8ad612baabc58b71597430c864cafc021bedfd0b8f3c8ff6f41a8731a209d3"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org",
@@ -6045,7 +6045,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "Find where a plugin came from",
-      "hash": "00e7387adcc4279a1bbc9d47c7c0db90da2b7c56b4773bf5ad92c8a13fd90090"
+      "hash": "afbb76a12dae0ba1af75079574cf30b6acf03613c43674710ea93e3c974e89bb"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6057,7 +6057,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "enabledPlugins",
-      "hash": "e33a8a226a2c755b8e1832350351015dfbb725704729245996c9fe74e7e47e28"
+      "hash": "cf8ad612baabc58b71597430c864cafc021bedfd0b8f3c8ff6f41a8731a209d3"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org",
@@ -6084,12 +6084,12 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "d99aa04150e18f15652eaa0c29525bde74dbf7906e37f1883a1a3a639d2059f0"
+      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
     }
   ],
   "settings-env-context-cost": [
@@ -6101,12 +6101,12 @@
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
       "heading": "Connecting or removing an MCP server",
-      "hash": "45ec02c27dd14adbef4885398d5719efe9426970caedf2570a8d56010c47d297"
+      "hash": "15cb813433d338464ce28e13846773ba1ef08106688cd8309e4e33c843f9e933"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-env-credential": [
@@ -6123,19 +6123,19 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Environment variables and the approval dialog",
-      "hash": "299840de804ab4c4f028e3f6be6e68c1854cbd99c974a623fcdc43fda8ca37f4"
+      "hash": "2fd9fd3995cbcd69a015d0282b30cd3bf2344b906a3546148dbd515b64eb3aca"
     }
   ],
   "settings-env-deprecated-var": [
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
@@ -6162,19 +6162,19 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-env-ignored-var": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Variables Claude Code ignores in env",
-      "hash": "f0cc0684bc34f2231668aaada5fe2481e29a0312a93ee38cb267d96236e840fa"
+      "hash": "79bf41c1a4b3e0b5ef0d61879d3b8ab2bc2fdd43e1f9ef1229a9c4f6dc4b363d"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/chrome",
@@ -6186,14 +6186,14 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-env-prompt-caching-off": [
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
       "heading": "How Claude Code uses prompt caching",
-      "hash": "77d39704265d8387580edd395f1650fd6e4cb8ba8b9d12a3a1bd3acdcd6b8620"
+      "hash": "7780878924b899f7804e0e7949f02677133ce65b3cafb3edcb16016868f27888"
     },
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
@@ -6203,29 +6203,29 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-env-routing": [
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Environment variables and the approval dialog",
-      "hash": "299840de804ab4c4f028e3f6be6e68c1854cbd99c974a623fcdc43fda8ca37f4"
+      "hash": "2fd9fd3995cbcd69a015d0282b30cd3bf2344b906a3546148dbd515b64eb3aca"
     },
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Security considerations",
-      "hash": "d3bde566cc4961fa3a5a17e3b9d65d83ff0d69ddf872760a6f4e0a0ad87d5ce1"
+      "hash": "460ba1ca51f61dc6be51da95dc0e357d11c25043ae7fbe8f8538ca0c5a51477c"
     },
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Fetch and caching behavior",
-      "hash": "66c2e7c64a82dd27503b72a30e45a2bb7decec2f31480df62de4393640c8325b"
+      "hash": "79cf3dd524074f74812aded23256e0c73b7a751c06792ea6d998661ee3febe5a"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
@@ -6242,7 +6242,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-env-shadowed": [
@@ -6259,7 +6259,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -6291,7 +6291,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/tools-reference",
@@ -6311,7 +6311,7 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Adjust effort level",
-      "hash": "b7656dcb9549f5465bf20c088599ba645c527ba91258ec8957fc6392b35a48b7"
+      "hash": "9c4c60f05edd41c020eaabf44db6e94be892e320c86044355f86b78bac46d63d"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
@@ -6350,7 +6350,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org",
@@ -6372,7 +6372,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6404,7 +6404,7 @@
     {
       "url": "https://code.claude.com/docs/en/cli-reference",
       "heading": "CLI flags",
-      "hash": "bbd862a95f4d71aeb432b892019f2215361e92c8b3e285cadf8a29afc375f494"
+      "hash": "08d18111f75f4c46089691d0ee7fe5e92ed09a4b00dfac24d15fd1b08e72743a"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -6440,7 +6440,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Settings index",
-      "hash": "3127ad8213719c1ff39e1b70d5e2bad407aeb6980f0386e66713574def31acd8"
+      "hash": "6e26e9f68cdaa04333ee69b004d89a0737c2db864db38b84a838babf85cefcd2"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6465,7 +6465,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Exceptions to managed settings precedence",
-      "hash": "fe93faaaf0e2b14723ddda03a81f3020d42ac03b86e7e600e2836d7057c7efd7"
+      "hash": "9fe94344d9bf9438f645284e820a4dfdf38b8ea309fb94f94e58b60458e3f5a7"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6490,7 +6490,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "disableRemotePreviewScripts",
-      "hash": "8912b026239d517a7c1d6a69548685ce530de5a2fb0a988cfc5f1d74ca105183"
+      "hash": "d93a7b84dd0689ff0662326ec4774033ee2cb463138fdfa6e7fd63005e2b95fd"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6502,12 +6502,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Allowed source types",
-      "hash": "b7f5077bdc8d37b407fb0854d48adb76ad0e36042bded57aa594c15f9984b4b1"
+      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org",
       "heading": "Allowlist with strictKnownMarketplaces",
-      "hash": "4b319a2656d7f9c3d303d823de9b056dfe0f487a02a6e19e283e9ffecc9f90a7"
+      "hash": "30a6e1563d018767d528f84cdcdd700fa34c99ac3564003e8a39ba4718d19f71"
     }
   ],
   "settings-known-marketplaces-policy-schema": [
@@ -6524,7 +6524,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Allowed source types",
-      "hash": "b7f5077bdc8d37b407fb0854d48adb76ad0e36042bded57aa594c15f9984b4b1"
+      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6587,7 +6587,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "effortLevel",
-      "hash": "c48649f2902e054f8aee91c23b860b0f1c468db5fd3e0e6b9300db95bb761d45"
+      "hash": "58e76547cc879d57ddbcd245e37a9e271dc1b2489c945090d347660b8c1e7eda"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6624,7 +6624,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "managedSourcesBehavior",
-      "hash": "607ebe078cc9a3a3b892f7812015ff3605fb83369b132073fee44ae719297b3d"
+      "hash": "2f0c654453a0c1c653684f25ff1a09439b3b2f1803a8199ddc8b314cfb4192ab"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -6634,19 +6634,19 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "settings-managed-merge": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "managedSourcesBehavior",
-      "hash": "607ebe078cc9a3a3b892f7812015ff3605fb83369b132073fee44ae719297b3d"
+      "hash": "2f0c654453a0c1c653684f25ff1a09439b3b2f1803a8199ddc8b314cfb4192ab"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Compose every managed source",
-      "hash": "d4483b36ba0909b6c3d41e65d83b75527fcbb5478bb2711a18ee914fff52ba48"
+      "hash": "b0d1aa3fec4ae20bf7bff16c3f34af945f995edd89e43644761a7457a292bd1f"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -6668,12 +6668,12 @@
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
       "heading": "Environment variables and the approval dialog",
-      "hash": "299840de804ab4c4f028e3f6be6e68c1854cbd99c974a623fcdc43fda8ca37f4"
+      "hash": "2fd9fd3995cbcd69a015d0282b30cd3bf2344b906a3546148dbd515b64eb3aca"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "settings-managed-version-floor": [
@@ -6738,7 +6738,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/marketplace-reference",
       "heading": "Fields by type",
-      "hash": "02339a93b4dd1aafddcaa5a954273ebb47812aade89e3feb2799b5e8ac6808ba"
+      "hash": "0acf66d9adf92b09c03639500654fa1bd407a072ef07986baa1d142029037bb6"
     }
   ],
   "settings-model-capability": [
@@ -6760,12 +6760,12 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "d99aa04150e18f15652eaa0c29525bde74dbf7906e37f1883a1a3a639d2059f0"
+      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-model-list": [
@@ -6829,7 +6829,7 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "d99aa04150e18f15652eaa0c29525bde74dbf7906e37f1883a1a3a639d2059f0"
+      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
@@ -6876,12 +6876,12 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Setting your model",
-      "hash": "1c630e74e9a35f860dd532760ebbe9717c3c28e1c02b7582ad2670fd0e549733"
+      "hash": "4cdcf942ed2a3a051cfe147b70182f670a16935ef5fe7bd9fc4d4a9a6defa209"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "d99aa04150e18f15652eaa0c29525bde74dbf7906e37f1883a1a3a639d2059f0"
+      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -6926,7 +6926,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     }
   ],
   "settings-nested-project-file": [
@@ -6938,7 +6938,7 @@
     {
       "url": "https://code.claude.com/docs/en/large-codebases",
       "heading": "Block reads of generated and vendored code",
-      "hash": "4918da41887ebc8da7cbda31368f8a1e0733b76c76ff7b63c44b7f324e1f5b5b"
+      "hash": "a4799175425adf89943932cace66c787e619d40d6550ab1690878f1a358bd094"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -6955,7 +6955,7 @@
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Change your output style",
-      "hash": "3ca926145b67465a2130119e48ad927b4420614979f0a30a3e141b78977fa40b"
+      "hash": "88192e7d4ce232d6f09412dfd5ff4313faec32488410b0fb15a7fdd531c092f5"
     },
     {
       "url": "https://code.claude.com/docs/en/output-styles",
@@ -6987,7 +6987,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "managedSourcesBehavior",
-      "hash": "607ebe078cc9a3a3b892f7812015ff3605fb83369b132073fee44ae719297b3d"
+      "hash": "2f0c654453a0c1c653684f25ff1a09439b3b2f1803a8199ddc8b314cfb4192ab"
     }
   ],
   "settings-project-autocontinue-off": [
@@ -7001,7 +7001,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Exceptions to managed settings precedence",
-      "hash": "fe93faaaf0e2b14723ddda03a81f3020d42ac03b86e7e600e2836d7057c7efd7"
+      "hash": "9fe94344d9bf9438f645284e820a4dfdf38b8ea309fb94f94e58b60458e3f5a7"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7016,7 +7016,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "disableClaudeAiConnectors",
-      "hash": "28e1de63bf8382604df73704202b00ff34e0a6ccb3f518894111c669fbe793a3"
+      "hash": "fbdad21e7662b28663cd2a32bcaf27a403673f2b8bf08a71522e1f4bd7ee0d6b"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7105,12 +7105,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "includeCoAuthoredBy",
-      "hash": "bb34994383117487ed22aea91dab8e5a4a85b7a3ac9fac75891f51e3224d71fd"
+      "hash": "9db479a9688c6c7e74c31a2b12009dc54efd9f45f7301d6e78635815496c7247"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "attribution",
-      "hash": "d487af7487c02a8ff93ae1edca42837f2e7e8aaca23f5fe507ddb6245d15806e"
+      "hash": "3a94f5d34671b1dcc8e7450000b5b06075c5d9f5f97d0253c19c082e981bbb41"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7122,7 +7122,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Settings index",
-      "hash": "3127ad8213719c1ff39e1b70d5e2bad407aeb6980f0386e66713574def31acd8"
+      "hash": "6e26e9f68cdaa04333ee69b004d89a0737c2db864db38b84a838babf85cefcd2"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
@@ -7212,7 +7212,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "disableRemotePreviewScripts",
-      "hash": "8912b026239d517a7c1d6a69548685ce530de5a2fb0a988cfc5f1d74ca105183"
+      "hash": "d93a7b84dd0689ff0662326ec4774033ee2cb463138fdfa6e7fd63005e2b95fd"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7263,12 +7263,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Load skills in monorepos and subdirectories",
-      "hash": "bcfe749f608711f19d25a49a9403e1d4157bcc67d8146059668109890fafe214"
+      "hash": "a6e0ab9fcdaa8d2af03737e1d4488000cbe1c55fc6992650e1f1182fbf527084"
     },
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "e0e180b699bf51794c949e53cef343ba8d5f09eef5053226ff9339ab231299aa"
+      "hash": "e6ced5031e52c43a829cc65d66870b4ebe7488b2ca1e275b34bc0b85f49218bc"
     }
   ],
   "settings-strict-known-marketplaces-skills-dir": [
@@ -7290,7 +7290,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Allowed source types",
-      "hash": "b7f5077bdc8d37b407fb0854d48adb76ad0e36042bded57aa594c15f9984b4b1"
+      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7305,7 +7305,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "managedSourcesBehavior",
-      "hash": "607ebe078cc9a3a3b892f7812015ff3605fb83369b132073fee44ae719297b3d"
+      "hash": "2f0c654453a0c1c653684f25ff1a09439b3b2f1803a8199ddc8b314cfb4192ab"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -7315,7 +7315,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "settings-sync-claude-ai-plugins": [
@@ -7327,12 +7327,12 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "enabledPlugins",
-      "hash": "e33a8a226a2c755b8e1832350351015dfbb725704729245996c9fe74e7e47e28"
+      "hash": "cf8ad612baabc58b71597430c864cafc021bedfd0b8f3c8ff6f41a8731a209d3"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "Exceptions to managed settings precedence",
-      "hash": "fe93faaaf0e2b14723ddda03a81f3020d42ac03b86e7e600e2836d7057c7efd7"
+      "hash": "9fe94344d9bf9438f645284e820a4dfdf38b8ea309fb94f94e58b60458e3f5a7"
     }
   ],
   "settings-valid-json": [
@@ -7344,7 +7344,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys that fail closed",
-      "hash": "d824a755d3301e4bc5907f82d2e63e7005f7673845c8c0795d619c13d77b46f7"
+      "hash": "ad2664ae51f8e8b9483684db89ae70f090076ba1c39273ad047dd58d5cb2e2dd"
     }
   ],
   "settings-webfetch-preflight-skip": [
@@ -7368,36 +7368,36 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "worktree.sparsePaths",
-      "hash": "75a4972434d9375c237eb8fcb604e4d6bbb28f759d66256c571784f20704bdbf"
+      "hash": "8626b5e91f2fe9b2ef1505f7bf49894f956c7d5ff0b5c27b4a275669ec8c87a4"
     },
     {
       "url": "https://code.claude.com/docs/en/large-codebases",
       "heading": "Check out only the directories you need",
-      "hash": "bb321bd8b79efd2dd50b17a43c0345a0deca12298dc2413c6e9d227bde50ec9c"
+      "hash": "12be3627a7c61cb33c8b6cde3d845888927b37b4bc9816d1eeb5a5054e124c97"
     }
   ],
   "settings-worktree-sparse-claude-dir": [
     {
       "url": "https://code.claude.com/docs/en/large-codebases",
       "heading": "Check out only the directories you need",
-      "hash": "bb321bd8b79efd2dd50b17a43c0345a0deca12298dc2413c6e9d227bde50ec9c"
+      "hash": "12be3627a7c61cb33c8b6cde3d845888927b37b4bc9816d1eeb5a5054e124c97"
     }
   ],
   "skill-agent-exists": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Run skills in a subagent",
-      "hash": "e71685ad855940194c516b01e8adb5896540995f97fccfb294aaf7c3873ca0e1"
+      "hash": "2af27401515183374346e74af43dbf9a84febcec3ea8bba0703128f1450cd69d"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Example: Research skill using Explore agent",
-      "hash": "9ce6aed506ce610e016ee6648e4d0b8485d1f3a0e9ced4993da3b110b54173fa"
+      "hash": "79472829d8776934b893cd5bf0dea5f2fab4222dd278632682bfd68b7a86772d"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
       "heading": "Built-in subagents",
-      "hash": "f3a6db7cd4b120a0d3aae98125254c437fe54fce49341f5e988192036cf0d1c2"
+      "hash": "c3a8de414b21626ae78dcbe299894bb0b17af82bd6eafccd5ac8fc601634e85a"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -7414,7 +7414,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -7441,12 +7441,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Pre-approve tools for a skill",
-      "hash": "c6a11a46a5005da3c14db62b8a8056b0bad50949a6194debf7c0afa9e7f4d3a4"
+      "hash": "ee09d53967cc2ba943450c88a5c8fdf592ea81046b7b1758eaf1dad22a4d1961"
     },
     {
       "url": "https://code.claude.com/docs/en/tools-reference",
@@ -7458,14 +7458,14 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Available string substitutions",
-      "hash": "f5f15f4ba273616cea3ddf731b53f2eadec53955b963af60a5eea9ed05357e1e"
+      "hash": "424c9cea99505e5d9458efa9e390513f6d94d285f45f7f9b1ca812de6544ec4d"
     }
   ],
   "skill-body-token-budget": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Skill content lifecycle",
-      "hash": "baa542c2eceb30677c11f3dc8936710b03c8446d953e17f90ea2286cc28e3ad4"
+      "hash": "3177522bbe7263b7e58b89bede70749f9689f5745d9e8cb26a9abf0e2b92ee67"
     },
     {
       "url": "https://code.claude.com/docs/en/context-window",
@@ -7477,14 +7477,14 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-description-max-length": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
@@ -7496,7 +7496,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -7530,19 +7530,19 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Run skills in a subagent",
-      "hash": "e71685ad855940194c516b01e8adb5896540995f97fccfb294aaf7c3873ca0e1"
+      "hash": "2af27401515183374346e74af43dbf9a84febcec3ea8bba0703128f1450cd69d"
     }
   ],
   "skill-frontmatter-position": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/glossary",
@@ -7554,7 +7554,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
@@ -7581,7 +7581,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Inject dynamic context",
-      "hash": "b721d3a9dc412d21220c0f622784e85fc871b017b659b5f041f446bd1befcd81"
+      "hash": "31d0392741477ce24cf807d135f612af96f0bc4cfc3d2b7a92b970033dbd5962"
     }
   ],
   "skill-inject-robustness": [
@@ -7603,7 +7603,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Inject dynamic context",
-      "hash": "b721d3a9dc412d21220c0f622784e85fc871b017b659b5f041f446bd1befcd81"
+      "hash": "31d0392741477ce24cf807d135f612af96f0bc4cfc3d2b7a92b970033dbd5962"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -7625,19 +7625,19 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Control who invokes a skill",
-      "hash": "0d51b44b57b7701fbe8f55b48064f33592f57612e73360c60b713f1aef804d63"
+      "hash": "6a08a549353348bcd77f8030bca6baca0be57ac5b44a43212003548ef5abc848"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-invocation-unreachable": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Control who invokes a skill",
-      "hash": "0d51b44b57b7701fbe8f55b48064f33592f57612e73360c60b713f1aef804d63"
+      "hash": "6a08a549353348bcd77f8030bca6baca0be57ac5b44a43212003548ef5abc848"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
@@ -7647,7 +7647,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-listing-budget": [
@@ -7659,19 +7659,19 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "87f1aaf6548b90f9c7001b7fba867850bb8c4079ae67c94b3e7e385ccd44dab7"
+      "hash": "39d8dc1f5384a2c1319fafe3c89b99706d6f4f512f85ecd1db9c37f74b9d41b5"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Control who invokes a skill",
-      "hash": "0d51b44b57b7701fbe8f55b48064f33592f57612e73360c60b713f1aef804d63"
+      "hash": "6a08a549353348bcd77f8030bca6baca0be57ac5b44a43212003548ef5abc848"
     }
   ],
   "skill-literal-dollar": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Available string substitutions",
-      "hash": "f5f15f4ba273616cea3ddf731b53f2eadec53955b963af60a5eea9ed05357e1e"
+      "hash": "424c9cea99505e5d9458efa9e390513f6d94d285f45f7f9b1ca812de6544ec4d"
     }
   ],
   "skill-loop-reference-invocable": [
@@ -7683,7 +7683,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-max-lines": [
@@ -7697,14 +7697,14 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-model-override": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
@@ -7738,7 +7738,7 @@
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "e0e180b699bf51794c949e53cef343ba8d5f09eef5053226ff9339ab231299aa"
+      "hash": "e6ced5031e52c43a829cc65d66870b4ebe7488b2ca1e275b34bc0b85f49218bc"
     }
   ],
   "skill-name-unique": [
@@ -7772,14 +7772,14 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     }
   ],
   "skill-paths-glob-valid": [
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/memory",
@@ -7798,7 +7798,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Available string substitutions",
-      "hash": "f5f15f4ba273616cea3ddf731b53f2eadec53955b963af60a5eea9ed05357e1e"
+      "hash": "424c9cea99505e5d9458efa9e390513f6d94d285f45f7f9b1ca812de6544ec4d"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/manifest-reference",
@@ -7829,7 +7829,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Available string substitutions",
-      "hash": "f5f15f4ba273616cea3ddf731b53f2eadec53955b963af60a5eea9ed05357e1e"
+      "hash": "424c9cea99505e5d9458efa9e390513f6d94d285f45f7f9b1ca812de6544ec4d"
     }
   ],
   "skill-precedence-shadowing": [
@@ -7858,7 +7858,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Available string substitutions",
-      "hash": "f5f15f4ba273616cea3ddf731b53f2eadec53955b963af60a5eea9ed05357e1e"
+      "hash": "424c9cea99505e5d9458efa9e390513f6d94d285f45f7f9b1ca812de6544ec4d"
     }
   ],
   "skill-reserved-name": [
@@ -7870,7 +7870,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Names reserved for synced skills",
-      "hash": "d73ef1de6b947ce08ecb50a5f59ec141387b674e05de22c8f6cf2e9410dca514"
+      "hash": "84cfa0aa29331ae07b5414837db8f4697c370a7978880c790db21b44f58109c6"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -7887,7 +7887,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Frontmatter reference",
-      "hash": "1ace8fc3dcc6b5e48b02ea0bf98d391ab13f337954ceb3b9e2fa41297ec2bd51"
+      "hash": "e00b7f99d6affc6207134a9c695194d1f248698dd6d18a0c11e2e4dfb8bbfec6"
     },
     {
       "url": "https://code.claude.com/docs/en/tools-reference",
@@ -7899,12 +7899,12 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Control who invokes a skill",
-      "hash": "0d51b44b57b7701fbe8f55b48064f33592f57612e73360c60b713f1aef804d63"
+      "hash": "6a08a549353348bcd77f8030bca6baca0be57ac5b44a43212003548ef5abc848"
     },
     {
       "url": "https://code.claude.com/docs/en/features-overview",
       "heading": "Understand how features load",
-      "hash": "c2ecb1aa958178b8c13cb31b4e9b213e15fe3c42c796ff7b306e20b2d04daba5"
+      "hash": "cec7516b2db4df62e2cccb43df82ea31142698edc8e6645571f3e2b9be8344a2"
     }
   ],
   "statusline-home-path-shared": [
@@ -7940,7 +7940,7 @@
     {
       "url": "https://code.claude.com/docs/en/statusline",
       "heading": "Size output to the terminal",
-      "hash": "5e5889cc07ad51b52aaed7951e22cc26cccd8e345e057d964a93883f08557f29"
+      "hash": "fe3bd38bd6bca6779a320bc3d50a748fd3312b0826ddf8a546e189d17294bf2d"
     }
   ],
   "statusline-windows-path": [

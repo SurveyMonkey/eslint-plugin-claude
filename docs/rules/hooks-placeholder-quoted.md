@@ -110,4 +110,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^scripts]: [Hooks reference: Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
 [^quoting]: [Plugin manifest reference: Quoting and path separators](https://code.claude.com/docs/en/plugins/manifest-reference#quoting-and-path-separators)
-[^notices]: [Troubleshoot plugins: hook error notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)
+[^notices]: [Troubleshoot plugins: hook failed notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)

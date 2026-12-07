@@ -43,6 +43,9 @@ const EVERY_FILE = [
   'CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME',
   // The docs say Claude Code ignores it from every file. It reads the launch environment only.
   'CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS',
+  // Added on 2026-12-07 to "Variables Claude Code ignores in env" (settings reference).
+  'CLAUDE_CODE_ATTRIBUTION_PROJECT',
+  'CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR',
 ]
 
 // "Project and local settings can't set variables that a checked-out repository shouldn't

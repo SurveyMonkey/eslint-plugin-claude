@@ -1,7 +1,8 @@
 // The scope of each settings key: the files that Claude Code reads the key
 // from. Source: the Scope column of the settings index in the settings
 // reference (https://code.claude.com/docs/en/settings-reference#settings-index),
-// checked on Claude Code 2.1.323 on 2026-11-13. Review these lists on or
+// checked on Claude Code 2.1.323 on 2026-11-13, and again on
+// 2026-12-07. Review these lists on or
 // before 2027-04-08, the `stale_after` date of docs/rules/settings-key-scope.md.
 // A nested key is dotted, as in the index.
 //
@@ -29,11 +30,13 @@ export interface KeyScope {
 const MANAGED_ONLY: readonly string[] = [
   'allowAllClaudeAiMcps',
   'allowClaudeInChromeWithManagedMcp',
+  'allowedAdminConsoleOrgUUIDs',
   'allowedChannelPlugins',
   'allowedProviders',
   'allowManagedHooksOnly',
   'allowManagedMcpServersOnly',
   'allowManagedPermissionRulesOnly',
+  'attributionProjectPolicy',
   'availableModelsMatch',
   'blockedMarketplaces',
   'browserExternalPageTools',
@@ -47,6 +50,7 @@ const MANAGED_ONLY: readonly string[] = [
   'disableMobileSimulatorTools',
   'disableRemotePreviewScripts',
   'disableSideloadFlags',
+  'disableWindowsBashCommandSplit',
   'enforceAnthropicSignIn',
   'forceRemoteSettingsRefresh',
   'gatewayInternalNetworks',
@@ -154,6 +158,7 @@ const ANY_FILE: readonly string[] = [
   'attribution.commit',
   'attribution.pr',
   'attribution.sessionUrl',
+  'attributionProject',
   'autoCompactEnabled',
   'autoCompactWindow',
   'autoMemoryDirectory',
