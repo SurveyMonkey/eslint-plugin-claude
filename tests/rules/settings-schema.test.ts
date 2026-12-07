@@ -172,6 +172,15 @@ jsonTester.run('settings-schema (valid)', rule, {
       }),
       filename,
     })),
+    // The docs give "one UUID" as a form of `allowedAdminConsoleOrgUUIDs`, and a Project "UUID or
+    // ID" as the policy default.
+    ...ALL.map((filename) => ({
+      code: obj({
+        allowedAdminConsoleOrgUUIDs: '123e4567-e89b-12d3-a456-426614174000',
+        attributionProjectPolicy: { default: 'chan_0123' },
+      }),
+      filename,
+    })),
     // The edge of each range, and the longest allowed text.
     ...ALL.map((filename) => ({
       code: obj({
@@ -930,6 +939,7 @@ jsonTester.run('settings-schema (forms)', rule, {
       { allowedAdminConsoleOrgUUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'org-1'] },
       format('allowedAdminConsoleOrgUUIDs[1]', 'a UUID'),
     ),
+    bad({ allowedAdminConsoleOrgUUIDs: 'org-1' }, format('allowedAdminConsoleOrgUUIDs', 'a UUID')),
     bad(
       { allowedAdminConsoleOrgUUIDs: 5 },
       type('allowedAdminConsoleOrgUUIDs', 'a UUID or an array'),
@@ -938,6 +948,11 @@ jsonTester.run('settings-schema (forms)', rule, {
     bad(
       { attributionProjectPolicy: { default: 1 } },
       type('attributionProjectPolicy.default', 'a string'),
+    ),
+    // The docs give the policy "one field".
+    bad(
+      { attributionProjectPolicy: { default: 'chan_0123', other: 1 } },
+      unknown('attributionProjectPolicy.other'),
     ),
     bad(
       { disableWindowsBashCommandSplit: 'true' },
