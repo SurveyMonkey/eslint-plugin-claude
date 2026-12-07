@@ -4,8 +4,8 @@
 // (https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env),
 // and the server-managed settings page
 // (https://code.claude.com/docs/en/server-managed-settings#environment-variables-and-the-approval-dialog),
-// checked on Claude Code 2.1.323 on 2026-11-16. Review these lists on or before 2027-04-08,
-// the `stale_after` date of docs/rules/settings-env-credential.md.
+// checked on Claude Code 2.1.323 on 2026-11-16, and again on 2026-12-07. Review these lists on
+// or before 2027-04-08, the `stale_after` date of docs/rules/settings-env-credential.md.
 
 // The first Claude Code version that reads a variable. Source: the sentence "Requires Claude Code
 // vX or later" in the row of a variable in the env vars reference

@@ -1,13 +1,13 @@
 // The scope of each settings key: the files that Claude Code reads the key
 // from. Source: the Scope column of the settings index in the settings
 // reference (https://code.claude.com/docs/en/settings-reference#settings-index),
-// checked on Claude Code 2.1.323 on 2026-11-13, and again on
-// 2026-12-07. Review these lists on or
-// before 2027-04-08, the `stale_after` date of docs/rules/settings-key-scope.md.
-// A nested key is dotted, as in the index.
+// checked on Claude Code 2.1.323 on 2026-11-13, and again on 2026-12-07.
+// Review these lists on or before 2027-04-08, the `stale_after` date of
+// docs/rules/settings-key-scope.md. A nested key is dotted, as in the index.
 //
-// The index has two keys that Appendix A.1 of docs/rules-inventory.md lacks:
-// `allowClaudeInChromeWithManagedMcp` and `allowedProviders` (Managed).
+// The index has three keys that Appendix A.1 of docs/rules-inventory.md lacks:
+// `allowClaudeInChromeWithManagedMcp`, `allowedProviders` and
+// `enforceAnthropicSignIn` (Managed).
 
 /** Where Claude Code reads a key. "user-or-managed" means user and managed
  *  settings, and a `--settings` file. "user" means the user file
