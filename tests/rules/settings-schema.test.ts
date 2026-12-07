@@ -151,6 +151,10 @@ jsonTester.run('settings-schema (valid)', rule, {
         enforceAnthropicSignIn: true,
         forceLoginMethod: 'gateway',
         forceLoginOrgUUID: '123E4567-E89B-12D3-A456-426614174000',
+        allowedAdminConsoleOrgUUIDs: ['123e4567-e89b-12d3-a456-426614174000'],
+        attributionProject: 'chan_0123',
+        attributionProjectPolicy: { default: '0189c4f2-7d3a-7b1e-9c5d-2f6a8b0e1d34' },
+        disableWindowsBashCommandSplit: true,
         managedSourcesBehavior: 'merge',
         parentSettingsBehavior: 'first-wins',
         policyHelper: { path: '/opt/policy-helper', timeoutMs: 1000, refreshIntervalMs: 0 },
@@ -165,6 +169,15 @@ jsonTester.run('settings-schema (valid)', rule, {
         sshHostAllowlist: ['*.example.com'],
         pluginSuggestionMarketplaces: ['m'],
         deniedModels: ['best'],
+      }),
+      filename,
+    })),
+    // The docs give "one UUID" as a form of `allowedAdminConsoleOrgUUIDs`, and a Project "UUID or
+    // ID" as the policy default.
+    ...ALL.map((filename) => ({
+      code: obj({
+        allowedAdminConsoleOrgUUIDs: '123e4567-e89b-12d3-a456-426614174000',
+        attributionProjectPolicy: { default: 'chan_0123' },
       }),
       filename,
     })),
@@ -922,6 +935,29 @@ jsonTester.run('settings-schema (forms)', rule, {
       format('requiredMaximumVersion', 'a version such as 2.1.150'),
     ),
     bad({ forceLoginOrgUUID: 'org-1' }, format('forceLoginOrgUUID', 'a UUID')),
+    bad(
+      { allowedAdminConsoleOrgUUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'org-1'] },
+      format('allowedAdminConsoleOrgUUIDs[1]', 'a UUID'),
+    ),
+    bad({ allowedAdminConsoleOrgUUIDs: 'org-1' }, format('allowedAdminConsoleOrgUUIDs', 'a UUID')),
+    bad(
+      { allowedAdminConsoleOrgUUIDs: 5 },
+      type('allowedAdminConsoleOrgUUIDs', 'a UUID or an array'),
+    ),
+    bad({ attributionProject: 1 }, type('attributionProject', 'a string')),
+    bad(
+      { attributionProjectPolicy: { default: 1 } },
+      type('attributionProjectPolicy.default', 'a string'),
+    ),
+    // The docs give the policy "one field".
+    bad(
+      { attributionProjectPolicy: { default: 'chan_0123', other: 1 } },
+      unknown('attributionProjectPolicy.other'),
+    ),
+    bad(
+      { disableWindowsBashCommandSplit: 'true' },
+      type('disableWindowsBashCommandSplit', 'a Boolean'),
+    ),
     bad(
       { forceLoginOrgUUID: ['123e4567-e89b-12d3-a456-426614174000', 'x'] },
       format('forceLoginOrgUUID[1]', 'a UUID'),

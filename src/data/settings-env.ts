@@ -4,12 +4,12 @@
 // (https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env),
 // and the server-managed settings page
 // (https://code.claude.com/docs/en/server-managed-settings#environment-variables-and-the-approval-dialog),
-// checked on Claude Code 2.1.323 on 2026-11-16. Review these lists on or before 2027-04-08,
-// the `stale_after` date of docs/rules/settings-env-credential.md.
+// checked on Claude Code 2.1.323 on 2026-11-16, and again on 2026-12-07. Review these lists on
+// or before 2027-04-08, the `stale_after` date of docs/rules/settings-env-credential.md.
 
 // The first Claude Code version that reads a variable. Source: the sentence "Requires Claude Code
 // vX or later" in the row of a variable in the env vars reference
-// (https://code.claude.com/docs/en/env-vars#variables). The review date is 2026-11-16, against
+// (https://code.claude.com/docs/en/env-vars#variables). The review date is 2026-12-07, against
 // the stored text in docs/docs-snapshot/env-vars.json. The list holds each variable where the
 // sentence covers the whole variable and X is v2.1.211 or later. This is the range that
 // `settings-env-numeric-spelling` needs. The list leaves out a sentence for one part of a
@@ -30,6 +30,7 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_ARTIFACT_COMMENTS', '2.1.221'],
   ['CLAUDE_CODE_ARTIFACT_COMMENTS_AUTOREACT', '2.1.228'],
   ['CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS', '2.1.300'],
+  ['CLAUDE_CODE_ATTRIBUTION_PROJECT', '2.1.305'],
   ['CLAUDE_CODE_AUTOMOUNT_ROOTS', '2.1.323'],
   ['CLAUDE_CODE_AUTO_MODE_MODEL', '2.1.302'],
   ['CLAUDE_CODE_AUTO_MODE_SERVER', '2.1.271'],
@@ -51,13 +52,16 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS', '2.1.233'],
   ['CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY', '2.1.283'],
   ['CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR', '2.1.327'],
+  ['CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE', '2.1.334'],
   ['CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION', '2.1.331'],
   ['CLAUDE_CODE_DISABLE_SHELL_HEAD_START', '2.1.327'],
   ['CLAUDE_CODE_DISABLE_SHIP', '2.1.331'],
+  ['CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK', '2.1.337'],
   ['CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS', '2.1.288'],
   ['CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT', '2.1.281'],
   ['CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK', '2.1.309'],
   ['CLAUDE_CODE_DISABLE_ULTRATHINK', '2.1.316'],
+  ['CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR', '2.1.337'],
   ['CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT', '2.1.223'],
   ['CLAUDE_CODE_DISABLE_WEB_FETCH', '2.1.285'],
   ['CLAUDE_CODE_DISABLE_WINDOWS_SHELL_LAUNCHER', '2.1.269'],
@@ -108,6 +112,7 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_WARN_MEMORY_FREE_GIB', '2.1.304'],
   ['CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS', '2.1.233'],
   ['CLAUDE_CODE_WEBFETCH_DEADLINE_MS', '2.1.268'],
+  ['CLAUDE_CODE_WEBFETCH_SILENCE_MS', '2.1.333'],
   ['CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR', '2.1.290'],
   ['CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE', '2.1.283'],
   ['CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS', '2.1.269'],
@@ -399,6 +404,8 @@ export const IGNORED_IN_EVERY_FILE: ReadonlySet<string> = new Set([
   'CLAUDE_CODE_WARN_MEMORY_FREE_GIB',
   'CLAUDE_CODE_RESUME_HINT_COMMAND',
   'CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME',
+  'CLAUDE_CODE_ATTRIBUTION_PROJECT',
+  'CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR',
 ])
 
 /** Variables that Claude Code ignores in project and local settings. The user, managed and

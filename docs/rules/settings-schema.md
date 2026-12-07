@@ -94,7 +94,8 @@ last review. The kinds of value are below.
   and `sshHost`. `sshHostCommands` rows need `id`, `name` and `command`. `allowedChannelPlugins`
   rows are `{marketplace, plugin}`, or a `plugin@marketplace` string. `strictPluginOnlyCustomization` is `true` or an array of strings,
   because Claude Code ignores a name that it does not know. `policyHelper` needs `path`.
-  `forceLoginOrgUUID` is a UUID or an array of UUIDs. `appendPlugins`, `prependPlugins` and the
+  `forceLoginOrgUUID` and `allowedAdminConsoleOrgUUIDs` are a UUID or an array of UUIDs.
+  `attributionProjectPolicy` is `{default}`, and `default` is a string. `appendPlugins`, `prependPlugins` and the
   string rows of `allowedChannelPlugins` fit `plugin@marketplace`. `gatewayInternalNetworks` has
   at most four IPv4 CIDR blocks, each `/8` to `/32`.[^statusline][^picker][^pricing][^footer][^strict][^plugins][^gateway]
 - **Forms.** `theme`, `timeFormat`, `minimumVersion`, `requiredMinimumVersion`,
