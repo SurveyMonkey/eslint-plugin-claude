@@ -28,7 +28,7 @@ Claude Code replaces `${CLAUDE_PROJECT_DIR}`, `${CLAUDE_PLUGIN_ROOT}` and `${CLA
 as plain text. In shell form, the shell then reads the result. A path with a space splits into several words
 unless the reference sits inside quotes.[^scripts][^quoting] The docs say to wrap each placeholder in double
 quotes. Both `"${CLAUDE_PROJECT_DIR}/a.sh"` and `"${CLAUDE_PROJECT_DIR}"/a.sh` are safe. An install path with a
-space shows in the `hook error` notice, cut off at the space.[^notices]
+space shows in the `hook failed` notice, cut off at the space.[^notices]
 
 The rule reports a `command` hook in shell form with a reference outside quotes. It reads the three
 placeholders, and the bare variables `$CLAUDE_PROJECT_DIR`, `$CLAUDE_PLUGIN_ROOT` and `$CLAUDE_PLUGIN_DATA`, which
