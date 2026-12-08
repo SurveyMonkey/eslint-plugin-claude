@@ -180,6 +180,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(variable(`echo $'a\\'b }'; cat $d`)).toEqual([['unquoted', '$d']])
   })
 
+  it(`reads $' in double quotes as plain text (#1151)`, () => {
+    // bash 5.3.9 prints `[$'][a][b][']`: the `$'` does not start a quote, so `$X` splits.
+    expect(line(`echo "$'" $X "'"`)).toEqual(['unquoted'])
+  })
+
   it('is silent for an ANSI-C quote that holds no variable', () => {
     // bash 5.3.9 expands no variable in `$'...'`: it prints `[a b]`, `['$X]` and `[$X]`. After
     // `$$`, the `'` starts a plain single quote.
@@ -349,6 +354,18 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(names(`echo "$(echo "\${ echo ")"; }" $X)"`)).toEqual(['$X'])
     // bash 5.3.9 prints `[)]` and `[a b]`: no variable splits.
     expect(line(`echo "$(echo "\${ echo ")"; }")" "$X"`)).toEqual([])
+  })
+
+  it(`fails closed at the depth limit in a mix of "$( and "\${ cmd; }" levels`, () => {
+    // bash 5.3.9 prints `<a><b>` at the end of each line: it splits `$Y`. The reader stops at its
+    // depth limit in each line, so the rule counts each variable in the rest.
+    for (const text of [
+      `echo "$(echo ${'"${ echo '.repeat(100)}x${'; }"'.repeat(100)})" ; printf '<%s>' $Y`,
+      `echo "\${ echo ${'"$(echo '.repeat(52)}x${')"'.repeat(52)}; }" ; printf '<%s>' $Y`,
+      `echo ${'"$(a "${ echo '.repeat(34)}x${' ; }")"'.repeat(34)} ; printf '<%s>' $Y`,
+    ]) {
+      expect(line(text), text).toEqual(['unquoted'])
+    }
   })
 
   it(`keeps the other brace forms in double quotes as they were`, () => {

@@ -67,9 +67,9 @@ function append(into: string[], from: readonly string[]): void {
  *
  *  The scan stops and fails closed in three cases. Then each variable and parameter in the rest of
  *  the text counts, also one in quotes:
- *  - `closingParen` can stop at its depth limit (`nestsTooDeep`). That limit counts only the
- *    levels in double quotes and in `${ cmd; }`. So a chain of `$(` with no quotes does not get
- *    to it.
+ *  - `closingParen` can stop at its depth limit, also in a `${ cmd; }` (`nestsTooDeep`). That
+ *    limit counts only the levels in double quotes and in `${ cmd; }`. So a chain of `$(` with no
+ *    quotes does not get to it.
  *  - A substitution or a backtick pair is deeper than `MAX_NESTING`. The scan reads each level
  *    with one more call, so this limit keeps the call stack small (#960).
  *  - `closingBrace` reads 101 levels of `"${ cmd; }"`, and stops at level 102. */
@@ -127,7 +127,9 @@ function unquotedVariables(text: string, nesting = 0): string[] {
     } else if (quote === '"' && char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
       // bash 5.3 runs the commands of `${ cmd; }` in double quotes, and splits a variable in them.
       const end = nesting >= MAX_NESTING ? undefined : closingBrace(text, i + 1)
-      if (end === undefined) {
+      // A `closingParen` in the substitution can stop at its limit. Then `closingBrace` gives the
+      // length of the text, as for a `}` that is not there.
+      if (end === undefined || (end === text.length && nestsTooDeep(text, i + 1))) {
         append(names, parametersIn(text.slice(i + 2)))
         break
       }

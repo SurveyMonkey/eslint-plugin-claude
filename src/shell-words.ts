@@ -45,12 +45,14 @@ export const MAX_NESTING = 100
  *  opens a bash 5.3 substitution of commands. */
 const opensExpansion = (line: string, at: number) => /^\{[^\s|]/.test(line.slice(at + 1, at + 3))
 
-/** False when `closingParen` cannot stop at `MAX_NESTING` for the `(` at `open` in `line`. Each level
- *  of a substitution in double quotes adds 2 to the `nesting` count. So a stop needs more than
- *  `MAX_NESTING / 2` substitutions after `open`. The count holds each `$(` after `open`, also one
- *  in single quotes or with no double quotes. So a true result does not prove a stop. */
+/** False when a reader cannot stop at `MAX_NESTING` for the `(` or `{` at `open` in `line`. The
+ *  readers are `closingParen` and `closingBrace`. Each level of a substitution adds 2 or fewer to
+ *  the `nesting` count. A substitution is `$(`, `${ cmd; }` or `${| cmd; }`. So a stop needs more
+ *  than `MAX_NESTING / 2` substitutions after `open`. The count holds each substitution after
+ *  `open`, also one in single quotes or with no double quotes. So a true result does not prove a
+ *  stop. */
 export const nestsTooDeep = (line: string, open: number) =>
-  line.slice(open).split('$(').length - 1 > MAX_NESTING / 2
+  line.slice(open).split(/\$\(|\$\{[\s|]/).length - 1 > MAX_NESTING / 2
 
 /** The index of the `)` that closes the `(` at `open` in `line`. When no `)` closes it, the result is
  *  the length of `line`, as in `tickEnd`. When `nesting` is more than `MAX_NESTING`, the reader
@@ -64,7 +66,8 @@ export const nestsTooDeep = (line: string, open: number) =>
  *  The reader skips a backtick pair to the backtick that ends it, so a `)` or a quote in the pair
  *  is text. The bash manual (Command Substitution) says: "The first backquote not preceded by a
  *  backslash terminates the command substitution." A comment in the pair also ends at that
- *  backtick. This module and `hooks-command-shell-safety` use this one reader (#866). */
+ *  backtick. This module, `hooks-command-shell-safety` and `hooks-placeholder-quoted` use this one
+ *  reader (#866). */
 export function closingParen(line: string, open: number, nesting = 0): number {
   if (nesting > MAX_NESTING) {
     return line.length
@@ -180,8 +183,9 @@ const PLAIN = ' '
 /** The index of the `}` that ends a bash 5.3 substitution of commands in `text`. The form is
  *  `${ cmd; }` or `${| cmd; }`, and its `{` is at `open`. When no `}` ends it, the result is the
  *  length of `text`. When `nesting` is more than `MAX_NESTING`, or a nested substitution stops at
- *  that limit, the result is undefined. `closingQuote`, `scanCommands` and
- *  `hooks-command-shell-safety` use this one reader (#1093).
+ *  that limit, the result is undefined. `quoteEnd`, `scanCommands` and
+ *  `hooks-command-shell-safety` use this one reader (#1093). When a `closingParen` in it stops at
+ *  its limit, the result is the length of `text` (see `nestsTooDeep`).
  *
  *  A `{` or a `}` is a reserved word only where a command can start. Examples are the start and
  *  the text after `;`, `&`, `|`, a new line or `then`. Another example is the text after the end
@@ -473,10 +477,9 @@ export interface Command {
  *  ANSI-C quote (`$'...'`), a backslash escapes the next character. A command substitution in
  *  double quotes is part of the word, and holds quotes of its own. In double quotes, a bash 5.3
  *  substitution (`${ cmd; }` or `${| cmd; }`) is part of the word too, and also gives its own
- *  commands. A `${...}`
- *  expansion is part of the word, with its spaces, operators and parentheses. A new line stays in it
- *  when the next line has a `}`. A command or process substitution in it gives its own commands.
- *  After the substitution, the rest of the expansion is a new command. */
+ *  commands. A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
+ *  A new line stays in it when the next line has a `}`. A command or process substitution in it
+ *  gives its own commands. After the substitution, the rest of the expansion is a new command. */
 export function scanCommands(line: string): Command[] {
   const commands: Command[] = []
   let words: string[] = []
@@ -528,7 +531,13 @@ export function scanCommands(line: string): Command[] {
       open = false
     }
   }
-  const endCommand = (piped = false, lone = false) => {
+  // The index in `commands` where the current command starts. The commands of a `${ cmd; }` in it go
+  // there, so they do not come between the parts of a command that `>&2` or `&>` divides. `shown`
+  // holds each of those commands whose output is the output of the line.
+  let start = 0
+  let shown: Command[] = []
+  // `divided` is true when the `&` of `>&` or `&>` ends the command. The command goes on after it.
+  const endCommand = (piped = false, lone = false, divided = false) => {
     endWord()
     if (words.length > 0) {
       commands.push({
@@ -539,6 +548,14 @@ export function scanCommands(line: string): Command[] {
       words = []
     }
     amp = lone
+    if (!divided) {
+      // bash expands the words of a command in a pipe after the fork, so the pipe takes the output.
+      for (const command of piped ? shown : []) {
+        command.stdout = false
+      }
+      start = commands.length
+      shown = []
+    }
   }
   for (let i = 0; i < line.length; i++) {
     const char = line.charAt(i)
@@ -581,10 +598,14 @@ export function scanCommands(line: string): Command[] {
         word += line.slice(i)
         i = line.length
       } else {
-        const shown = line.charAt(i + 2) === '|' && !ticks && substitutions === 0
-        for (const inner of scanCommands(line.slice(i + 3, end))) {
-          commands.push({ ...inner, stdout: shown && inner.stdout })
-        }
+        const out = line.charAt(i + 2) === '|' && !ticks && substitutions === 0
+        const inner = scanCommands(line.slice(i + 3, end)).map((command) => ({
+          ...command,
+          stdout: out && command.stdout,
+        }))
+        commands.splice(start, 0, ...inner)
+        start += inner.length
+        shown.push(...inner.filter(({ stdout }) => stdout))
         word += line.slice(i, end + 1)
         i = end
       }
@@ -675,7 +696,11 @@ export function scanCommands(line: string): Command[] {
       // `||` is a list operator, and `|` or `|&` is a pipe. The second `|` of `||` ends no command.
       endCommand(line.charAt(i + 1) !== '|')
     } else if (char === '&') {
-      endCommand(false, line.charAt(i - 1) !== '&' && line.charAt(i + 1) !== '&')
+      endCommand(
+        false,
+        line.charAt(i - 1) !== '&' && line.charAt(i + 1) !== '&',
+        /[<>]/.test(line.charAt(i - 1)) || line.charAt(i + 1) === '>',
+      )
     } else if (/[;\n]/.test(char)) {
       endCommand()
       expansions = []

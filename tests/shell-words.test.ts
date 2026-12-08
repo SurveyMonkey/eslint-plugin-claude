@@ -181,6 +181,13 @@ describe('sinkOf', () => {
     }
   })
 
+  it(`reads a redirect before a "\${ cmd; }" word (#1093)`, () => {
+    // bash 5.3.9 sends `echo` to stderr in the first line, and to the file in the second. The
+    // commands of the substitution come before the command, not between its parts.
+    expect(sink(`echo >&2 "a \${ date; }"`, 1)).toBe('stderr')
+    expect(sink(`echo x &>"\${| mktemp; }"`, 1)).toBe('other')
+  })
+
   it('reads the command at the index', () => {
     expect(sink('echo a >&2; echo b', 2)).toBe('stdout')
     expect(sink('echo a; echo b >&2', 1)).toBe('stderr')
@@ -495,6 +502,23 @@ describe('scanCommands', () => {
       'echo $:out',
       'echo a:taken',
       `echo \${| echo a; }:taken`,
+    ])
+    // bash 5.3.9 gives the output of `${| cmd; }` to backticks around it, and to a pipe after the
+    // command. A pipe in it takes the output of `echo a`, and `cat` writes to the line.
+    expect(streams(`echo \`echo "\${| echo a; }"\``)).toEqual([
+      'echo:out',
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+    ])
+    expect(streams(`echo "\${| echo a; }" | sed s/a/b/`)).toEqual([
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+      'sed s/a/b/:out',
+    ])
+    expect(streams(`echo "\${| echo a | cat; }"`)).toEqual([
+      'echo a:taken',
+      'cat:out',
+      `echo \${| echo a | cat; }:out`,
     ])
     // With no `}`, the word and the commands go to the end of the line. bash refuses the line.
     expect(commandsOf(`echo "\${ rm -rf $T`)).toEqual([
@@ -1587,5 +1611,17 @@ describe('closingParen', () => {
     const text = `printf '[%s]\\n' $(echo ${'"$(echo '.repeat(51)}x${')"'.repeat(51)}) b`
     expect(closingParen(text, open(text))).toBe(text.length)
     expect(nestsTooDeep(text, open(text))).toBe(true)
+  })
+
+  it(`stops past 100 levels of "\${ cmd; }", and nestsTooDeep tells the caller`, () => {
+    // bash 5.3.9 prints `[x]`, then `[b]`, for each line. The reader adds each level of `"${ ` and
+    // of `$(` to one depth, so it stops. The length is the limit of the reader, not a bash result.
+    for (const text of [
+      `printf '[%s]\\n' $(echo ${'"${ echo '.repeat(101)}x${'; }"'.repeat(101)}) b`,
+      `printf '[%s]\\n' $(echo ${'$(echo "${ echo '.repeat(60)}x${'; }")'.repeat(60)}) b`,
+    ]) {
+      expect(closingParen(text, open(text)), text).toBe(text.length)
+      expect(nestsTooDeep(text, open(text)), text).toBe(true)
+    }
   })
 })
