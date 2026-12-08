@@ -283,6 +283,37 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
   })
 })
 
+describe(`${name}: an escaped placeholder`, () => {
+  it('is silent when a backslash escapes the $', () => {
+    // bash 5.3.9 prints `[$CLAUDE_PROJECT_DIR/x]`: no variable is expanded, and nothing splits.
+    for (const text of [
+      'echo \\$CLAUDE_PROJECT_DIR/x',
+      `echo \\${P}/x`,
+      'echo \\\\\\$CLAUDE_PROJECT_DIR/x',
+      'echo $(cat \\$CLAUDE_PROJECT_DIR/x)',
+      `echo "$(cat \\${P}/x)"`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+  })
+
+  it('reports a placeholder after an escaped backslash', () => {
+    // bash 5.3.9 prints `[\a][b/x]` when the path is `a b`: the first backslash escapes the second.
+    for (const text of [
+      'echo \\\\$CLAUDE_PROJECT_DIR/x',
+      `echo \\\\${P}/x`,
+      'echo \\\\\\\\$CLAUDE_PROJECT_DIR/x',
+      'echo $(cat \\\\$CLAUDE_PROJECT_DIR/x)',
+      // bash 5.3.9 removes one backslash in backticks, so the inner `$` expands and splits.
+      'echo `cat \\$CLAUDE_PROJECT_DIR/x`',
+      // An escaped placeholder does not hide an unescaped one.
+      'echo \\$CLAUDE_PROJECT_DIR $CLAUDE_PROJECT_DIR',
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+  })
+})
+
 describe(`${name}: the handlers`, () => {
   it('is silent in exec form, where no shell reads the command', () => {
     expect(run(`${P}/a.sh`, { args: [] })).toEqual([])

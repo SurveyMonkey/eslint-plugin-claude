@@ -25,13 +25,19 @@ const REFERENCE = new RegExp(`\\$\\{(?:${VARIABLES})\\}|\\$(?:${VARIABLES})(?![A
  *  Each reference becomes two marks with a backslash and a space between them. Private-use
  *  characters delimit each mark, so a quoted text such as "0 0" cannot look like one.
  *
+ *  A reference that a backslash escapes gets no mark, because it expands to nothing.
+ *
  *  Out of quotes, the reader drops the backslash. In quotes, it keeps it. A `${...}` expansion does
  *  not change this, so a reference in the value of an unquoted expansion is out of quotes too. bash
  *  splits that value at a space. A reference in a comment is in no word. A substitution in double
  *  quotes stays one word, with its text. `unquotedReference` reads that text. */
 function levelReference(line: string): string | undefined {
   const found: string[] = []
-  const marked = line.replace(REFERENCE, (text) => {
+  const marked = line.replace(REFERENCE, (text, offset: number) => {
+    // A `$` after an odd number of backslashes is a plain character. Bash expands no variable.
+    if (/(?:^|[^\\])(?:\\\\)*\\$/.test(line.slice(0, offset))) {
+      return text
+    }
     found.push(text)
     const mark = found.length - 1
     return `${mark}\\ ${mark}`
