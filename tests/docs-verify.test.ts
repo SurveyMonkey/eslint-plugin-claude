@@ -983,6 +983,87 @@ describe('a block whose key an open issue or a group issue comment has', () => {
   })
 })
 
+// The gate has its own `alters` `no` value, 0.35, above the 0.2 of the daily job (ADR 002
+// Decision 4). Only the last test gives an open issue the key of the block.
+describe('the gate value of alters', () => {
+  it('passes a block that scores 0.21 on one run and 0.23 on the next, on both runs', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    for (const alters of [0.21, 0.23]) {
+      const { code, text } = await verify(root, base, {
+        fetchText: serve(EDIT_HOOKS),
+        fetch: fakeJev({ alters }).fetch,
+        run: fakeGh().run,
+      })
+      expect(text).toContain('The dry run would open 0 issue(s) and post 0 comment(s).')
+      expect(text).not.toContain(REMEDY)
+      expect(text).toContain('docs-snapshot: pass')
+      expect(code).toBe(0)
+    }
+  })
+
+  it('passes a block on the first run, and fails it when it crosses the gate value on the second run', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    const runs = []
+    for (const alters of [0.23, 0.36]) {
+      runs.push(
+        await verify(root, base, {
+          fetchText: serve(EDIT_HOOKS),
+          fetch: fakeJev({ alters }).fetch,
+          run: fakeGh().run,
+        }),
+      )
+    }
+    const [first, second] = runs
+    expect(first?.text).toContain('docs-snapshot: pass')
+    expect(first?.code).toBe(0)
+    expect(second?.text).toContain(
+      `- needs-triage: ${URL_} block hooks, hash ${headHash(root, 'hooks')}: Jev gives 0.36 that the change alters what a-rule checks\n`,
+    )
+    expect(second?.text).toContain('docs-snapshot: fail')
+    expect(second?.code).toBe(1)
+  })
+
+  it('passes a block at the gate value', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    const { code, text } = await verify(root, base, {
+      fetchText: serve(EDIT_HOOKS),
+      fetch: fakeJev({ alters: 0.35 }).fetch,
+      run: fakeGh().run,
+    })
+    expect(text).toContain('The dry run would open 0 issue(s) and post 0 comment(s).')
+    expect(code).toBe(0)
+  })
+
+  it('fails a block above the gate value, and names it as needs-triage', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    const { code, text } = await verify(root, base, {
+      fetchText: serve(EDIT_HOOKS),
+      fetch: fakeJev({ alters: 0.36 }).fetch,
+      run: fakeGh().run,
+    })
+    const hash = headHash(root, 'hooks')
+    expect(text).toContain(
+      `- needs-triage: ${URL_} block hooks, hash ${hash}: Jev gives 0.36 that the change alters what a-rule checks\n`,
+    )
+    expect(text).toContain(`<!-- docs-watch:needs-triage:${URL_}#hooks:${hash} -->\n`)
+    expect(text).toContain('docs-snapshot: fail')
+    expect(code).toBe(1)
+  })
+
+  it('passes a block above the gate value that an open issue has', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    const key = `${URL_}#hooks:${headHash(root, 'hooks')}`
+    const { code, text } = await verify(root, base, {
+      fetchText: serve(EDIT_HOOKS),
+      fetch: fakeJev({ alters: 0.36 }).fetch,
+      run: fakeGh({ issues: [{ number: 1085, body: `<!-- docs-watch:needs-triage:${key} -->` }] })
+        .run,
+    })
+    expect(text).toContain(`- accepted: ${key}, held by #1085, new rules: a-rule\n`)
+    expect(code).toBe(0)
+  })
+})
+
 describe('the markers of the remedy', () => {
   it('names the block with no key match, and not a tracked block that a comment holds', async () => {
     const { root, base } = await repoWith(refresh(serve(EDIT_BOTH)))

@@ -27,8 +27,10 @@
 // Else it needs TYPESAFE_API_KEY. With no key, it exits 1: a pull request
 //   from a fork or from Dependabot gets no secret.
 // It classifies the live pages against the base state
-//   (scripts/docs-classify.ts). Then it runs the issue step in dry run
-//   on the findings (scripts/docs-issues.ts). The step logs each issue and
+//   (scripts/docs-classify.ts). It uses GATE_THRESHOLDS: an `alters` value
+//   of 0.35 or less is a no, where the daily job uses 0.2 (ADR 002
+//   Decision 4). Then it runs the issue step in dry run on the findings
+//   (scripts/docs-issues.ts). The step logs each issue and
 //   comment that it would make, with the key of each block.
 // Then it reads the markers of the open issues and the tracked markers of
 //   the open group issues. It makes the same gh reads as the issue step. It
@@ -71,7 +73,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Finding, JevFetch, Output } from './docs-classify.ts'
-import { classify, loadInventory, loadRules } from './docs-classify.ts'
+import { classify, GATE_THRESHOLDS, loadInventory, loadRules } from './docs-classify.ts'
 import type { Run } from './docs-issues.ts'
 import {
   ghRunner,
@@ -257,8 +259,8 @@ function namedBlocks(
   return { unmatched: openKeys.size + commentKeys.size, failed, markers, accepted }
 }
 
-// Classifies the live pages against the base state, then runs the issue
-// step in dry run. Returns the lines to print and the failures.
+// Classifies the live pages against the base state with GATE_THRESHOLDS, then
+// runs the issue step in dry run. Returns the lines to print and the failures.
 async function dryRun({
   baseRoot,
   repo,
@@ -282,6 +284,7 @@ async function dryRun({
       ...loadRules(baseRoot),
       fetchText,
       jev,
+      thresholds: GATE_THRESHOLDS,
     })
     if (!Array.isArray(output?.findings) || !Array.isArray(output?.tracked)) {
       throw new Error('the classifier output has no findings or tracked list')

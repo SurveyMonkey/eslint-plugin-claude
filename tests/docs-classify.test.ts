@@ -405,6 +405,19 @@ describe('decide', () => {
     expect(kind(0.9, 0.35)).toBe('rule-update')
   })
 
+  it('puts an alters answer in its band at the gate, with 0.35 as the no edge', () => {
+    // ADR 002 Decision 4: only the `alters` `no` value differs from the daily job.
+    expect(api.GATE_THRESHOLDS).toEqual({
+      alters: { yes: 0.5, no: 0.35 },
+      obsolete: { yes: 0.5, no: 0.35 },
+      requirement: { yes: 0.5, no: 0.4 },
+    })
+    const kind = (a: number) => api.decide(item, answers(a, 0), api.GATE_THRESHOLDS)[0]?.kind
+    expect(kind(0.35)).toBe('no-change')
+    expect(kind(0.36)).toBe('needs-triage')
+    expect(kind(0.5)).toBe('rule-update')
+  })
+
   it('puts a requirement answer in its band, with 0.4 as the no edge', () => {
     const uncited = { rules: [], askRequirement: true }
     const kind = (p: number) => api.decide(uncited, { requirement: { type: 'noul', noul: p } })[0]
@@ -1966,6 +1979,19 @@ describe('main on a temporary tree', () => {
     expect(text).toContain('| rule-update | ')
     expect(text).toContain(`- ${URL_} \`commands\` (changed): Skills and commands: command-x`)
     expect(text).not.toContain(KEY)
+    // The daily job keeps the `alters` `no` value of 0.2, not the gate value of 0.35.
+    const between: string[] = []
+    await api.main(
+      [root],
+      { TYPESAFE_API_KEY: KEY },
+      {
+        fetchText: serve(EDIT_HOOKS.replace('or an object map', 'or a map')),
+        fetch: fakeJev(answer({ alters: 0.3 })).fetch,
+        out: { write: (text) => between.push(text) },
+      },
+    )
+    const daily = JSON.parse(between.join('')) as Output
+    expect(daily.findings.map((f) => [f.kind, f.probability])).toEqual([['needs-triage', 0.3]])
   })
 
   it('exits 1 when it fails, as a script', () => {

@@ -204,6 +204,17 @@ export const THRESHOLDS = {
   obsolete: { yes: 0.5, no: 0.35 },
   requirement: { yes: 0.5, no: 0.4 },
 }
+export type Thresholds = typeof THRESHOLDS
+// The docs-snapshot gate (scripts/docs-verify.ts) uses GATE_THRESHOLDS. They
+// are THRESHOLDS, except the `alters` `no` value. Jev can give one block a
+// different `alters` value on each run. So a block at or below 0.2 in the
+// daily job can score above 0.2 at the gate. In the five runs of ADR 002
+// Decision 4, such a block scored 0.27 at most. Change the gate value only
+// with new spread data, and record the data in the ADR.
+export const GATE_THRESHOLDS: Thresholds = {
+  ...THRESHOLDS,
+  alters: { ...THRESHOLDS.alters, no: 0.35 },
+}
 // The ADR tuned the thresholds on this version, so the request pins it and
 // does not use the `jev-latest` alias.
 export const MODEL = 'jev-1.13.0'
@@ -395,13 +406,14 @@ const band = (p: number, { yes, no }: { yes: number; no: number }) =>
 export function decide(
   item: Pick<Item, 'rules' | 'askRequirement'>,
   answers: Answers | undefined,
+  thresholds: Thresholds = THRESHOLDS,
 ): Decided[] {
   const outcomes: Decided[] = []
   item.rules.forEach((rule, i) => {
     const obsolete = noul(answers, `obsolete_${i}`)
     const alters = noul(answers, `alters_${i}`)
-    const o = band(obsolete, THRESHOLDS.obsolete)
-    const a = band(alters, THRESHOLDS.alters)
+    const o = band(obsolete, thresholds.obsolete)
+    const a = band(alters, thresholds.alters)
     if (o === 'yes') {
       outcomes.push({ kind: 'rule-removal', rule, probability: obsolete, reason: 'obsolete' })
     } else if (o === 'between') {
@@ -416,7 +428,7 @@ export function decide(
   })
   if (item.askRequirement) {
     const p = noul(answers, 'requirement')
-    const r = band(p, THRESHOLDS.requirement)
+    const r = band(p, thresholds.requirement)
     const kind: OutcomeKind =
       r === 'yes' ? 'new-rule' : r === 'between' ? 'needs-triage' : 'no-change'
     outcomes.push({ kind, rule: null, probability: p, reason: 'requirement' })
@@ -939,7 +951,12 @@ type Classified = { findings: Finding[]; result: Result }
 // needs-triage finding: a Jev error, a Jev answer that is not valid, an
 // answer between two thresholds, and a block that is too large when no
 // request with its changed lines can go.
-async function classifyItem(item: Item, rules: Map<string, string>, jev: Jev): Promise<Classified> {
+async function classifyItem(
+  item: Item,
+  rules: Map<string, string>,
+  jev: Jev,
+  thresholds: Thresholds,
+): Promise<Classified> {
   const result = {
     page: item.page,
     heading: item.heading,
@@ -978,7 +995,7 @@ async function classifyItem(item: Item, rules: Map<string, string>, jev: Jev): P
   }
   let outcomes: Decided[]
   try {
-    outcomes = decide(item, (await askJev(body, jev)).answers)
+    outcomes = decide(item, (await askJev(body, jev)).answers, thresholds)
   } catch (error) {
     return triage(`The Jev request failed: ${(error as Error).message}.`)
   }
@@ -988,7 +1005,8 @@ async function classifyItem(item: Item, rules: Map<string, string>, jev: Jev): P
 // Classifies every page that the map cites. `fetchText` reads a docs page.
 // `jev` is { fetch, key, timeoutMs, wait } for askJev. `inventory` is the
 // output of loadInventory. It finds tracked blocks on the pages that the map
-// cites. A page that only the inventory cites is not read.
+// cites. A page that only the inventory cites is not read. `thresholds` are
+// THRESHOLDS, except at the docs-snapshot gate.
 export async function classify({
   map,
   inventory = new Map(),
@@ -997,6 +1015,7 @@ export async function classify({
   links,
   fetchText,
   jev,
+  thresholds = THRESHOLDS,
 }: {
   map: SourceMap
   inventory?: Inventory
@@ -1005,6 +1024,7 @@ export async function classify({
   links: Map<string, string>
   fetchText: FetchText
   jev: Jev
+  thresholds?: Thresholds
 }): Promise<Output> {
   const citations = citationsOf(map)
   const findings: Finding[] = []
@@ -1030,7 +1050,7 @@ export async function classify({
   if (items.some((item) => !item.skipped) && !jev.key) {
     throw new Error('TYPESAFE_API_KEY is not set, and a block needs a Jev call')
   }
-  const done = await pool(items, CONCURRENCY, (item) => classifyItem(item, rules, jev))
+  const done = await pool(items, CONCURRENCY, (item) => classifyItem(item, rules, jev, thresholds))
   for (const one of done) findings.push(...one.findings)
   return { model: MODEL, findings, tracked, results: done.map((one) => one.result) }
 }
