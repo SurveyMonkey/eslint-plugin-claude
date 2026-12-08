@@ -38,14 +38,16 @@ path must start with `${CLAUDE_PROJECT_DIR}` or `${CLAUDE_PLUGIN_ROOT}`, with br
 string.
 
 - `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A count of parameters (`${#}`, `${#@}`, `${#*}`) is not a variable. The scan skips a variable in a word that starts with `NAME=` (`A=$B`, and also `make CC=$CC`), a `[[ ... ]]` test, a comment, a special parameter such as
-  `$?`, `$#` or `$$`, and a variable in single or double quotes. It scans the inside of a command substitution
+  `$?`, `$#` or `$$`, and a variable in single or double quotes. It also skips an ANSI-C quote (`$'...'`), where
+  a backslash escapes the next character. So in `$'a\'b'`, the `\'` does not end the quote. It scans the inside of a command substitution
   (`$(...)` or a backtick pair) on its own. So a quote in it starts a new quote level. A quote or a
   parenthesis inside a substitution does not end it early. In double quotes, the scan also reads a bash 5.3
   substitution (`${ cmd; }` or `${| cmd; }`) on its own. bash splits `$X` in `"${ printf '%s|' $X; }"`.
   The value of an assignment, as in `"${| REPLY=$X; }"`, does not split.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
   when the text has the variable name outside quotes, or the variable gets its value from hook input. The match is by name, and not by position. A variable holds hook input when the text
-  assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. A `destructive` report replaces an
+  assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
+  substitution in double quotes, as in `"${ rm -rf $d; }"`. A `destructive` report replaces an
   `unquoted` report for the same text. The rule reads the command line first, then each `-c` line, then each script, and reports the first finding.
 
 ### Depth limits
@@ -54,7 +56,11 @@ The scan reads each level of a command substitution or a backtick pair with one 
 the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 
 - The scan reads 100 levels of `$(`, backtick pairs and `"${ cmd; }"`. At level 101, it stops.
-- The reader that finds the `)` of a `$(` stops after 50 levels of `"$(`, a substitution in double quotes.
+- The reader that finds the `)` of a `$(` stops after 50 levels of `"$(`, a substitution in double quotes. A
+  level of `"${ cmd; }"` in the `$(` counts toward this limit too, so a mix of the two forms can stop it
+  in fewer levels. When this reader gets to the end of the text, and the text after the `(` holds more than 50
+  `$(`, `${ ` and `${| ` substitutions, the rule takes it as a stop. The rule does the same check for the
+  reader of the `}` of a `"${ cmd; }"`.
 - The reader that finds the `}` of a `"${ cmd; }"` reads 101 levels of `"${ `. At level 102, it stops.
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
