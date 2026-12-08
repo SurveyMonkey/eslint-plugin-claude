@@ -4,7 +4,7 @@ description: The docs watch classifies each changed Claude Code docs block with 
 status: stable
 created: 2026-09-29
 owner: brianespinosa
-related_issues: [25, 35, 36, 38, 112, 137, 149, 150, 151, 152, 218, 219, 293, 307, 316, 419]
+related_issues: [25, 35, 36, 38, 112, 137, 149, 150, 151, 152, 218, 219, 293, 307, 316, 419, 1085]
 ---
 
 # ADR 002: Classify docs changes with Jev and open issues
@@ -73,6 +73,8 @@ below `no` is a no. A value between them goes to a person.
 | `obsolete_<i>` | 0.5   | 0.35 | `rule-removal` | `needs-triage` | the next row |
 | `alters_<i>`   | 0.5   | 0.2  | `rule-update`  | `needs-triage` | no finding   |
 | `requirement`  | 0.5   | 0.4  | `new-rule`     | `needs-triage` | no finding   |
+
+The `docs-snapshot` gate uses an `alters` `no` value of 0.35 (Decision 4).
 
 Code decides these cases with no model call:
 
@@ -272,6 +274,7 @@ and passes at once when the diff does not change `docs/docs-snapshot/` or
    text takes the place of the live docs. It reads no live page and needs no key. It fails when
    the check finds a change or an error.
 3. Else it classifies the live pages against the base state, then runs the issue step in dry run.
+   The classifier uses the gate value of `alters` below.
    The dry run names each block that it would put in an issue or a group issue comment. The
    gate accepts such a block when the marker of an open issue or group issue comment has its
    key. It does not compare the rules. It fails when another block has no key match, and names
@@ -311,6 +314,56 @@ The gate matches a block by its key only, because Jev can give a different answe
 tells the gate that a person saw the text. The summary names each accepted block, the issues
 that have its key, and the rules that they do not name. The daily job keeps the dedupe of
 Decision 5. So it still opens an issue or posts a comment for each accepted block.
+
+**The gate value of `alters` (#1085).** The key match does not stop a block that the daily job
+scored as no change. That job opens no issue for such a block, so no marker has its key. Jev
+can give the block a higher value at the gate. On head `fd46d57` of #1061, the gate passed one
+time and failed two times in the merge queue. Each failure named a different block:
+`agent-sdk/subagents#agentdefinition-configuration` at 0.21 and
+`model-config#organization-effort-limits` at 0.23. The base snapshot already had both blocks.
+
+On 2026-12-07 the production request (`jev-1.13.0`) ran five times on each changed block of the
+#1061 refresh, from `0b1afbd^` to `0b1afbd`. That is 406 blocks: 122 cite a rule and give 313
+`alters` and `obsolete` values, and 284 give a `requirement` value only. The spread of a value
+is its highest score minus its lowest score over the five runs.
+
+| Answer                 | Values | Median spread | 90th percentile | Largest spread | Values on both sides of `no` |
+| ---------------------- | ------ | ------------- | --------------- | -------------- | ---------------------------- |
+| `alters_<i>`           | 313    | 0.01          | 0.05            | 0.14           | 20 (0.2)                     |
+| `obsolete_<i>`         | 313    | 0.01          | 0.01            | 0.07           | 0 (0.35)                     |
+| `requirement`, uncited | 284    | 0.01          | 0.05            | 0.11           | 1 (0.4)                      |
+
+- 260 `alters` values were 0.2 or less on one run or more. The highest score of these on any
+  run is 0.27 (`skills#frontmatter-reference`, `skill-invocation-unreachable`, 0.20 to 0.27).
+- 47 `alters` values were between 0.2 and 0.35 on one run or more. 11 were between 0.35 and 0.5.
+- In these runs, the two blocks of the merge queue failures scored 0.14 to 0.18 and 0.18 to
+  0.21. So their spread is larger than five runs show.
+- The uncited block on both sides of 0.4 is `claude-directory#cleaned-up-automatically`, at
+  0.39 to 0.46.
+
+So the gate uses an `alters` `no` value of 0.35 (`GATE_THRESHOLDS` in
+`scripts/docs-classify.ts`). The daily job keeps 0.2, and the other values do not change.
+
+- 0.35 is above 0.27, the highest score of a value that was 0.2 or less on one run.
+- 0.2 plus the largest spread, 0.14, is 0.34. A block at 0.2 in the daily job stays at or
+  below 0.35 when its spread is not larger than any measured spread.
+- 0.35 is below 0.41, the lowest `alters` value of a true update in Decisions 2 and 3 (`h04`).
+  With the final questions, no true update in that data scored between 0.2 and 0.35.
+- A block above 0.35 with no key still fails the gate, as `needs-triage`.
+
+The cost: the gate passes a block between 0.2 and 0.35 that no job run saw. After the merge,
+the snapshot has its hash, so the daily job does not see it either. A margin also cannot stop
+each flake. A block that scores above 0.35 on one run only still fails, and an uncited
+`requirement` value can cross 0.4.
+
+This decision declines two options from #1085:
+
+- Cache the Jev result of each block key, so that a run reads the score of an earlier run.
+  Only this option gives the same result for any Jev spread. The gate writes nothing today, and
+  a cache needs a store that each run reads and writes. The person chose a threshold (ruling 4
+  on #1085).
+- Accept a stored block when the live docs are the head snapshot and the daily job saw its key
+  with no finding. The daily job keeps no record of a block that gives no finding.
 
 The classifier reads the base map. So it does not read a page that the pull request cites for
 the first time. It classifies a heading that the pull request cites for the first time as a
@@ -574,6 +627,9 @@ the old text is not available.
   the same hashes, and stored page text for each cited page. Without the base compare, a docs
   change during the pull request also fails the check. The author then runs `update` again.
   Each run of the check that changes the state costs Jev calls.
+- The gate passes an `alters` value up to 0.35 with no key (Decision 4). A block in that band
+  that no job run saw goes into the snapshot with no issue. A new Jev version, or new spread
+  data, needs a new measurement of the gate value.
 - The triage refresh merges with no person review (Decision 4). The project has one developer,
   and the rulesets "Require CI" and "Require CodeQL" have no review rule. A second developer,
   or a review rule, reopens this part of the decision. A refresh whose check fails stays open,

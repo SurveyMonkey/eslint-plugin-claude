@@ -7,7 +7,7 @@ stale_after: 2027-03-29
 related_issues: [25, 149, 151, 152, 293, 307, 312]
 generated:
   by: claude-code
-  at: 2026-10-19T00:00:00Z
+  at: 2026-12-07T00:00:00Z
 ---
 
 # Triage the docs watch issues
@@ -115,7 +115,9 @@ When one condition fails, the gate does these checks:
   3. Run `node scripts/docs-watch.ts update` again, and push.
 
   The workflow can open no issue for a block that the log names. The dry run and the live job
-  can classify one block in different ways (ADR 002 Decision 4). If this happens, open an issue
+  can classify one block in different ways (ADR 002 Decision 4). The gate gives `needs-triage`
+  for an `alters` value above 0.35, and the daily job above 0.2. If the workflow opens no
+  issue for the block, open an issue
   by hand. Copy the marker line that the log prints under the remedy. Start the issue body
   with it, and leave the issue open, because the gate reads open issues only. The line has
   this form: `<!-- docs-watch:rule-update:<page>#<blockId>:<hash> -->`. For a removed block,
