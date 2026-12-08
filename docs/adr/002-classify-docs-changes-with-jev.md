@@ -325,8 +325,8 @@ time and failed two times in the merge queue. Each failure named a different blo
 On 2026-12-07 the production request (`jev-1.13.0`) ran five times on each changed block. The
 blocks are those of the #1061 refresh, from `0b1afbd^` to `0b1afbd`. That is 406 blocks. 122
 blocks cite a rule. They give 313 `alters` values and 313 `obsolete` values. 284 blocks give a
-`requirement` value only. The run also asked `requirement` on the 122 cited blocks. The
-classifier does not ask it there (`askRequirement` in `scripts/docs-classify.ts`). So the
+`requirement` value only. The run also asked `requirement` on the 122 cited blocks, which is
+its one difference from the production request. The classifier does not ask it there (`askRequirement` in `scripts/docs-classify.ts`). So the
 table leaves out those 122 values. The spread of a value is its highest score minus its lowest
 score over the five runs.
 
