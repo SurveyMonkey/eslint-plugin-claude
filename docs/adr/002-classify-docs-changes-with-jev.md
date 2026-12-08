@@ -274,7 +274,7 @@ and passes at once when the diff does not change `docs/docs-snapshot/` or
    text takes the place of the live docs. It reads no live page and needs no key. It fails when
    the check finds a change or an error.
 3. Else it classifies the live pages against the base state, then runs the issue step in dry run.
-   The classifier uses the gate value of `alters` below.
+   The classifier uses an `alters` `no` value of 0.35 (the gate value of `alters`, below).
    The dry run names each block that it would put in an issue or a group issue comment. The
    gate accepts such a block when the marker of an open issue or group issue comment has its
    key. It does not compare the rules. It fails when another block has no key match, and names
@@ -322,10 +322,13 @@ time and failed two times in the merge queue. Each failure named a different blo
 `agent-sdk/subagents#agentdefinition-configuration` at 0.21 and
 `model-config#organization-effort-limits` at 0.23. The base snapshot already had both blocks.
 
-On 2026-12-07 the production request (`jev-1.13.0`) ran five times on each changed block of the
-#1061 refresh, from `0b1afbd^` to `0b1afbd`. That is 406 blocks: 122 cite a rule and give 313
-`alters` and `obsolete` values, and 284 give a `requirement` value only. The spread of a value
-is its highest score minus its lowest score over the five runs.
+On 2026-12-07 the production request (`jev-1.13.0`) ran five times on each changed block. The
+blocks are those of the #1061 refresh, from `0b1afbd^` to `0b1afbd`. That is 406 blocks. 122
+blocks cite a rule. They give 313 `alters` values and 313 `obsolete` values. 284 blocks give a
+`requirement` value only. The run also asked `requirement` on the 122 cited blocks. The
+classifier does not ask it there (`askRequirement` in `scripts/docs-classify.ts`). So the
+table leaves out those 122 values. The spread of a value is its highest score minus its lowest
+score over the five runs.
 
 | Answer                 | Values | Median spread | 90th percentile | Largest spread | Values on both sides of `no` |
 | ---------------------- | ------ | ------------- | --------------- | -------------- | ---------------------------- |
@@ -335,7 +338,8 @@ is its highest score minus its lowest score over the five runs.
 
 - 260 `alters` values were 0.2 or less on one run or more. The highest score of these on any
   run is 0.27 (`skills#frontmatter-reference`, `skill-invocation-unreachable`, 0.20 to 0.27).
-- 47 `alters` values were between 0.2 and 0.35 on one run or more. 11 were between 0.35 and 0.5.
+- 47 `alters` values were above 0.2 and at or below 0.35 on one run or more. 11 were above 0.35
+  and below 0.5.
 - In these runs, the two blocks of the merge queue failures scored 0.14 to 0.18 and 0.18 to
   0.21. So their spread is larger than five runs show.
 - The uncited block on both sides of 0.4 is `claude-directory#cleaned-up-automatically`, at
@@ -345,8 +349,8 @@ So the gate uses an `alters` `no` value of 0.35 (`GATE_THRESHOLDS` in
 `scripts/docs-classify.ts`). The daily job keeps 0.2, and the other values do not change.
 
 - 0.35 is above 0.27, the highest score of a value that was 0.2 or less on one run.
-- 0.2 plus the largest spread, 0.14, is 0.34. A block at 0.2 in the daily job stays at or
-  below 0.35 when its spread is not larger than any measured spread.
+- 0.2 plus the largest spread, 0.14, is 0.34. Take a block at 0.2 in the daily job. It stays
+  at or below 0.35 when its spread is not larger than the largest measured spread.
 - 0.35 is below 0.41, the lowest `alters` value of a true update in Decisions 2 and 3 (`h04`).
   With the final questions, no true update in that data scored between 0.2 and 0.35.
 - A block above 0.35 with no key still fails the gate, as `needs-triage`.
@@ -362,8 +366,9 @@ This decision declines two options from #1085:
   Only this option gives the same result for any Jev spread. The gate writes nothing today, and
   a cache needs a store that each run reads and writes. The person chose a threshold (ruling 4
   on #1085).
-- Accept a stored block when the live docs are the head snapshot and the daily job saw its key
-  with no finding. The daily job keeps no record of a block that gives no finding.
+- Accept a stored block when two conditions are true. The live docs are the head snapshot. The
+  daily job saw its key with no finding. But the daily job keeps no record of a block that gives
+  no finding.
 
 The classifier reads the base map. So it does not read a page that the pull request cites for
 the first time. It classifies a heading that the pull request cites for the first time as a
