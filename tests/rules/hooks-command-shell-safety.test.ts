@@ -368,6 +368,18 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
+  it(`reads to the depth limit in a "\${ cmd; }", and past a "\${ cmd; }" that closes`, () => {
+    // bash 5.3.9 prints `<a b>` at the end of each line: `"$Y"` is in quotes. The reader does not
+    // stop at 50 levels of `"$(` in `"${ cmd; }"`. In the second line, the `}` closes the form, so
+    // the 51 levels after it are no stop of the form.
+    for (const text of [
+      `echo "\${ echo ${'"$(echo '.repeat(50)}x${')"'.repeat(50)}; }" ; printf '<%s>' "$Y"`,
+      `echo "\${ echo a; }" ${'"$(echo '.repeat(51)}x${')"'.repeat(51)} ; printf '<%s>' "$Y"`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
   it(`keeps the other brace forms in double quotes as they were`, () => {
     // bash 5.3.9 prints `[a b][a b]`. These are expansions, not substitutions of commands.
     expect(line(`echo "\${X}" "\${X:-a b}"`)).toEqual([])
