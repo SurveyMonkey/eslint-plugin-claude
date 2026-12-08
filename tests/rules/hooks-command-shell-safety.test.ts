@@ -167,6 +167,27 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line("echo \"$(printf ')'); echo '$HOME'\"")).toEqual([])
   })
 
+  it(`reads an ANSI-C quote, where \\' does not end the quote (#1151)`, () => {
+    // bash 5.3.9 prints `[a'b }]` or `[a'b]`, then splits `$d`. The rule names `$d`.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/(?:uses|on) (\$\w+)/)?.[1]])
+    expect(variable(`echo $'a\\'b }'; rm -rf $d`)).toEqual([['destructive', '$d']])
+    expect(variable(`echo "$(echo $'a\\'b'; rm -rf $d)"`)).toEqual([['unquoted', '$d']])
+    expect(variable(`echo $'a\\'b }'; cat $d`)).toEqual([['unquoted', '$d']])
+  })
+
+  it('is silent for an ANSI-C quote that holds no variable', () => {
+    // bash 5.3.9 expands no variable in `$'...'`: it prints `[a b]`, `['$X]` and `[$X]`. After
+    // `$$`, the `'` starts a plain single quote.
+    for (const text of [`echo $'a b'`, `echo $'\\'$X'`, `echo $'$X'`, `echo $$'$X'`]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
   it('starts a new word after each comment line', () => {
     expect(script("#!/bin/bash\n# it's a hook\ncat $TARGET\n")).toEqual(['unquoted'])
     expect(script('#!/bin/bash\n# a hook\nrm -rf $TARGET\n')).toEqual(['destructive'])
@@ -312,6 +333,22 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(names(`echo "\${ echo "$X" $Y; }"`)).toEqual(['$Y'])
     // bash 5.3.9 prints `[[a b][a][b]]`. The rule makes one report.
     expect(names(`echo "\${ echo "$X" $X; }"`)).toEqual(['$X'])
+  })
+
+  it(`reports a destructive command in a \${ cmd; } substitution in double quotes (#1093)`, () => {
+    // bash 5.3.9 runs `rm` in the substitution, and splits `$d`.
+    expect(line(`echo "\${ rm -rf $d; }"`)).toEqual(['destructive'])
+    expect(line(`echo "\${| rm -rf $d; }"`)).toEqual(['destructive'])
+    // The inner quote holds `$d`, and the value does not come from hook input.
+    expect(line(`echo "\${ rm -rf "$d"; }"`)).toEqual([])
+  })
+
+  it(`does not end a $( early at a ) in a quote in a \${ cmd; } substitution (#1093)`, () => {
+    // bash 5.3.9 prints `[)]`, then splits `$X` in the `$(`. If the scan ends the `$(` at the
+    // `)` in the inner quote, the outer double quote holds `$X`.
+    expect(names(`echo "$(echo "\${ echo ")"; }" $X)"`)).toEqual(['$X'])
+    // bash 5.3.9 prints `[)]` and `[a b]`: no variable splits.
+    expect(line(`echo "$(echo "\${ echo ")"; }")" "$X"`)).toEqual([])
   })
 
   it(`keeps the other brace forms in double quotes as they were`, () => {
