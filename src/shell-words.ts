@@ -45,17 +45,20 @@ export const MAX_NESTING = 100
  *  opens a bash 5.3 substitution of commands. */
 const opensExpansion = (line: string, at: number) => /^\{[^\s|]/.test(line.slice(at + 1, at + 3))
 
-/** False when `closingParen` cannot stop at `MAX_NESTING` for the `(` at `open` in `line`. Each level
- *  of a substitution in double quotes adds 2 to the `nesting` count. So a stop needs more than
- *  `MAX_NESTING / 2` substitutions after `open`. The count holds each `$(` after `open`, also one
- *  in single quotes or with no double quotes. So a true result does not prove a stop. */
+/** False when a reader cannot stop at `MAX_NESTING` for the `(` or `{` at `open` in `line`. The
+ *  readers are `closingParen` and `closingBrace`. Each level of a substitution adds 2 or fewer to
+ *  the `nesting` count. A substitution is `$(`, `${ cmd; }` or `${| cmd; }`. So a stop needs more
+ *  than `MAX_NESTING / 2` substitutions after `open`. The count holds each substitution after
+ *  `open`, also one in single quotes or with no double quotes. So a true result does not prove a
+ *  stop. */
 export const nestsTooDeep = (line: string, open: number) =>
-  line.slice(open).split('$(').length - 1 > MAX_NESTING / 2
+  line.slice(open).split(/\$\(|\$\{[\s|]/).length - 1 > MAX_NESTING / 2
 
 /** The index of the `)` that closes the `(` at `open` in `line`. When no `)` closes it, the result is
  *  the length of `line`, as in `tickEnd`. When `nesting` is more than `MAX_NESTING`, the reader
- *  stops, and the result is also the length of `line` (see `nestsTooDeep`). A quote, a backslash,
- *  a backtick pair and a nested substitution inside keep their own level. A comment inside ends at
+ *  stops, and the result is also the length of `line` (see `nestsTooDeep`). A quote, an ANSI-C
+ *  quote, a backslash, a backtick pair and a nested substitution inside keep their own level. In a
+ *  double quote, a `${ cmd; }` substitution also keeps its own level. A comment inside ends at
  *  the next new line. A `#` in a `${...}` expansion starts no comment. Each parenthesis level has
  *  its own count of open expansions. So a `}` in a nested substitution does not end an outer
  *  expansion.
@@ -63,7 +66,8 @@ export const nestsTooDeep = (line: string, open: number) =>
  *  The reader skips a backtick pair to the backtick that ends it, so a `)` or a quote in the pair
  *  is text. The bash manual (Command Substitution) says: "The first backquote not preceded by a
  *  backslash terminates the command substitution." A comment in the pair also ends at that
- *  backtick. This module and `hooks-command-shell-safety` use this one reader (#866). */
+ *  backtick. This module, `hooks-command-shell-safety` and `hooks-placeholder-quoted` use this one
+ *  reader (#866). */
 export function closingParen(line: string, open: number, nesting = 0): number {
   if (nesting > MAX_NESTING) {
     return line.length
@@ -92,6 +96,8 @@ export function closingParen(line: string, open: number, nesting = 0): number {
     } else if (char === '\\') {
       i++
       boundary = before && line.charAt(i) === '\n'
+    } else if (char === '$' && line.charAt(i + 1) === "'") {
+      i = ansiQuoteEnd(line, i + 1)
     } else if (char === '$' && (opensExpansion(line, i) || line.charAt(i + 1) === '$')) {
       // `$$` is a parameter, so a `{` after it opens no expansion.
       braces += line.charAt(i + 1) === '{' ? 1 : 0
@@ -125,22 +131,220 @@ export function closingParen(line: string, open: number, nesting = 0): number {
   return line.length
 }
 
-/** The index of the double quote that closes the one at `start` in `line`, or the last index. A command
- *  substitution or a backtick pair inside holds quotes of its own. */
+/** The index of the double quote that closes the one at `start` in `line`, or the last index. It
+ *  reads the quote as `quoteEnd` does. When `quoteEnd` stops at its limit, the result is also the
+ *  last index, so the caller takes the rest of the line. */
 function closingQuote(line: string, start: number, nesting = 0): number {
-  for (let i = start + 1; i < line.length; i++) {
-    const char = line.charAt(i)
+  return Math.min(quoteEnd(line, start, nesting) ?? line.length, line.length - 1)
+}
+
+/** True when the `$` at `at` in `text` opens a bash 5.3 substitution of commands: `${` and then a
+ *  blank or a `|`. */
+const opensSubstitution = (text: string, at: number) => /^\{[\s|]/.test(text.slice(at + 1, at + 3))
+
+/** The index of the `'` that ends the ANSI-C quote `$'...'` whose `'` is at `start` in `text`, or
+ *  the length of `text`. In this quote, a backslash escapes the next character. So `\'` does not
+ *  end the quote. In double quotes, bash reads `$'` as plain text. */
+export function ansiQuoteEnd(text: string, start: number): number {
+  for (let i = start + 1; i < text.length; i++) {
+    const char = text.charAt(i)
     if (char === '\\') {
       i++
-    } else if (char === '$' && line.startsWith('(', i + 1)) {
-      i = closingParen(line, i + 1, nesting + 1)
-    } else if (char === '`') {
-      i = closingTick(line, i)
-    } else if (char === '"') {
+    } else if (char === "'") {
       return i
     }
   }
-  return line.length - 1
+  return text.length
+}
+
+/** A reserved word after which bash reads a `{` or a `}` as a reserved word too (bash 5.3.9 probe).
+ *  After `function` and `coproc`, a name can come first. After `time`, an option can come first. */
+const BEFORE_BRACE = new Set([
+  'if',
+  'then',
+  'else',
+  'elif',
+  'fi',
+  'while',
+  'until',
+  'do',
+  'done',
+  'esac',
+  '!',
+  'time',
+  'function',
+  'coproc',
+])
+
+/** The value of `word` in `closingBrace` for a word that holds a quote, a backslash, a backtick or
+ *  a `$`. Such a word is not a reserved word. A blank ends each word, so no word starts with a blank. */
+const PLAIN = ' '
+
+/** The index of the `}` that ends a bash 5.3 substitution of commands in `text`. The form is
+ *  `${ cmd; }` or `${| cmd; }`, and its `{` is at `open`. When no `}` ends it, the result is the
+ *  length of `text`. When `nesting` is more than `MAX_NESTING`, or a nested `"${ cmd; }"` stops at
+ *  that limit, the result is undefined. `quoteEnd`, `scanCommands` and
+ *  `hooks-command-shell-safety` use this one reader (#1093). When a `closingParen` in it stops at
+ *  its limit, the result is the length of `text` (see `nestsTooDeep`).
+ *
+ *  A `{` or a `}` is a reserved word only where a command can start. Examples are the start and
+ *  the text after `;`, `&`, `|`, a new line or `then`. Another example is the text after the end
+ *  of a group. So in `echo }`, in `a{ b` and in a `[[ ]]` test, a brace is text. A quote, an
+ *  ANSI-C quote, a backslash, a backtick pair, a parenthesis level and a comment hold a `}`. An
+ *  expansion and a group in braces each end at their own `}`. In an expansion, a `#`, a `{` and a
+ *  `(` are text. The one exception is a `(` that starts a substitution or a process substitution.
+ *
+ *  The reader does not know a here-document, as the other readers of this module do not. So a
+ *  `}` at the start of a line in a here-document ends the substitution. The reader also does not
+ *  know a `case` pattern. So a `}` that starts a pattern after `;;` or a new line ends it. */
+export function closingBrace(text: string, open: number, nesting = 0): number | undefined {
+  if (nesting > MAX_NESTING) {
+    return undefined
+  }
+  // One item for each open brace.
+  const levels: ('expansion' | 'group' | 'substitution')[] = []
+  // `boundary` is true at the start of a word, for a comment. `command` is true where a reserved
+  // word can start. `word` holds a word that started where `command` was true or in a `[[ ]]`
+  // test, else undefined. A quote, a backslash, a backtick or a `$` in a word makes it `PLAIN`.
+  // `previous` is the last word that `word` held.
+  let boundary = true
+  let command = true
+  let word: string | undefined
+  let previous: string | undefined
+  // True in a `[[ ]]` test. There, the reader reads each word, to find the `]]`.
+  let test = false
+  for (let i = open + 1; i < text.length; i++) {
+    const char = text.charAt(i)
+    const before: boolean = boundary
+    boundary = false
+    const expansion = levels.at(-1) === 'expansion'
+    // A backslash and a new line join two lines, so they keep `command`, `boundary` and `word`.
+    const join = char === '\\' && text.charAt(i + 1) === '\n'
+    if (/[\\'"`$]/.test(char) && !join) {
+      // The character starts a plain word, or makes the word plain.
+      word = word !== undefined || command || test ? PLAIN : undefined
+      command = false
+    }
+    if (char === '\\') {
+      boundary = before && join
+      i++
+    } else if (char === "'") {
+      const end = text.indexOf("'", i + 1)
+      i = end === -1 ? text.length : end
+    } else if (char === '"') {
+      const end = quoteEnd(text, i, nesting)
+      if (end === undefined) {
+        return undefined
+      }
+      i = end
+    } else if (char === '`') {
+      i = tickEnd(text, i)
+    } else if (char === '$' && text.charAt(i + 1) === "'") {
+      i = ansiQuoteEnd(text, i + 1)
+    } else if (char === '$' && opensSubstitution(text, i)) {
+      // A nested substitution of commands. A command can start in it.
+      levels.push('substitution')
+      command = true
+      word = undefined
+      i++
+    } else if (char === '$' && /^(?:\$|\{[^\s|])/.test(text.slice(i + 1, i + 3))) {
+      // `$$` is a parameter, so a `{` after it opens no expansion.
+      if (text.charAt(i + 1) === '{') {
+        levels.push('expansion')
+      }
+      i++
+    } else if (char === '{' && command && !expansion && /\s/.test(text.charAt(i + 1))) {
+      levels.push('group')
+    } else if (char === '}' && (expansion || command)) {
+      if (levels.length === 0) {
+        return i
+      }
+      // After a group, bash reads a `}` as a reserved word. A substitution and an expansion are
+      // part of a word.
+      command = levels.pop() === 'group'
+    } else if (char === '#' && before && !expansion) {
+      const end = text.indexOf('\n', i)
+      i = end === -1 ? text.length : end - 1
+    } else if (char === '(' && (!expansion || /[$<>]/.test(text.charAt(i - 1)))) {
+      if (!/[$<>]/.test(text.charAt(i - 1))) {
+        // After a group in parentheses, as after `f()`, a command or a `}` can come. In a
+        // `[[ ]]` test, a parenthesis groups the test.
+        command = !test
+        previous = word ?? previous
+        word = undefined
+      }
+      // After a substitution, the word goes on. The reader keeps the depth of this level.
+      i = closingParen(text, i, nesting)
+    } else {
+      boundary = /[\s;|&<>]/.test(char)
+      if (/[\s;&|)]/.test(char)) {
+        // The end of a word. With no `word`, a blank keeps `command`.
+        if (word !== undefined && test) {
+          // In a `[[ ]]` test, only the `]]` word matters. A `}` can come after it.
+          command = word === ']]'
+          test = !command
+        } else if (word !== undefined) {
+          command =
+            BEFORE_BRACE.has(word) ||
+            previous === 'function' ||
+            previous === 'coproc' ||
+            (previous === 'time' && word.startsWith('-'))
+          test = word === '[['
+        }
+        previous = word ?? previous
+        word = undefined
+        // A command can start after `;`, `&`, `|`, a new line and a `)`, but not in a `[[ ]]` test.
+        command ||= !test && /[;&|\n)]/.test(char)
+      } else if (word !== undefined) {
+        word += char
+      } else if (command || test) {
+        word = char
+        command = false
+      }
+    }
+  }
+  return text.length
+}
+
+/** The index of the double quote that ends the one at `start` in `text`, or the length of `text`.
+ *  A substitution, a backtick pair and a `${...}` expansion in the quote hold quotes of their own.
+ *  bash 5.3.9 reads `"${x:-"; }"}"` as one word. When `closingBrace` stops at its limit, the
+ *  result is undefined. */
+function quoteEnd(text: string, start: number, nesting: number): number | undefined {
+  // The open expansions in the current quote, and the counts of the outer quotes.
+  let braces = 0
+  const outer: number[] = []
+  for (let i = start + 1; i < text.length; i++) {
+    const char = text.charAt(i)
+    if (char === '\\') {
+      i++
+    } else if (char === '$' && opensExpansion(text, i)) {
+      braces++
+      i++
+    } else if (char === '}' && braces > 0) {
+      braces--
+    } else if (char === '"' && braces > 0) {
+      // A quote in an expansion opens a new quote.
+      outer.push(braces)
+      braces = 0
+    } else if (char === '$' && text.startsWith('(', i + 1)) {
+      i = closingParen(text, i + 1, nesting + 1)
+    } else if (char === '`') {
+      i = tickEnd(text, i)
+    } else if (char === '$' && opensSubstitution(text, i)) {
+      const end = closingBrace(text, i + 1, nesting + 1)
+      if (end === undefined) {
+        return undefined
+      }
+      i = end
+    } else if (char === '"') {
+      if (outer.length === 0) {
+        return i
+      }
+      braces = outer.pop() as number
+    }
+  }
+  return text.length
 }
 
 /** The index of the backtick that closes the one at `start` in `text`. When no backtick closes
@@ -182,7 +386,7 @@ function textStop(line: string, at: number): boolean {
 }
 
 /** True when a `}` or a nested `${` comes after `from` in `line`, before a `)` that ends the
- *  level. The scan skips each substitution, backtick pair, quote and escaped character. A `)` that
+ *  level. The scan skips each substitution, backtick pair, quote, ANSI-C quote and escaped character. A `)` that
  *  closes a plain `(` does not end the level. `open` is the count of plain parentheses that are
  *  open at `from`. So a `${...}` expansion with two substitutions in it stays open, as in
  *  `closingParen`.
@@ -190,8 +394,8 @@ function textStop(line: string, at: number): boolean {
  *  When `text` is true, no `)` ends the level, and the scan does not count plain parentheses. This
  *  is how bash reads a `${...}` expansion. Only a `}` gives the result true. A nested `${` and each
  *  stop of `textStop` end the scan, with the result false. bash reads each stop as text in an
- *  expansion. But when the reader misreads a `)`, as in `$'\')'`, a command can come after a
- *  stop. Then the caller keeps the result of the scan with `text` false.
+ *  expansion. But when the reader misreads a `)`, as in the body of a here-document, a command can
+ *  come after a stop. Then the caller keeps the result of the scan with `text` false.
  *
  *  `known` holds the result of each index and count of open plain parentheses that an earlier scan
  *  of `line` read. The result of a scan depends only on these two values and on `text`. So the
@@ -237,6 +441,8 @@ function braceBeforeParen(
     }
     if (char === '\\') {
       i++
+    } else if (char === '$' && line.charAt(i + 1) === "'") {
+      i = ansiQuoteEnd(line, i + 1)
     } else if (char === "'") {
       const end = line.indexOf("'", i + 1)
       i = end === -1 ? line.length : end
@@ -267,11 +473,13 @@ export interface Command {
  *  comment. The reader skips it to the next new line, or, in backticks, to the one that ends them. A
  *  backslash in a comment joins no lines.
  *
- *  A quote or a backslash joins characters into one word. A quote is not part of the word. A command
- *  substitution in double quotes is part of the word, and holds quotes of its own. A `${...}`
- *  expansion is part of the word, with its spaces, operators and parentheses. A new line stays in it
- *  when the next line has a `}`. A command or process substitution in it gives its own commands.
- *  After the substitution, the rest of the expansion is a new command. */
+ *  A quote or a backslash joins characters into one word. A quote is not part of the word. In an
+ *  ANSI-C quote (`$'...'`), a backslash escapes the next character. A command substitution in
+ *  double quotes is part of the word, and holds quotes of its own. In double quotes, a bash 5.3
+ *  substitution (`${ cmd; }` or `${| cmd; }`) is part of the word too, and also gives its own
+ *  commands. A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
+ *  A new line stays in it when the next line has a `}`. A command or process substitution in it
+ *  gives its own commands. After the substitution, the rest of the expansion is a new command. */
 export function scanCommands(line: string): Command[] {
   const commands: Command[] = []
   let words: string[] = []
@@ -323,7 +531,14 @@ export function scanCommands(line: string): Command[] {
       open = false
     }
   }
-  const endCommand = (piped = false, lone = false) => {
+  // The index in `commands` where the current command starts. The commands of a `${ cmd; }` in it go
+  // there, so they do not come between the parts of a command that `>&2` or `&>` divides. `shown`
+  // holds each of those commands whose output is the output of the line.
+  let start = 0
+  let shown: Command[] = []
+  // `divided` is true when the `&` of a redirect ends the command, as in `>&`, `<&` or `&>`. The
+  // command goes on after it. An escaped `>` is text, so `\>&` does not divide the command.
+  const endCommand = (piped = false, lone = false, divided = false) => {
     endWord()
     if (words.length > 0) {
       commands.push({
@@ -334,6 +549,14 @@ export function scanCommands(line: string): Command[] {
       words = []
     }
     amp = lone
+    if (!divided) {
+      // bash expands the words of a command in a pipe after the fork, so the pipe takes the output.
+      for (const command of piped ? shown : []) {
+        command.stdout = false
+      }
+      start = commands.length
+      shown = []
+    }
   }
   for (let i = 0; i < line.length; i++) {
     const char = line.charAt(i)
@@ -341,7 +564,12 @@ export function scanCommands(line: string): Command[] {
     const redirected: boolean = redirect
     closed = false
     redirect = false
-    if (quote === "'" && char !== "'") {
+    if (quote === "$'" && char === '\\') {
+      // In an ANSI-C quote, a backslash escapes the next character. bash decodes each escape. The
+      // reader decodes only `\'`, `\"`, `\\` and `\?`, and keeps the backslash of another escape.
+      const next = line.charAt(++i)
+      word += `'"\\?`.includes(next) ? next : `\\${next}`
+    } else if (quote.endsWith("'") && char !== "'") {
       word += char
     } else if (char === '\\' && quote !== "'") {
       if (line.startsWith('\n', i + 1) || line.startsWith('\r\n', i + 1)) {
@@ -357,12 +585,31 @@ export function scanCommands(line: string): Command[] {
         word += quote === '"' && !'$`"\\'.includes(next) ? `\\${next}` : next
         open = true
       }
-    } else if (quote !== '' && char === quote) {
+    } else if (quote !== '' && quote.endsWith(char)) {
       quote = ''
     } else if (quote === '"' && char === '$' && line.startsWith('(', i + 1)) {
       const end = closingParen(line, i + 1)
       word += line.slice(i, end + 1)
       i = end
+    } else if (quote === '"' && char === '$' && opensSubstitution(line, i)) {
+      // A bash 5.3 substitution of commands is part of the word. Its commands come before the
+      // command of the word. bash takes the output of `${ cmd; }`, and not of `${| cmd; }`.
+      const end = closingBrace(line, i + 1)
+      if (end === undefined) {
+        word += line.slice(i)
+        i = line.length
+      } else {
+        const out = line.charAt(i + 2) === '|' && !ticks && substitutions === 0
+        const inner = scanCommands(line.slice(i + 3, end)).map((command) => ({
+          ...command,
+          stdout: out && command.stdout,
+        }))
+        commands.splice(start, 0, ...inner)
+        start += inner.length
+        shown.push(...inner.filter(({ stdout }) => stdout))
+        word += line.slice(i, end + 1)
+        i = end
+      }
     } else if (quote === '"' && char === '`') {
       const end = closingTick(line, i)
       word += line.slice(i, end + 1)
@@ -372,6 +619,10 @@ export function scanCommands(line: string): Command[] {
     } else if (char === "'" || char === '"') {
       quote = char
       open = true
+    } else if (char === '$' && line.charAt(i + 1) === "'") {
+      quote = "$'"
+      open = true
+      i++
     } else if (char === '$' && (opensExpansion(line, i) || line.charAt(i + 1) === '$')) {
       // `$$` is a parameter, so a `{` after it opens no expansion.
       if (line.charAt(i + 1) === '{') {
@@ -446,7 +697,11 @@ export function scanCommands(line: string): Command[] {
       // `||` is a list operator, and `|` or `|&` is a pipe. The second `|` of `||` ends no command.
       endCommand(line.charAt(i + 1) !== '|')
     } else if (char === '&') {
-      endCommand(false, line.charAt(i - 1) !== '&' && line.charAt(i + 1) !== '&')
+      endCommand(
+        false,
+        line.charAt(i - 1) !== '&' && line.charAt(i + 1) !== '&',
+        redirected || line.charAt(i + 1) === '>',
+      )
     } else if (/[;\n]/.test(char)) {
       endCommand()
       expansions = []

@@ -79,6 +79,7 @@ describe(RULE, () => {
       'artifact-diagramming',
       'batch',
       'claude-api',
+      'claude-approvals',
       'claude-in-chrome',
       'code-review',
       'dataviz',
@@ -88,6 +89,7 @@ describe(RULE, () => {
       'doctor',
       'fewer-permission-prompts',
       'loop',
+      'motion',
       'run',
       'run-skill-generator',
       'ship',
@@ -96,6 +98,7 @@ describe(RULE, () => {
       'steward',
       'update-config',
       'verify',
+      'whiteboard',
       'workflow-authoring',
     ])('for the bundled skill %s, with no skills directory', (key) => {
       const dir = tree({})

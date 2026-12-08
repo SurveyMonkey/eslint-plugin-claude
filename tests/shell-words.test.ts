@@ -181,6 +181,22 @@ describe('sinkOf', () => {
     }
   })
 
+  it(`reads a redirect before a "\${ cmd; }" word (#1093)`, () => {
+    // bash 5.3.9 sends `echo` to stderr in the first line. In the second, the redirect target is
+    // the empty `REPLY`, so bash fails, and `echo` writes nothing to the line. The commands of the
+    // substitution come before the command, not between its parts.
+    expect(sink(`echo >&2 "a \${ date; }"`, 1)).toBe('stderr')
+    expect(sink(`echo x &>"\${| mktemp; }"`, 1)).toBe('other')
+  })
+
+  it(`reads only a redirect operator before an & as a redirect (#1093)`, () => {
+    // bash 5.3.9 prints `x >` and `b` for the first line: `\>` is text, and `&` ends the command.
+    // So the pipe takes no output of `printf`. For the second line it prints `Y`: a backslash and
+    // a new line join `>` and `&2`, so the pipe after the command takes the output of `printf`.
+    expect(sink(`echo "\${| printf x; }" \\>& echo b | cat`, 0)).toBe('stdout')
+    expect(sink(`echo "\${| printf x; }" >\\\n&2 | cat`, 0)).toBe('other')
+  })
+
   it('reads the command at the index', () => {
     expect(sink('echo a >&2; echo b', 2)).toBe('stdout')
     expect(sink('echo a; echo b >&2', 1)).toBe('stderr')
@@ -471,6 +487,77 @@ describe('scanCommands', () => {
         ['rm', '-rf', '$T'],
       ])
     }
+  })
+
+  it(`reads a bash 5.3 substitution in braces in double quotes as one word, with its commands (#1093)`, () => {
+    // bash 5.3.9 prints `[a][b]` for `p "${ echo "a"; }" b`, and `[a b]` for the second line.
+    // The quotes in the substitution are a new level. The commands in it come first.
+    expect(commandsOf(`echo "\${ echo "a"; }" b`)).toEqual([
+      ['echo', 'a'],
+      ['echo', `\${ echo "a"; }`, 'b'],
+    ])
+    expect(commandsOf(`echo "\${ echo "a" "b"; }"`)).toEqual([
+      ['echo', 'a', 'b'],
+      ['echo', `\${ echo "a" "b"; }`],
+    ])
+    // bash 5.3.9 takes the output of `${ cmd; }`. The output of `${| cmd; }` goes to the output of
+    // the line, unless a substitution around it takes it.
+    expect(streams(`echo "\${ rm -rf "$T"; }" "\${| echo a; }" x`)).toEqual([
+      'rm -rf $T:taken',
+      'echo a:out',
+      `echo \${ rm -rf "$T"; } \${| echo a; } x:out`,
+    ])
+    expect(streams(`echo $(echo "\${| echo a; }")`)).toEqual([
+      'echo $:out',
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+    ])
+    // bash 5.3.9 gives the output of `${| cmd; }` to backticks around it, and to a pipe after the
+    // command. A pipe in it takes the output of `echo a`, and `cat` writes to the line.
+    expect(streams(`echo \`echo "\${| echo a; }"\``)).toEqual([
+      'echo:out',
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+    ])
+    expect(streams(`echo "\${| echo a; }" | sed s/a/b/`)).toEqual([
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+      'sed s/a/b/:out',
+    ])
+    expect(streams(`echo "\${| echo a | cat; }"`)).toEqual([
+      'echo a:taken',
+      'cat:out',
+      `echo \${| echo a | cat; }:out`,
+    ])
+    // With no `}`, the word and the commands go to the end of the line. bash refuses the line.
+    expect(commandsOf(`echo "\${ rm -rf $T`)).toEqual([
+      ['rm', '-rf', '$T'],
+      ['echo', `\${ rm -rf $T`],
+    ])
+  })
+
+  it(`takes the rest of the line as one word past 101 levels of "\${ cmd; }"`, () => {
+    // `closingBrace` stops at level 102 (`MAX_NESTING`). The reader then gives no inner command.
+    const text = `echo ${'"${ echo '.repeat(102)}x${'; }"'.repeat(102)} b`
+    expect(commandsOf(text)).toEqual([['echo', text.slice('echo "'.length)]])
+  })
+
+  it(`reads an ANSI-C quote, where a backslash escapes the next character (#1151)`, () => {
+    // bash 5.3.9 prints `[a'b }]`, then runs `rm`.
+    expect(commandsOf(`echo $'a\\'b }'; rm -rf $d`)).toEqual([
+      ['echo', "a'b }"],
+      ['rm', '-rf', '$d'],
+    ])
+    // bash 5.3.9 prints `[q"q][s\\s][x?y]`. The reader keeps the backslash of another escape,
+    // such as `\\n`, and does not decode it.
+    expect(commandsOf(`echo $'q\\"q' $'s\\\\s' $'x\\?y' $'a\\nb'`)).toEqual([
+      ['echo', 'q"q', 's\\s', 'x?y', 'a\\nb'],
+    ])
+    // In double quotes, `$'` is plain text: bash 5.3.9 prints `[$'a']`. After `$$`, the `'` starts
+    // a plain single quote.
+    expect(commandsOf(`echo "$'a'" $$'b\\'`)).toEqual([['echo', "$'a'", '$$b\\']])
+    // With no `'` to end it, the quote goes to the end of the line.
+    expect(commandsOf(`echo $'a\\'; rm x`)).toEqual([['echo', "a'; rm x"]])
   })
 
   it(`ends a \${...} expansion at a new line when the next line has no }`, () => {
@@ -870,11 +957,23 @@ describe('scanCommands', () => {
     expect(commandsOf(`echo \${a:-$(true) ) #c; echo hi`)).toEqual([['echo', `\${a:-$`], ['true']])
   })
 
+  it(`reads an ANSI-C quote in a \${...} expansion after a substitution (#1151)`, () => {
+    // bash 5.3.9 prints `[')][;][echo][RAN]`, then `hi`. The ANSI-C quote holds the `)`, so the
+    // expansion goes on to its `}`.
+    expect(commandsOf(`p \${x:-$(true) $'\\')' ; echo RAN}; echo hi`)).toEqual([
+      ['p', `\${x:-$`],
+      ['true'],
+      [" ') ; echo RAN}"],
+      ['echo', 'hi'],
+    ])
+  })
+
   it(`keeps the result of a scan that ends at a \`)\` when a separator comes before the \`}\``, () => {
-    // bash 5.3.9 and 3.2.57 run `echo RAN` in each case. The reader ends a single quote at the
-    // `\'` of `$'\')'`, so the `)` after it ends the substitution too early. Then a `}` comes after
-    // a `;`, `&&`, `|`, `&` or new line. A scan that reads each `)` as text gives the expansion
-    // back there, and then the reader loses `echo RAN`.
+    // bash 5.3.9 and 3.2.57 run `echo RAN` in each case. Before #1151, the reader ended a single
+    // quote at the `\'` of `$'\')'`, so the `)` after it ended the substitution too early. Then a
+    // `}` comes after a `;`, `&&`, `|`, `&` or new line. A scan that reads each `)` as text gives
+    // the expansion back there, and then the reader loses `echo RAN`. The here-document case below
+    // still gives such a stray `)`.
     for (const separator of ['; ', ' && ', ' | ', ' & ', '\n']) {
       const text = `echo \${x:-$(echo $'\\')' \\'${separator}echo RAN)}; echo hi`
       const commands = commandsOf(text)
@@ -890,10 +989,11 @@ describe('scanCommands', () => {
   })
 
   it(`keeps the result of a scan that ends at a \`)\` when no separator comes before a command`, () => {
-    // bash 5.3.9 and 3.2.57 print `RAN }` for each line, after `'${x'` for the first three. The
-    // reader reads `'\'` of `$'\'${x'` as a quote, so it opens a `${x` expansion that bash does
-    // not open. bash reads the next `)` as the end of the subshell. A `then`, `do`, `else` or
-    // `elif` after a `)` can start a command with no separator.
+    // bash 5.3.9 and 3.2.57 print `RAN }` for each line, after `'${x'` for the first three. Before
+    // #1151, the reader read `'\'` of `$'\'${x'` as a quote, so it opened a `${x` expansion that
+    // bash does not open. bash reads the next `)` as the end of the subshell. A `then`, `do`,
+    // `else` or `elif` after a `)` can start a command with no separator. The here-document
+    // cases below still open such an expansion.
     for (const [text, command] of [
       [`if (echo $'\\'\${x'\\' $(true) ) then (echo RAN }) fi`, ['echo', 'RAN', '}']],
       [`if (echo $'\\'\${x'\\' $(true) ) then echo RAN }; fi`, ['then', 'echo', 'RAN', '}']],
@@ -906,14 +1006,13 @@ describe('scanCommands', () => {
     ] as const) {
       expect(commandsOf(text), text).toContainEqual(command)
     }
-    // bash 5.3.9 and 3.2.57 print `') ' RAN`, then `hi`. The reader ends the `if (` level at the
-    // `)` of `$'\')'`, and the `$(` level at the `)` after `\'`.
+    // bash 5.3.9 and 3.2.57 print `') ' RAN`, then `hi`. With a `p` that puts each argument in
+    // brackets, bash 5.3.9 prints `[')][']`. The ANSI-C quote holds the `)` of `$'\')'` (#1151).
     expect(commandsOf(`echo \${x:-$(if (echo $'\\')' \\') then (echo RAN) fi )}; echo hi`)).toEqual(
       [
         ['echo', `\${x:-$`],
         ['if'],
-        ['echo', '$\\'],
-        [' \\'],
+        ['echo', "')", "'"],
         ['then'],
         ['echo', 'RAN'],
         ['fi'],
@@ -921,8 +1020,8 @@ describe('scanCommands', () => {
         ['echo', 'hi'],
       ],
     )
-    // bash 5.3.9 and 3.2.57 print `'${x ${y'`, then `RAN` and `}`. The reader opens two
-    // expansions, and a `}` closes only one. So no scan reads each `)` as text here.
+    // bash 5.3.9 and 3.2.57 print `'${x ${y'`, then `RAN` and `}`. Before #1151, the reader opened
+    // two expansions here, and a `}` closes only one. Now the ANSI-C quote holds both.
     expect(commandsOf(`{ (echo $'\\'\${x \${y'\\' $(true) ) }; echo RAN; echo }`)).toContainEqual([
       'echo',
       'RAN',
@@ -1487,6 +1586,26 @@ describe('closingParen', () => {
     }
   })
 
+  it(`skips a "\${ cmd; }" substitution with quotes and parentheses in it (#1093)`, () => {
+    // bash 5.3.9 prints `[)]`, then `[tail]`, for the first line, and `[a)]`, then `[b]`, for the
+    // second. So the last `)` ends the `$(`.
+    for (const text of [
+      `printf '[%s]\\n' "$(echo "\${ echo ")"; }")" tail`,
+      `printf '[%s]\\n' $(echo "\${| REPLY="a)"; }") b`,
+    ]) {
+      expect(closingParen(text, open(text)), text).toBe(text.lastIndexOf(')'))
+    }
+  })
+
+  it(`skips an ANSI-C quote with an escaped quote in it (#1151)`, () => {
+    // bash 5.3.9 prints `[a')b]`, then `[tail]`. So the last `)` ends the `$(`.
+    const text = `printf '[%s]\\n' "$(echo $'a\\')b')" tail`
+    expect(closingParen(text, open(text))).toBe(text.lastIndexOf(')'))
+    // bash 5.3.9 exits with status 2: "unexpected EOF while looking for matching".
+    const open1 = `printf '[%s]\\n' $(echo $'a\\') b`
+    expect(closingParen(open1, open(open1))).toBe(open1.length)
+  })
+
   it('reads 50 levels of a substitution in double quotes in a substitution', () => {
     // This test keeps a result that the reader gave before #866 too. bash 3.2.57 and 5.3.9 print
     // `[x]`, then `[b]`. The reader stops at a depth of more than 50 such levels (`MAX_NESTING`).
@@ -1501,5 +1620,18 @@ describe('closingParen', () => {
     const text = `printf '[%s]\\n' $(echo ${'"$(echo '.repeat(51)}x${')"'.repeat(51)}) b`
     expect(closingParen(text, open(text))).toBe(text.length)
     expect(nestsTooDeep(text, open(text))).toBe(true)
+  })
+
+  it(`stops past 100 levels of "\${ cmd; }", and nestsTooDeep tells the caller`, () => {
+    // bash 5.3.9 prints `[x]`, then `[b]`, for each line. The reader adds each level of `"${ ` and
+    // of `$(` to one depth, so it stops. The length is the limit of the reader, not a bash result.
+    for (const text of [
+      `printf '[%s]\\n' $(echo ${'"${ echo '.repeat(101)}x${'; }"'.repeat(101)}) b`,
+      `printf '[%s]\\n' $(echo ${'"${| echo '.repeat(101)}x${'; }"'.repeat(101)}) b`,
+      `printf '[%s]\\n' $(echo ${'$(echo "${ echo '.repeat(60)}x${'; }")'.repeat(60)}) b`,
+    ]) {
+      expect(closingParen(text, open(text)), text).toBe(text.length)
+      expect(nestsTooDeep(text, open(text)), text).toBe(true)
+    }
   })
 })
