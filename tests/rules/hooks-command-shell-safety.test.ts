@@ -361,7 +361,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // depth limit in each line, so the rule counts each variable in the rest.
     for (const text of [
       `echo "$(echo ${'"${ echo '.repeat(100)}x${'; }"'.repeat(100)})" ; printf '<%s>' $Y`,
-      `echo "\${ echo ${'"$(echo '.repeat(52)}x${')"'.repeat(52)}; }" ; printf '<%s>' $Y`,
+      `echo "\${ echo ${'"$(echo '.repeat(51)}x${')"'.repeat(51)}; }" ; printf '<%s>' $Y`,
       `echo ${'"$(a "${ echo '.repeat(34)}x${' ; }")"'.repeat(34)} ; printf '<%s>' $Y`,
     ]) {
       expect(line(text), text).toEqual(['unquoted'])
