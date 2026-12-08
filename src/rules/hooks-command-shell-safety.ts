@@ -57,7 +57,7 @@ function append(into: string[], from: readonly string[]): void {
 }
 
 /** The names of the variables outside quotes in the shell text `text`. The scan skips an assignment value, a
- *  `[[ ]]` test, a comment and a special parameter. It scans the inside of a substitution or a
+ *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. It scans the inside of a substitution or a
  *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
  *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
  *  form as plain text at the same level. In a backtick pair, a comment ends at the
@@ -68,7 +68,8 @@ function append(into: string[], from: readonly string[]): void {
  *  The scan stops and fails closed in three cases. Then each variable and parameter in the rest of
  *  the text counts, also one in quotes:
  *  - `closingParen` can stop at its depth limit (`nestsTooDeep`). That limit counts only the
- *    levels in double quotes. So a chain of `$(` with no quotes does not get to it.
+ *    levels in double quotes and in `${ cmd; }`. So a chain of `$(` with no quotes does not get
+ *    to it.
  *  - A substitution or a backtick pair is deeper than `MAX_NESTING`. The scan reads each level
  *    with one more call, so this limit keeps the call stack small (#960).
  *  - `closingBrace` reads 101 levels of `"${ cmd; }"`, and stops at level 102. */

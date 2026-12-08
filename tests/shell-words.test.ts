@@ -936,10 +936,11 @@ describe('scanCommands', () => {
   })
 
   it(`keeps the result of a scan that ends at a \`)\` when a separator comes before the \`}\``, () => {
-    // bash 5.3.9 and 3.2.57 run `echo RAN` in each case. The reader ends a single quote at the
-    // `\'` of `$'\')'`, so the `)` after it ends the substitution too early. Then a `}` comes after
-    // a `;`, `&&`, `|`, `&` or new line. A scan that reads each `)` as text gives the expansion
-    // back there, and then the reader loses `echo RAN`.
+    // bash 5.3.9 and 3.2.57 run `echo RAN` in each case. Before #1151, the reader ended a single
+    // quote at the `\'` of `$'\')'`, so the `)` after it ended the substitution too early. Then a
+    // `}` comes after a `;`, `&&`, `|`, `&` or new line. A scan that reads each `)` as text gives
+    // the expansion back there, and then the reader loses `echo RAN`. The here-document case below
+    // still gives such a stray `)`.
     for (const separator of ['; ', ' && ', ' | ', ' & ', '\n']) {
       const text = `echo \${x:-$(echo $'\\')' \\'${separator}echo RAN)}; echo hi`
       const commands = commandsOf(text)
@@ -955,10 +956,11 @@ describe('scanCommands', () => {
   })
 
   it(`keeps the result of a scan that ends at a \`)\` when no separator comes before a command`, () => {
-    // bash 5.3.9 and 3.2.57 print `RAN }` for each line, after `'${x'` for the first three. The
-    // reader reads `'\'` of `$'\'${x'` as a quote, so it opens a `${x` expansion that bash does
-    // not open. bash reads the next `)` as the end of the subshell. A `then`, `do`, `else` or
-    // `elif` after a `)` can start a command with no separator.
+    // bash 5.3.9 and 3.2.57 print `RAN }` for each line, after `'${x'` for the first three. Before
+    // #1151, the reader read `'\'` of `$'\'${x'` as a quote, so it opened a `${x` expansion that
+    // bash does not open. bash reads the next `)` as the end of the subshell. A `then`, `do`,
+    // `else` or `elif` after a `)` can start a command with no separator. The here-document
+    // cases below still open such an expansion.
     for (const [text, command] of [
       [`if (echo $'\\'\${x'\\' $(true) ) then (echo RAN }) fi`, ['echo', 'RAN', '}']],
       [`if (echo $'\\'\${x'\\' $(true) ) then echo RAN }; fi`, ['then', 'echo', 'RAN', '}']],
@@ -985,8 +987,8 @@ describe('scanCommands', () => {
         ['echo', 'hi'],
       ],
     )
-    // bash 5.3.9 and 3.2.57 print `'${x ${y'`, then `RAN` and `}`. The reader opens two
-    // expansions, and a `}` closes only one. So no scan reads each `)` as text here.
+    // bash 5.3.9 and 3.2.57 print `'${x ${y'`, then `RAN` and `}`. Before #1151, the reader opened
+    // two expansions here, and a `}` closes only one. Now the ANSI-C quote holds both.
     expect(commandsOf(`{ (echo $'\\'\${x \${y'\\' $(true) ) }; echo RAN; echo }`)).toContainEqual([
       'echo',
       'RAN',

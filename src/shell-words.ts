@@ -382,7 +382,7 @@ function textStop(line: string, at: number): boolean {
 }
 
 /** True when a `}` or a nested `${` comes after `from` in `line`, before a `)` that ends the
- *  level. The scan skips each substitution, backtick pair, quote and escaped character. A `)` that
+ *  level. The scan skips each substitution, backtick pair, quote, ANSI-C quote and escaped character. A `)` that
  *  closes a plain `(` does not end the level. `open` is the count of plain parentheses that are
  *  open at `from`. So a `${...}` expansion with two substitutions in it stays open, as in
  *  `closingParen`.
@@ -390,8 +390,8 @@ function textStop(line: string, at: number): boolean {
  *  When `text` is true, no `)` ends the level, and the scan does not count plain parentheses. This
  *  is how bash reads a `${...}` expansion. Only a `}` gives the result true. A nested `${` and each
  *  stop of `textStop` end the scan, with the result false. bash reads each stop as text in an
- *  expansion. But when the reader misreads a `)`, as in `$'\')'`, a command can come after a
- *  stop. Then the caller keeps the result of the scan with `text` false.
+ *  expansion. But when the reader misreads a `)`, as in the body of a here-document, a command can
+ *  come after a stop. Then the caller keeps the result of the scan with `text` false.
  *
  *  `known` holds the result of each index and count of open plain parentheses that an earlier scan
  *  of `line` read. The result of a scan depends only on these two values and on `text`. So the
@@ -469,8 +469,11 @@ export interface Command {
  *  comment. The reader skips it to the next new line, or, in backticks, to the one that ends them. A
  *  backslash in a comment joins no lines.
  *
- *  A quote or a backslash joins characters into one word. A quote is not part of the word. A command
- *  substitution in double quotes is part of the word, and holds quotes of its own. A `${...}`
+ *  A quote or a backslash joins characters into one word. A quote is not part of the word. In an
+ *  ANSI-C quote (`$'...'`), a backslash escapes the next character. A command substitution in
+ *  double quotes is part of the word, and holds quotes of its own. In double quotes, a bash 5.3
+ *  substitution (`${ cmd; }` or `${| cmd; }`) is part of the word too, and also gives its own
+ *  commands. A `${...}`
  *  expansion is part of the word, with its spaces, operators and parentheses. A new line stays in it
  *  when the next line has a `}`. A command or process substitution in it gives its own commands.
  *  After the substitution, the rest of the expansion is a new command. */
