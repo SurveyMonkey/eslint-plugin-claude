@@ -205,12 +205,12 @@ export const THRESHOLDS = {
   requirement: { yes: 0.5, no: 0.4 },
 }
 export type Thresholds = typeof THRESHOLDS
-// The docs-snapshot gate (scripts/docs-verify.ts) uses these values. Only the
-// `alters` `no` value is different. Jev can give one block a different
-// `alters` value on each run. So a block at or below 0.2 in the daily job can
-// score above 0.2 at the gate. In the five runs of ADR 002 Decision 4, such a
-// block scored 0.27 at most. The same rule applies: change a value only with
-// new data in the ADR.
+// The docs-snapshot gate (scripts/docs-verify.ts) uses GATE_THRESHOLDS. They
+// are THRESHOLDS, except the `alters` `no` value. Jev can give one block a
+// different `alters` value on each run. So a block at or below 0.2 in the
+// daily job can score above 0.2 at the gate. In the five runs of ADR 002
+// Decision 4, such a block scored 0.27 at most. Change the gate value only
+// with new spread data, and record the data in the ADR.
 export const GATE_THRESHOLDS: Thresholds = {
   ...THRESHOLDS,
   alters: { ...THRESHOLDS.alters, no: 0.35 },

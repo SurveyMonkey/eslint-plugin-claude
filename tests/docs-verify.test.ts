@@ -984,7 +984,7 @@ describe('a block whose key an open issue or a group issue comment has', () => {
 })
 
 // The gate has its own `alters` `no` value, 0.35, above the 0.2 of the daily job (ADR 002
-// Decision 4). No open issue has the key of the block in these tests.
+// Decision 4). Only the last test gives an open issue the key of the block.
 describe('the gate value of alters', () => {
   it('passes a block that scores 0.21 on one run and 0.23 on the next, on both runs', async () => {
     const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
@@ -999,6 +999,28 @@ describe('the gate value of alters', () => {
       expect(text).toContain('docs-snapshot: pass')
       expect(code).toBe(0)
     }
+  })
+
+  it('passes a block on the first run, and fails it when it crosses the gate value on the second run', async () => {
+    const { root, base } = await repoWith(refresh(serve(EDIT_HOOKS)))
+    const runs = []
+    for (const alters of [0.23, 0.36]) {
+      runs.push(
+        await verify(root, base, {
+          fetchText: serve(EDIT_HOOKS),
+          fetch: fakeJev({ alters }).fetch,
+          run: fakeGh().run,
+        }),
+      )
+    }
+    const [first, second] = runs
+    expect(first?.text).toContain('docs-snapshot: pass')
+    expect(first?.code).toBe(0)
+    expect(second?.text).toContain(
+      `- needs-triage: ${URL_} block hooks, hash ${headHash(root, 'hooks')}: Jev gives 0.36 that the change alters what a-rule checks\n`,
+    )
+    expect(second?.text).toContain('docs-snapshot: fail')
+    expect(second?.code).toBe(1)
   })
 
   it('passes a block at the gate value', async () => {
