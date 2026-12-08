@@ -182,10 +182,19 @@ describe('sinkOf', () => {
   })
 
   it(`reads a redirect before a "\${ cmd; }" word (#1093)`, () => {
-    // bash 5.3.9 sends `echo` to stderr in the first line, and to the file in the second. The
-    // commands of the substitution come before the command, not between its parts.
+    // bash 5.3.9 sends `echo` to stderr in the first line. In the second, the redirect target is
+    // the empty `REPLY`, so bash fails, and `echo` writes nothing to the line. The commands of the
+    // substitution come before the command, not between its parts.
     expect(sink(`echo >&2 "a \${ date; }"`, 1)).toBe('stderr')
     expect(sink(`echo x &>"\${| mktemp; }"`, 1)).toBe('other')
+  })
+
+  it(`reads only a redirect operator before an & as a redirect (#1093)`, () => {
+    // bash 5.3.9 prints `x >` and `b` for the first line: `\>` is text, and `&` ends the command.
+    // So the pipe takes no output of `printf`. For the second line it prints `Y`: a backslash and
+    // a new line join `>` and `&2`, so the pipe after the command takes the output of `printf`.
+    expect(sink(`echo "\${| printf x; }" \\>& echo b | cat`, 0)).toBe('stdout')
+    expect(sink(`echo "\${| printf x; }" >\\\n&2 | cat`, 0)).toBe('other')
   })
 
   it('reads the command at the index', () => {
@@ -1618,6 +1627,7 @@ describe('closingParen', () => {
     // of `$(` to one depth, so it stops. The length is the limit of the reader, not a bash result.
     for (const text of [
       `printf '[%s]\\n' $(echo ${'"${ echo '.repeat(101)}x${'; }"'.repeat(101)}) b`,
+      `printf '[%s]\\n' $(echo ${'"${| echo '.repeat(101)}x${'; }"'.repeat(101)}) b`,
       `printf '[%s]\\n' $(echo ${'$(echo "${ echo '.repeat(60)}x${'; }")'.repeat(60)}) b`,
     ]) {
       expect(closingParen(text, open(text)), text).toBe(text.length)

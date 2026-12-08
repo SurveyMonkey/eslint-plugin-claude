@@ -182,7 +182,7 @@ const PLAIN = ' '
 
 /** The index of the `}` that ends a bash 5.3 substitution of commands in `text`. The form is
  *  `${ cmd; }` or `${| cmd; }`, and its `{` is at `open`. When no `}` ends it, the result is the
- *  length of `text`. When `nesting` is more than `MAX_NESTING`, or a nested substitution stops at
+ *  length of `text`. When `nesting` is more than `MAX_NESTING`, or a nested `"${ cmd; }"` stops at
  *  that limit, the result is undefined. `quoteEnd`, `scanCommands` and
  *  `hooks-command-shell-safety` use this one reader (#1093). When a `closingParen` in it stops at
  *  its limit, the result is the length of `text` (see `nestsTooDeep`).
@@ -536,7 +536,8 @@ export function scanCommands(line: string): Command[] {
   // holds each of those commands whose output is the output of the line.
   let start = 0
   let shown: Command[] = []
-  // `divided` is true when the `&` of `>&` or `&>` ends the command. The command goes on after it.
+  // `divided` is true when the `&` of a redirect ends the command, as in `>&`, `<&` or `&>`. The
+  // command goes on after it. An escaped `>` is text, so `\>&` does not divide the command.
   const endCommand = (piped = false, lone = false, divided = false) => {
     endWord()
     if (words.length > 0) {
@@ -699,7 +700,7 @@ export function scanCommands(line: string): Command[] {
       endCommand(
         false,
         line.charAt(i - 1) !== '&' && line.charAt(i + 1) !== '&',
-        /[<>]/.test(line.charAt(i - 1)) || line.charAt(i + 1) === '>',
+        redirected || line.charAt(i + 1) === '>',
       )
     } else if (/[;\n]/.test(char)) {
       endCommand()
