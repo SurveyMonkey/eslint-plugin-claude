@@ -27,7 +27,7 @@ generated:
 A skill with the name of a bundled skill replaces it. The names `ship`, `ship-local` and `steward` are
 the exception, as a later paragraph of this section shows. In a local terminal session, a skill with the
 name of a built-in command replaces the command. In both cases, the aliases still run the original. A
-project `code-review` skill replaces `/code-review`, and the alias `/review` never runs the
+project `doctor` skill replaces `/doctor`, and the alias `/checkup` still runs the bundled
 skill.[^resolve] The rule reports a skill or command with such a name. The effect
 can surprise the team, because a command that people know then runs other steps.
 

@@ -159,6 +159,17 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       filename: inFolder('code-review'),
       errors: [{ messageId: 'bundled', data: { name: 'code-review' } }],
     },
+    // The bundled skills of the 2026-12-07 docs snapshot, and the built-in command `access`.
+    ...['motion', 'whiteboard', 'claude-approvals'].map((folder) => ({
+      code: bare,
+      filename: inFolder(folder),
+      errors: [{ messageId: 'bundled' as const, data: { name: folder } }],
+    })),
+    {
+      code: bare,
+      filename: inFolder('access'),
+      errors: [{ messageId: 'builtIn', data: { name: 'access' } }],
+    },
     // An empty `name` gives no second name.
     {
       code: '---\nname: ""\n---\n',
