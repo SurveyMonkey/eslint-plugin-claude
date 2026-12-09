@@ -132,6 +132,7 @@ jsonTester.run('settings-schema (valid)', rule, {
         crossSessionInbound: 'refuse',
         feedbackDrafts: 'quiet',
         disableDeepLinkRegistration: 'disable',
+        customHeadersHelper: '/usr/local/bin/gateway-headers.sh',
       }),
       filename,
     })),
@@ -146,6 +147,7 @@ jsonTester.run('settings-schema (valid)', rule, {
     ...ALL.map((filename) => ({
       code: obj({
         availableModelsMatch: 'exact',
+        desktopMcpServersListScope: 'all',
         browserExternalPageTools: 'DISABLE',
         disableBrowserExternalNavigation: true,
         enforceAnthropicSignIn: true,
@@ -714,6 +716,11 @@ jsonTester.run('settings-schema (enums)', rule, {
       { crossSessionInbound: 'ignore' },
       oneOf('crossSessionInbound', words(['accept', 'hold', 'refuse'])),
     ),
+    bad(
+      { desktopMcpServersListScope: 'chat' },
+      oneOf('desktopMcpServersListScope', words(['code', 'all', 'off'])),
+    ),
+    bad({ customHeadersHelper: 1 }, type('customHeadersHelper', 'a string')),
     bad({ autoUpdatesChannel: 'beta' }, oneOf('autoUpdatesChannel', words(['latest', 'stable']))),
     bad({ feedbackDrafts: 'on' }, oneOf('feedbackDrafts', words(['notify', 'quiet', 'off']))),
     bad(

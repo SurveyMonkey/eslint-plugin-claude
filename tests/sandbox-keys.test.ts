@@ -1,7 +1,7 @@
 // The types of `src/data/sandbox-keys.ts` and the keys of `src/data/settings-keys.ts` must stay
 // the same set. The expected key count is the number of `sandbox.*` entries in the settings index
 // of https://code.claude.com/docs/en/settings-reference#sandbox-settings: 13 keys of `sandbox`,
-// 6 of `filesystem`, 11 of `network` and 5 of `credentials`, and the 3 objects.
+// 6 of `filesystem`, 11 of `network` and 6 of `credentials`, and the 3 objects.
 import { describe, expect, it } from 'vitest'
 import { ENV_NAME, SANDBOX_SHAPES, WITHHELD_BY } from '../src/data/sandbox-keys.ts'
 import { AUTO_MODE_LISTS, hasListedChildren, listedChildren } from '../src/data/settings-keys.ts'
@@ -23,7 +23,7 @@ describe('sandbox-keys', () => {
     expect(listedChildren(['sandbox'])).toHaveLength(16)
     expect(listedChildren(['sandbox', 'filesystem'])).toHaveLength(6)
     expect(listedChildren(['sandbox', 'network'])).toHaveLength(11)
-    expect(listedChildren(['sandbox', 'credentials'])).toHaveLength(5)
+    expect(listedChildren(['sandbox', 'credentials'])).toHaveLength(6)
   })
 
   it('names a list that exists for each list that a managed file withholds', () => {

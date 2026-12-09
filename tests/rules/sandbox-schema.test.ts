@@ -80,6 +80,7 @@ const VALID = sandbox({
       { name: 'NPM_TOKEN', mode: 'deny' },
       { name: '_TOKEN2', mode: 'mask', onExtractNoMatch: 'warn', injectHosts: ['::1'] },
     ],
+    preset: 'none',
     allowPlaintextInject: false,
     awsPairs: [
       { accessKeyIdVar: 'A', secretAccessKeyVar: 'B' },
@@ -487,6 +488,11 @@ describe(`${name}: credentials`, () => {
       'missingField',
       'missingField',
     ])
+  })
+
+  it('reports a credentials preset that the docs do not give', () => {
+    expect(ids(creds({ preset: 'standard' }))).toEqual([])
+    expect(ids(creds({ preset: 'hidden' }))).toEqual(['badValue'])
   })
 
   it('reports a mode, onExtractNoMatch or decode that is not in the list', () => {

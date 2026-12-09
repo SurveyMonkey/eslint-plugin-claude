@@ -100,4 +100,4 @@ With no names, the rule makes no report. The `recommended` and `strict` configs 
 
 [^resolve]: [Extend Claude with skills: Resolve skills that share a name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
 [^name]: [Extend Claude with skills: How a skill gets its command name](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name)
-[^layer]: [Extend Claude Code: Understand how features layer](https://code.claude.com/docs/en/features-overview#understand-how-features-layer)
+[^layer]: [Extend Claude Code: Precedence among personal, project, and organization features](https://code.claude.com/docs/en/features-overview#precedence-among-personal-project-and-organization-features)
