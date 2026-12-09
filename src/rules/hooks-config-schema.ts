@@ -100,8 +100,9 @@ const FILE_KEYS = new Map<string, Kind>([
   ['modules', 'strings'],
 ])
 
-/** The events where an array `matcher` also stops the other hooks of the file from loading. */
-const WHOLE_FILE = ['PreToolUse', 'PermissionRequest']
+/** The events where an array `matcher` also stops the other hooks of the file from loading. Source:
+ *  the debug guide, "Check hooks" (https://code.claude.com/docs/en/debug-your-config#check-hooks). */
+const WHOLE_FILE = ['PreToolUse', 'PermissionRequest', 'PreSkillShellCommand']
 
 /** True when `node` is of kind `unseen`: a map that holds a merge key. The rule reads no key of
  *  it. */

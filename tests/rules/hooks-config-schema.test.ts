@@ -118,8 +118,10 @@ describe(`${name}: the matcher`, () => {
     expect(ids(hooks('PreToolUse', [command()]))).toEqual([])
   })
 
+  // The debug guide, "Check hooks": "If the array is under `PreToolUse`, `PermissionRequest`, or
+  // `PreSkillShellCommand`, none of that file's other hooks load either."
   it('says that no other hook of the file loads for an array under PreToolUse', () => {
-    for (const event of ['PreToolUse', 'PermissionRequest']) {
+    for (const event of ['PreToolUse', 'PermissionRequest', 'PreSkillShellCommand']) {
       expect(ids(hooks(event, [command()], ['Edit', 'Write'])), event).toEqual([
         'matcherArrayWholeFile',
       ])

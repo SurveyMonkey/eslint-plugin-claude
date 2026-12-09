@@ -1,5 +1,5 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events only. The docs are the hooks reference, "Common fields" and "How a hook resolves", and the
+// events and `PreSkillShellCommand` only. The docs are the hooks reference, "Common fields" and "How a hook resolves", and the
 // tools reference, "Configure tools with permission rules and hooks".
 import { describe, expect, it } from 'vitest'
 import { HOOK_EVENTS, NO_MATCHER_EVENTS, TOOL_EVENTS } from '../../src/data/hook-events.ts'
@@ -21,20 +21,43 @@ const run = (event: string, condition: unknown, matcher?: unknown, file = FILES.
 const message = (event: string, condition: string, matcher?: string) =>
   lintJson(name, settings(hooks(event, [command({ if: condition })], matcher)), FILES.project)[0]
     ?.message
-const NON_TOOL_EVENTS = HOOK_EVENTS.filter((event) => !TOOL_EVENTS.includes(event))
+// The `if` row of "Common fields": "Only evaluated on `PreToolUse`, `PostToolUse`,
+// `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, and `PreSkillShellCommand`".
+const IF_EVENTS = [
+  'PreToolUse',
+  'PostToolUse',
+  'PostToolUseFailure',
+  'PermissionRequest',
+  'PermissionDenied',
+  'PreSkillShellCommand',
+]
+const OTHER_EVENTS = HOOK_EVENTS.filter((event) => !IF_EVENTS.includes(event))
 
 describe(`${name}: the event`, () => {
-  it('reports an if on each event that is not a tool event, where the hook never runs', () => {
-    for (const event of NON_TOOL_EVENTS) {
+  it('reports an if on each event where Claude Code does not read it, where the hook never runs', () => {
+    for (const event of OTHER_EVENTS) {
       expect(run(event, 'Bash(git *)'), event).toEqual(['event'])
     }
-    expect(NO_MATCHER_EVENTS.every((event) => NON_TOOL_EVENTS.includes(event))).toBe(true)
+    expect(NO_MATCHER_EVENTS.every((event) => OTHER_EVENTS.includes(event))).toBe(true)
   })
 
   it('names the event', () => {
     expect(message('Stop', 'Bash(git *)')).toBe(
-      'The "if" field works on tool events only. On Stop the hook never runs.',
+      'The "if" field works on tool events and PreSkillShellCommand only. On Stop the hook never runs.',
     )
+  })
+
+  it('is silent for an if on PreSkillShellCommand, where Claude Code reads it', () => {
+    expect(run('PreSkillShellCommand', 'Bash(git *)', 'Bash')).toEqual([])
+    expect(run('PreSkillShellCommand', 'PowerShell(Remove-Item *)', 'Bash|PowerShell')).toEqual([])
+    expect(run('PreSkillShellCommand', 'Bash(git *)')).toEqual([])
+  })
+
+  it('reads the matcher of a PreSkillShellCommand group, as on a tool event', () => {
+    expect(run('PreSkillShellCommand', 'PowerShell(Remove-Item *)', 'Bash')).toEqual([
+      'toolNotMatched',
+    ])
+    expect(run('PreSkillShellCommand', 'Bash(a) && Bash(b)', 'Bash')).toEqual(['multiple'])
   })
 
   it('reports only the event when the rule is also wrong', () => {

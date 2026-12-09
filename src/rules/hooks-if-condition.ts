@@ -1,9 +1,9 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events only (docs/rules/hooks-if-condition.md). The rule uses the parser of `src/permission-rule.ts`,
+// events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser of `src/permission-rule.ts`,
 // the one parser of the permission rule grammar. The tool of the rule must be one that the matcher of
 // the group selects. `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
-import { HOOK_EVENTS, TOOL_EVENTS } from '../data/hook-events.ts'
+import { HOOK_EVENTS, IF_EVENTS } from '../data/hook-events.ts'
 import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
 import { exactValues, HOOKS_TARGET, handlersOf, hooksListener, memberOf } from '../hooks-config.ts'
@@ -76,12 +76,13 @@ const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Write the if field of a hook as one permission rule on a tool event',
+      description: 'Write the if field of a hook as one permission rule on an event that reads it',
       url: docsUrl(name),
     },
     schema: [],
     messages: {
-      event: 'The "if" field works on tool events only. On {{event}} the hook never runs.',
+      event:
+        'The "if" field works on tool events and PreSkillShellCommand only. On {{event}} the hook never runs.',
       multiple:
         'The "if" field holds one permission rule. Use one handler for each rule, not "{{operator}}".',
       toolNotMatched:
@@ -102,7 +103,7 @@ const rule: Rule.RuleModule = {
         if (value === '') {
           continue
         }
-        if (!TOOL_EVENTS.includes(event)) {
+        if (!IF_EVENTS.includes(event)) {
           context.report({ loc, messageId: 'event', data: { event } })
           continue
         }

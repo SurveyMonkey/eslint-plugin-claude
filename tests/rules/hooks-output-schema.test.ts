@@ -87,6 +87,23 @@ describe(`${name}: hookEventName`, () => {
     )
   })
 
+  // "PreSkillShellCommand decision control": "use the PreToolUse format. To use one script on both
+  // events, leave `hookEventName` as `PreToolUse`. For a script you run only on this event, you can
+  // set `hookEventName` to `PreSkillShellCommand`." The Decision control table gives it
+  // "`hookSpecificOutput` or top-level `decision`".
+  it('accepts PreToolUse or PreSkillShellCommand as the name on PreSkillShellCommand', () => {
+    const deny = { permissionDecision: 'deny', permissionDecisionReason: 'r' }
+    expect(ids(specific('PreToolUse', deny), 'PreSkillShellCommand')).toEqual([])
+    expect(ids(specific('PreSkillShellCommand', deny), 'PreSkillShellCommand')).toEqual([])
+    expect(ids({ decision: 'block', reason: 'r' }, 'PreSkillShellCommand')).toEqual([])
+  })
+
+  it('reports another name on PreSkillShellCommand, and PreSkillShellCommand on PreToolUse', () => {
+    expect(ids(specific('PostToolUse'), 'PreSkillShellCommand')).toEqual(['eventName'])
+    expect(ids(specific('PreSkillShellCommand'), 'PreToolUse')).toEqual(['eventName'])
+    expect(ids({ hookSpecificOutput: {} }, 'PreSkillShellCommand')).toEqual(['eventNameMissing'])
+  })
+
   it('is silent for the name of the event, and for a hookSpecificOutput that is no object', () => {
     expect(ids(specific('PreToolUse'))).toEqual([])
     expect(ids({ hookSpecificOutput: 'x' })).toEqual([])

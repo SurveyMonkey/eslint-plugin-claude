@@ -97,6 +97,14 @@ describe(`${name}: a matcher that names Bash`, () => {
     expect(ids('PreToolUse', '[Bash')).toEqual([])
   })
 
+  // The hooks reference, "PreSkillShellCommand": "Matcher: use `Bash|PowerShell` to cover both
+  // tools that run injected commands."
+  it('reports Bash alone on PreSkillShellCommand, and is silent for Bash|PowerShell there', () => {
+    expect(ids('PreSkillShellCommand', 'Bash')).toEqual(['bashOnly'])
+    expect(ids('PreSkillShellCommand', 'Bash|PowerShell')).toEqual([])
+    expect(ids('PreSkillShellCommand', 'PowerShell')).toEqual([])
+  })
+
   it('is silent for an event that is no tool event', () => {
     for (const event of ['SessionStart', 'SubagentStart', 'Stop', 'FileChanged', 'Notification']) {
       expect(ids(event, 'Bash'), event).toEqual([])

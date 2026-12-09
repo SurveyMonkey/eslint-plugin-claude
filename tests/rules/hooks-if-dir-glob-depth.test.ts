@@ -51,6 +51,11 @@ describe(`${name}: the report`, () => {
     }
   })
 
+  // The `if` row of "Common fields" names PreSkillShellCommand with the five tool events.
+  it('reports on PreSkillShellCommand, where Claude Code reads the if field', () => {
+    expect(ids('Edit(src/**)', MIN, 'PreSkillShellCommand')).toEqual(['depth'])
+  })
+
   it('reports a single-segment directory in each spelling', () => {
     for (const dir of ['src', '.github', 'my-dir', 'a b', 'src.d', '_x']) {
       expect(ids(`Edit(${dir}/**)`), dir).toEqual(['depth'])
@@ -131,7 +136,7 @@ describe(`${name}: the silent cases`, () => {
     }
   })
 
-  it('is silent for an event that is no tool event, where hooks-if-condition reports', () => {
+  it('is silent for an event where Claude Code does not read the if field, where hooks-if-condition reports', () => {
     for (const event of ['SessionStart', 'Stop', 'Notification', 'Bogus', ...NO_MATCHER_EVENTS]) {
       expect(ids('Edit(src/**)', MIN, event), event).toEqual([])
     }

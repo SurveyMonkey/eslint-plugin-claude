@@ -2,7 +2,7 @@
 // the wrong level, or that has the wrong value, makes Claude Code ignore it, often with no error. The rule
 // reads JSON that a command prints as a literal, inline or from a repository script. It reports these faults:
 // - `permissionDecision`, `additionalContext` or `updatedInput` at the top level;
-// - a `hookEventName` that is missing or not the event;
+// - a `hookEventName` that is missing or not the event (`PreSkillShellCommand` also accepts `PreToolUse`);
 // - a top-level `decision` other than "block" (`hooks-output-deprecated-fields` owns the `PreToolUse` one);
 // - `suppressOutput`;
 // - `defer`, `updatedInput` or `additionalContext` on `PreModelSwitch`;
@@ -43,6 +43,13 @@ interface Fault {
 /** The fields that belong inside `hookSpecificOutput`. */
 const NESTED = ['permissionDecision', 'additionalContext', 'updatedInput']
 
+/** The `hookEventName` values that Claude Code accepts, for each event that accepts a name other
+ *  than its own. `PreSkillShellCommand` uses the PreToolUse format, and its name or `PreToolUse`
+ *  (https://code.claude.com/docs/en/hooks#preskillshellcommand-decision-control). */
+const EVENT_NAMES: ReadonlyMap<string, readonly string[]> = new Map([
+  ['PreSkillShellCommand', ['PreSkillShellCommand', 'PreToolUse']],
+])
+
 /** The faults of the JSON object `json` for a handler on `event` under `matcher`. */
 function faultsOf(
   json: Json,
@@ -59,7 +66,7 @@ function faultsOf(
     const named = specific.hookEventName
     if (named === undefined) {
       faults.push({ messageId: 'eventNameMissing', data: { event } })
-    } else if (named !== event) {
+    } else if (typeof named !== 'string' || !(EVENT_NAMES.get(event) ?? [event]).includes(named)) {
       faults.push({ messageId: 'eventName', data: { actual: String(named), event } })
     }
     if (event === 'PreModelSwitch') {

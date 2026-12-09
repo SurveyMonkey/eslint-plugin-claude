@@ -1,13 +1,17 @@
 // On Windows, Claude Code can run shell commands through the PowerShell tool and not register Bash
 // at all, so a hook that matches `Bash` only does not fire on a PowerShell call
 // (docs/rules/hooks-matcher-bash-without-powershell.md). The hooks reference says to match
-// `Bash|PowerShell`.
+// `Bash|PowerShell`. Its "PreSkillShellCommand" section says the same for that event, where both
+// tools run injected commands.
 import type { Rule } from 'eslint'
 import { TOOL_EVENTS } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
 import { exactValues, groupsOf, HOOKS_TARGET, hooksListener } from '../hooks-config.ts'
 
 const name = 'hooks-matcher-bash-without-powershell' as const
+
+/** The events whose matcher selects the tool that runs a shell command. */
+const SHELL_EVENTS = [...TOOL_EVENTS, 'PreSkillShellCommand']
 
 /** True when Claude Code selects the tool `tool` with the matcher. An exact-match matcher is a list of
  *  names. Any other matcher is a regular expression that is tested on the name, and an invalid
@@ -44,7 +48,7 @@ const rule: Rule.RuleModule = {
         // for it. This rule makes no report for either.
         if (
           matcher !== undefined &&
-          TOOL_EVENTS.includes(event) &&
+          SHELL_EVENTS.includes(event) &&
           selects(matcher.value, 'Bash') &&
           !selects(matcher.value, 'PowerShell')
         ) {
