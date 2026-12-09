@@ -133,6 +133,66 @@ describe(`${name}: Advisor`, () => {
   })
 })
 
+describe(`${name}: the web-fetch subagent`, () => {
+  const MESSAGE =
+    'Only the hooks in managed settings run for the web-fetch subagent, so the {{event}} matcher "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.'
+  const expected = (event: string) => MESSAGE.replace('{{event}}', event)
+  const yaml = (event: string, matcher: string) =>
+    frontmatter(
+      `${event}:\n  - matcher: ${matcher}\n    hooks:\n      - type: command\n        command: c\n`,
+    )
+
+  it('reports the matcher on SubagentStart and SubagentStop in a project file', () => {
+    for (const event of ['SubagentStart', 'SubagentStop']) {
+      expect(ids(event, 'web-fetch'), event).toEqual(['webFetchSubagent'])
+      expect(message(event, 'web-fetch'), event).toBe(expected(event))
+    }
+  })
+
+  it('reports it in a local settings file and in a plugin hooks.json', () => {
+    for (const file of [FILES.local, FILES.plugin]) {
+      expect(ids('SubagentStart', 'web-fetch', file), file).toEqual(['webFetchSubagent'])
+    }
+  })
+
+  it('reports it in the frontmatter of a skill and of a project subagent', () => {
+    for (const file of [FILES.skill, FILES.agent]) {
+      expect(markdownIds(name, yaml('SubagentStop', 'web-fetch'), file), file).toEqual([
+        'webFetchSubagent',
+      ])
+    }
+  })
+
+  it('is silent in managed settings, where the hook runs', () => {
+    for (const file of [FILES.managed, FILES.dropIn, FILES.hidden]) {
+      for (const event of ['SubagentStart', 'SubagentStop']) {
+        expect(ids(event, 'web-fetch', file), `${event} ${file}`).toEqual([])
+      }
+    }
+  })
+
+  it('is silent for another agent, an empty matcher and a regular expression', () => {
+    for (const matcher of ['db-agent', '', 'web-fetch.*', '^web-fetch$', 'web.*', 'web-fetcher']) {
+      for (const event of ['SubagentStart', 'SubagentStop']) {
+        expect(ids(event, matcher), `${event} ${matcher}`).toEqual([])
+      }
+    }
+    expect(ids('SubagentStart', undefined)).toEqual([])
+  })
+
+  it('is silent for the matcher on an event that is no subagent event', () => {
+    for (const event of ['SessionStart', 'Stop', 'Bogus']) {
+      expect(ids(event, 'web-fetch'), event).toEqual([])
+    }
+  })
+
+  it('leaves the tool-event messages as they are', () => {
+    expect(ids('PreToolUse', 'web-fetch')).toEqual([])
+    expect(ids('PreToolUse', 'bash')).toEqual(['caseVariant'])
+    expect(ids('SubagentStart', 'bash')).toEqual([])
+  })
+})
+
 describe(`${name}: the events and the files`, () => {
   it('is silent on an event that does not match a tool name', () => {
     for (const event of ['SessionStart', 'SubagentStart', 'Elicitation', 'Stop', 'Bogus']) {

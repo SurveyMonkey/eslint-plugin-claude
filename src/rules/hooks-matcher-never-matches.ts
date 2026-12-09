@@ -1,17 +1,23 @@
 // A tool-event matcher is case-sensitive, and two more values never reach a hook:
 // `EndConversation` on `PreToolUse`, `PostToolUse` and `PermissionRequest`, and the advisor tool
-// (docs/rules/hooks-matcher-never-matches.md). The rule reports a value that can never match.
+// (docs/rules/hooks-matcher-never-matches.md). A `web-fetch` matcher on `SubagentStart` or
+// `SubagentStop` never fires outside managed settings. The rule reports a value that can never match.
 import type { Rule } from 'eslint'
 import { TOOL_EVENTS } from '../data/hook-events.ts'
 import { TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
 import { exactValues, groupsOf, HOOKS_TARGET, hooksListener } from '../hooks-config.ts'
+import { kindOf } from '../settings-files.ts'
 
 const name = 'hooks-matcher-never-matches' as const
 
 /** The tool that the hooks reference says `PreToolUse`, `PostToolUse` and `PermissionRequest` skip. */
 const END_CONVERSATION = 'EndConversation'
 const SKIPS_END_CONVERSATION = ['PreToolUse', 'PostToolUse', 'PermissionRequest']
+
+/** The built-in subagent for which only the hooks in managed settings run, and the events that it affects. */
+const WEB_FETCH = 'web-fetch'
+const SUBAGENT_EVENTS = ['SubagentStart', 'SubagentStop']
 
 /** The tool name that `segment` is a case variant of, or undefined. */
 function caseVariantOf(segment: string): string | undefined {
@@ -23,7 +29,7 @@ const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Use a matcher value that a tool hook can match',
+      description: 'Use a matcher value that a hook can match',
       url: docsUrl(name),
     },
     schema: [],
@@ -34,12 +40,24 @@ const rule: Rule.RuleModule = {
         'Claude Code runs no {{event}} hook for EndConversation, so "{{segment}}" never matches.',
       advisor:
         'The advisor tool has no name that a hook matcher can use, so "{{segment}}" never matches.',
+      webFetchSubagent:
+        'Only the hooks in managed settings run for the web-fetch subagent, so the {{event}} matcher "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
     },
   },
   create(context) {
     return hooksListener(context, (source) => {
+      const managed = source.kind === 'settings' && kindOf(context.filename) === 'managed'
       for (const { event, matcher } of groupsOf(source)) {
-        if (matcher === undefined || !TOOL_EVENTS.includes(event)) {
+        if (matcher === undefined) {
+          continue
+        }
+        if (SUBAGENT_EVENTS.includes(event)) {
+          if (!managed && matcher.value === WEB_FETCH) {
+            context.report({ loc: matcher.loc, messageId: 'webFetchSubagent', data: { event } })
+          }
+          continue
+        }
+        if (!TOOL_EVENTS.includes(event)) {
           continue
         }
         // A matcher with another character is a regular expression, and the rule does not read it.
