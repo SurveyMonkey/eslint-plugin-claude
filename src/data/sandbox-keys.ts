@@ -119,6 +119,7 @@ export const SANDBOX_SHAPES: Readonly<Record<string, Shape>> = {
       required: ['accessKeyIdVar', 'secretAccessKeyVar'],
     },
   },
+  'sandbox.credentials.preset': { type: 'enum', values: ['standard', 'none'] },
   'sandbox.credentials.sigv4': {
     type: 'object',
     fields: { streaming: sigv4, presigned: sigv4, sigv4a: sigv4 },
