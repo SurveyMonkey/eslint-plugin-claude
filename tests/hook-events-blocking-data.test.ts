@@ -4,12 +4,13 @@
 import { describe, expect, it } from 'vitest'
 import { BLOCKING_EVENTS, HOOK_EVENTS } from '../src/data/hook-events.ts'
 
-/** The first two columns of the table, checked on 2026-10-10. */
+/** The first two columns of the table, checked on 2026-12-09. */
 const TABLE: ReadonlyMap<string, 'Yes' | 'No'> = new Map([
   ['PreToolUse', 'Yes'],
   ['PermissionRequest', 'No'],
   ['UserPromptSubmit', 'Yes'],
   ['UserPromptExpansion', 'Yes'],
+  ['PreSkillShellCommand', 'Yes'],
   ['Stop', 'Yes'],
   ['SubagentStop', 'Yes'],
   ['TeammateIdle', 'Yes'],

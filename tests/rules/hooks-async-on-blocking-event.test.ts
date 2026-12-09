@@ -26,6 +26,13 @@ describe(`${name}: the report`, () => {
     expect(ids('PreToolUse', command({ async: true }))).toEqual(['async'])
   })
 
+  // "PreSkillShellCommand": "use a `command`, `http`, or `mcp_tool` hook that isn't async, because an
+  // async hook can't block."
+  it('reports async on PreSkillShellCommand', () => {
+    expect(ids('PreSkillShellCommand', command({ async: true }))).toEqual(['async'])
+    expect(ids('PreSkillShellCommand', command({ async: false }))).toEqual([])
+  })
+
   it('reports each event that can block or decide', () => {
     for (const event of BLOCKING_EVENTS) {
       expect(ids(event, command({ async: true })), event).toEqual(['async'])

@@ -1,7 +1,8 @@
 // Not every event runs every handler type (docs/rules/hooks-handler-type-event-support.md). Claude
-// Code skips a hook of a type that its event does not run. The list is in the hooks reference,
-// "Prompt-based hooks". The rule also reports an `mcp_tool` hook on `SessionStart` that can only fire
-// at launch, because Claude Code skips it there.
+// Code skips a hook of a type that its event does not run. On `PreSkillShellCommand`, it cannot run a
+// `prompt` or `agent` hook, and blocks each command that the hook matches. The list is in the hooks
+// reference, "Prompt-based hooks". The rule also reports an `mcp_tool` hook on `SessionStart` that can
+// only fire at launch, because Claude Code skips it there.
 import type { Rule } from 'eslint'
 import { docsUrl } from '../docs-url.ts'
 import {
@@ -33,6 +34,7 @@ const NO_PROMPT_EVENTS = [
   'PostModelSwitch',
   'PreCompact',
   'PreModelSwitch',
+  'PreSkillShellCommand',
   'SessionEnd',
   'StopFailure',
   'SubagentStart',
@@ -74,6 +76,8 @@ const rule: Rule.RuleModule = {
     messages: {
       unsupported:
         'Claude Code does not run a "{{type}}" hook on {{event}}. It runs {{allowed}} hooks there.',
+      blocks:
+        'Claude Code cannot run a "{{type}}" hook on PreSkillShellCommand, and blocks each command that the hook matches. Use a "command", "http" or "mcp_tool" hook.',
       launch:
         'Claude Code skips an "mcp_tool" hook on SessionStart at launch, and this matcher selects launch only. The hook never runs.',
       discarded:
@@ -90,7 +94,10 @@ const rule: Rule.RuleModule = {
         }
         const allowed = SUPPORT.get(event)
         const loc = node.loc
-        if (allowed !== undefined && !allowed.includes(type)) {
+        const unsupported = allowed !== undefined && !allowed.includes(type)
+        if (unsupported && event === 'PreSkillShellCommand') {
+          context.report({ loc, messageId: 'blocks', data: { type } })
+        } else if (unsupported) {
           context.report({
             loc,
             messageId: 'unsupported',

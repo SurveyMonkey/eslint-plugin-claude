@@ -68,6 +68,28 @@ describe(`${name}: prompt and agent hooks`, () => {
     }
   })
 
+  // "Prompt-based hooks" lists PreSkillShellCommand with the events that run no prompt or agent hook.
+  // "PreSkillShellCommand": "If you configure a `prompt` or `agent` hook on this event, Claude Code
+  // can't run it and blocks each command the hook matches."
+  it('reports a prompt and an agent hook on PreSkillShellCommand, which blocks the command', () => {
+    expect(ids('PreSkillShellCommand', prompt, 'Bash')).toEqual(['blocks'])
+    expect(ids('PreSkillShellCommand', agent)).toEqual(['blocks'])
+    const [message] = lintJson(
+      name,
+      settings(hooks('PreSkillShellCommand', [prompt], 'Bash|PowerShell')),
+      FILES.project,
+    )
+    expect(message?.message).toBe(
+      'Claude Code cannot run a "prompt" hook on PreSkillShellCommand, and blocks each command that the hook matches. Use a "command", "http" or "mcp_tool" hook.',
+    )
+  })
+
+  it('is silent for command, http and mcp_tool on PreSkillShellCommand', () => {
+    expect(ids('PreSkillShellCommand', command(), 'Bash')).toEqual([])
+    expect(ids('PreSkillShellCommand', http, 'Bash')).toEqual([])
+    expect(ids('PreSkillShellCommand', mcp, 'Bash')).toEqual([])
+  })
+
   it('is silent for command, http and mcp_tool on those events', () => {
     for (const event of NO_PROMPT) {
       expect(ids(event, command()), event).toEqual([])

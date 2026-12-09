@@ -49,6 +49,8 @@ describe(`${name}: the report`, () => {
       'PreToolUse',
       'UserPromptSubmit',
       'UserPromptExpansion',
+      // "Exit code 2 behavior per event": "Blocks the command, and the skill loads without its output".
+      'PreSkillShellCommand',
       'Stop',
       'SubagentStop',
       'TeammateIdle',
@@ -159,6 +161,10 @@ describe(`${name}: silent`, () => {
 
   it('is silent when onFailure is block, except on the events that ignore it', () => {
     expect(inline('echo no >&2; exit 1', 'PreToolUse', { onFailure: 'block' })).toEqual([])
+    // "PreSkillShellCommand": "set `onFailure: "block"` so the command doesn't run when the hook fails".
+    expect(inline('echo no >&2; exit 1', 'PreSkillShellCommand', { onFailure: 'block' })).toEqual(
+      [],
+    )
     expect(inline('echo no >&2; exit 1', 'Stop', { onFailure: 'block' })).toEqual(['exit1'])
     expect(inline('echo no >&2; exit 1', 'PreToolUse', { onFailure: 'continue' })).toEqual([
       'exit1',
