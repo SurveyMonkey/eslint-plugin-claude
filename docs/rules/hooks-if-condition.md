@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-if-condition, which reports a hook handler if field that is on an event that is not a tool event, that holds more than one permission rule, that is not a valid permission rule, or that names a tool the matcher of its group never selects.
+description: The ESLint rule claude/hooks-if-condition, which reports a hook handler if field that is on an event that does not read it, that holds more than one permission rule, that is not a valid permission rule, or that names a tool the matcher of its group never selects.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -29,12 +29,12 @@ The `if` field of a handler filters when the hook runs. It uses the permission r
 [`hooks-config-schema`](hooks-config-schema.md) reports an `if` that is not a string, such as an array. It makes
 no report for an empty string, because the docs do not say what it does. It reports these faults.
 
-### An event that is not a tool event
+### An event that does not read the field
 
-Claude Code evaluates `if` on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and
-`PermissionDenied`. On any other event, a hook with `if` set never runs.[^fields] The rule reports an `if` on an
-event that Claude Code knows and that is not one of the five. When the event is wrong, the rule makes no other
-report on the field.
+Claude Code evaluates `if` on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`,
+`PermissionDenied` and `PreSkillShellCommand`. On any other event, a hook with `if` set never runs.[^fields] The
+rule reports an `if` on an event that Claude Code knows and that is not one of the six. When the event is wrong,
+the rule makes no other report on the field.
 
 ### More than one rule
 

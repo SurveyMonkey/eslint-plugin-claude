@@ -35,8 +35,8 @@ The rule reports these faults:
 - An event holds a value that is not an array.
 - A matcher group is not an object, or it has no `hooks` array.
 - A `matcher` is not a string. An array is the usual mistake. Claude Code lists the entry as an invalid
-  setting. Under `PreToolUse` or `PermissionRequest`, none of the other hooks of the file load
-  either.[^check] The message for those two events says so.
+  setting. Under `PreToolUse`, `PermissionRequest` or `PreSkillShellCommand`, none of the other hooks of
+  the file load either.[^check] The message for those three events says so.
 - A handler is not an object, has no `type`, or has a `type` that is not `command`, `http`, `mcp_tool`,
   `prompt` or `agent`.[^handlers]
 - A handler lacks the field that its type needs: `command` for a command hook, `url` for an HTTP hook,

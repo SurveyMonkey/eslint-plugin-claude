@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, for the ten events with a fixed set of matcher values.
+description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, for the eleven events with a fixed set of matcher values.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -24,7 +24,7 @@ generated:
 
 ## Rule details
 
-Ten events match on a fixed set of values.[^patterns] A hook with a matcher value outside the set never
+Eleven events match on a fixed set of values.[^patterns] A hook with a matcher value outside the set never
 runs. The rule reports at the `matcher` value, once for each value that is not in the set.
 
 | Event                       | Values                                                                                                                                                                                                                                                                                                                        |
@@ -38,6 +38,7 @@ runs. The rule reports at the `matcher` value, once for each value that is not i
 | `DirectoryAdded`            | `slash_command`, `register_repo_root`                                                                                                                                                                                                                                                                                         |
 | `StopFailure`               | `rate_limit`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, `unknown`                                                                                                            |
 | `InstructionsLoaded`        | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact`                                                                                                                                                                                                                                                  |
+| `PreSkillShellCommand`      | `Bash`, `PowerShell`                                                                                                                                                                                                                                                                                                          |
 
 The rule reads a matcher that holds exact-match characters only. These are letters, digits, `_`, `-`,
 spaces, `,` and `|`.[^patterns] It splits the matcher at `|` and `,`, and checks each value. For `StopFailure`
