@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.2](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.1...v1.0.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* add the new bundled skills and skip an escaped path placeholder ([#1257](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1257)) ([a0df568](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/a0df56850ac5544e0719c67e1bbcf467024aa662)), closes [#1133](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1133) [#1152](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1152)
+* **deps:** update cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m ([#1186](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1186)) ([14e258d](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/14e258d323c5e351511266f2fc11a4c9128c9465))
+* **docs-watch:** give the docs-snapshot gate its own threshold ([#1258](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1258)) ([19ab4ec](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/19ab4ecbe4a6d8712ca5d97504a273ddf0aa09b0)), closes [#1085](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1085)
+* **settings:** add the new settings keys and env vars, and refresh the docs snapshot ([#1245](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1245)) ([eb4b47d](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/eb4b47da533f6f47480f3e73c21586b7b1b89503))
+* **shell-words:** read ${ cmd; } and ANSI-C quotes in the shell readers ([#1259](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1259)) ([682349a](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/682349a66bd293d94d0793526fed51aeb0291780)), closes [#1093](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1093) [#1151](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1151)
+
 ## [1.0.1](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.0...v1.0.1) (2026-12-01)
 
 
