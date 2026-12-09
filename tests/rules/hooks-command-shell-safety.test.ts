@@ -116,10 +116,40 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
-  it('does not read a brace form of a parameter that has an operator', () => {
-    // Only `${1}`, `${@}` and `${*}` are in scope of #980. The closing brace of the pattern
-    // keeps `${1:-x}` and `${@:2}` out. The rule does not report them yet.
-    for (const text of [`cat \${1:-x}`, `cat \${@:2}`]) {
+  it('reports a brace form of a parameter that has an operator (#1153)', () => {
+    // After `set -- 'a b.c' 'd e'`, bash 5.3.9 prints `[a][b.c]`, `[d][e]`, `[a][b]`,
+    // `[b][b.c][d][e]`, `[a][b.c]` and `[p q]` for these forms with no quotes.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/uses (\S+) with/)?.[1]])
+    expect(variable(`cat \${1:-x}`)).toEqual([['unquoted', '$1']])
+    expect(variable(`cat \${@:2}`)).toEqual([['unquoted', '$@']])
+    expect(variable(`cat \${1%.*}`)).toEqual([['unquoted', '$1']])
+    expect(variable(`cat \${@/a/b}`)).toEqual([['unquoted', '$@']])
+    expect(variable(`cat \${*:1:1}`)).toEqual([['unquoted', '$*']])
+    expect(variable(`cat \${10:-"p q"}`)).toEqual([['unquoted', '$10']])
+  })
+
+  it('is silent for a quoted brace form that has an operator (#1153)', () => {
+    // bash 5.3.9 prints `[a b.c]`, `[d e]`, `[a b]` and `[b b.c][d e]`: no value splits.
+    for (const text of [
+      `cat "\${1:-x}"`,
+      `cat "\${@:2}"`,
+      `cat "\${1%.*}"`,
+      `cat "\${@/a/b}"`,
+      `cat "a \${*:1:1} b"`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
+  it('is silent for the length of a variable or a positional parameter (#1153)', () => {
+    // After `NAME='a b'` and `set -- 'a b.c'`, bash 5.3.9 prints `[3]` and `[5]`. With the
+    // default IFS, a count makes one word.
+    for (const text of [`cat \${#NAME}`, `cat \${#1}`, `cat \${#NAME[@]}`]) {
       expect(line(text), text).toEqual([])
     }
   })
@@ -1040,6 +1070,34 @@ describe(`${name}: rm on a variable`, () => {
       'sudo true; exec rm -r $A',
     ]) {
       expect(line(text), text).toEqual(['destructive'])
+    }
+  })
+
+  it('reports rm with a recursive flag on an unquoted positional or special parameter (#1153)', () => {
+    // After `set -- 'a b'`, bash 5.3.9 gives `rm` the words `[-rf][a][b]` for each form.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/on (\S+), a path/)?.[1]])
+    expect(variable('rm -rf $1')).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${1}`)).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${1:-x}`)).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${10}/x`)).toEqual([['destructive', '$10']])
+    expect(variable('rm -rf $@')).toEqual([['destructive', '$@']])
+    expect(variable('rm -rf $*')).toEqual([['destructive', '$*']])
+  })
+
+  it('is silent for rm on a quoted positional parameter and on a count (#1153)', () => {
+    // bash 5.3.9 gives `rm` the words `[-rf][a b]` for the quoted forms. A count is a number.
+    for (const text of [
+      'rm -rf "$1"',
+      `rm -rf "\${1}"`,
+      'rm -rf "$@"',
+      `F=$(jq -r .p); rm -rf \${#F}`,
+    ]) {
+      expect(line(text), text).toEqual([])
     }
   })
 
