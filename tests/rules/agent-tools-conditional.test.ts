@@ -26,7 +26,7 @@ markdownTester.run('agent-tools-conditional', ruleOf('agent-tools-conditional'),
     file('tools: AskUserQuestion, Workflow, EnterPlanMode, ExitPlanMode, propose_skills\n'),
     // The background set, with the tools that follow the first filter.
     file(
-      'tools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, SubagentHandback\n',
+      'tools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, REPL, SubagentHandback\n',
     ),
     // An MCP tool, an unknown name and a name that does not parse are for other rules.
     file('tools: mcp__s__t, mcp__s, Bogus, Read(\n'),

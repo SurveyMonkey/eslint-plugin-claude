@@ -158,6 +158,7 @@ export const EVAL_PROMPT_FIELDS: readonly string[] = [
   'max_turns',
   'timeout_seconds',
   'allowed_tools',
+  'disallowed_tools',
   'append_system_prompt',
   'env',
 ]

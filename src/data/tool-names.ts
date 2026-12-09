@@ -2,7 +2,7 @@
 // the tools reference (https://code.claude.com/docs/en/tools-reference#page-title)
 // and its rule format table
 // (https://code.claude.com/docs/en/tools-reference#configure-tools-with-permission-rules-and-hooks),
-// checked on Claude Code 2.1.332. Review this file, with the subagent lists
+// checked on 2026-12-09 (Claude Code 2.1.337). Review this file, with the subagent lists
 // below, on or before 2027-03-29, the `stale_after` date of
 // docs/rules-inventory.md. The names are case-sensitive.
 
@@ -36,6 +36,7 @@ export const TOOL_NAMES: readonly string[] = [
   'Read',
   'ReadMcpResourceTool',
   'RemoteTrigger',
+  'REPL',
   'ReportFindings',
   'ScheduleWakeup',
   'SearchPlugins',
@@ -160,7 +161,7 @@ export function isFullMcpName(name: string): boolean {
  *  outside plan mode are conditional, so they are not here. Source: the first
  *  filter of the "Available tools" section
  *  (https://code.claude.com/docs/en/sub-agents#available-tools), checked on
- *  2026-11-30 (Claude Code 2.1.332). */
+ *  2026-12-09 (Claude Code 2.1.337). */
 export const SUBAGENT_REMOVED_TOOLS: readonly string[] = [
   'AskUserQuestion',
   'EndConversation',
@@ -181,7 +182,7 @@ export const SUBAGENT_PLAN_MODE_TOOL = 'ExitPlanMode'
  *  wherever the subagent runs, so the second filter keeps them. Source: the
  *  second filter of the "Available tools" section
  *  (https://code.claude.com/docs/en/sub-agents#available-tools), checked on
- *  2026-11-30 (Claude Code 2.1.332). */
+ *  2026-12-09 (Claude Code 2.1.337). */
 export const BACKGROUND_TOOL_NAMES: readonly string[] = [
   'Agent',
   'Artifact',
@@ -199,6 +200,7 @@ export const BACKGROUND_TOOL_NAMES: readonly string[] = [
   'NotebookEdit',
   'PowerShell',
   'Read',
+  'REPL',
   'SearchPlugins',
   'SearchSkills',
   'SendMessage',
