@@ -233,7 +233,7 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
+      "hash": "ae17632873098d262f300640356d2cca98ad013221febde0e4c014c181ff5d27"
     }
   ],
   "agent-name-kebab-case": [
@@ -627,7 +627,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "claude-md-guardrail-to-hook": [
@@ -1419,6 +1419,11 @@
       "url": "https://code.claude.com/docs/en/tools-reference",
       "heading": "Check which tools are available",
       "hash": "51571f94c43aad921b9a8a50037956f26749666a4bb6e532356e0890814d8c4c"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/tools-reference",
+      "heading": "Rules, hooks, and CLAUDE.md with the web-fetch subagent",
+      "hash": "74bced9c055712566724d103a82e8933974c89351f5e59162b0e0f345b004ea3"
     }
   ],
   "hooks-matcher-subagent-anchor": [
@@ -2674,7 +2679,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -2720,7 +2725,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
@@ -3359,7 +3364,7 @@
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Create a custom output style",
-      "hash": "2fff776098fc36625065fd1e95d59d21f809054df2e84fbefb15a443abc10225"
+      "hash": "7fb4f4a4f1b4495fe0fa7798d5e9f0efaee6c709791dde775f80ab959e004d71"
     },
     {
       "url": "https://code.claude.com/docs/en/output-styles",
@@ -3369,7 +3374,7 @@
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Change your output style",
-      "hash": "88192e7d4ce232d6f09412dfd5ff4313faec32488410b0fb15a7fdd531c092f5"
+      "hash": "384cc3e87b827105c7c0842b4aaecc87a2c52b6b1597b77079b64c4b56a1eb5f"
     }
   ],
   "output-style-plugin-name-description": [
@@ -3649,7 +3654,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
+      "hash": "217086a5c17201fe1b0e63cec38e1a4798ef4f8171dbe327a468f5f055086156"
     },
     {
       "url": "https://code.claude.com/docs/en/debug-your-config",
@@ -3864,7 +3869,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "Switch permission modes",
-      "hash": "dcf65eafbbca4598aa87473898f32e198f8f21c0ff1b8943a0b9be3b9be11c61"
+      "hash": "43d31149aa5d8c8fde4193836514f902c199905e75d3b9e0f93ccd5517d08fd6"
     }
   ],
   "permissions-default-mode-value": [
@@ -3917,7 +3922,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
+      "hash": "217086a5c17201fe1b0e63cec38e1a4798ef4f8171dbe327a468f5f055086156"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4041,7 +4046,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
+      "hash": "217086a5c17201fe1b0e63cec38e1a4798ef4f8171dbe327a468f5f055086156"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4199,7 +4204,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "What Read and Edit rules cover",
-      "hash": "b1ca9d73a013f6e28c59c7804a7f5861c5769f5a9bffea8f6a756de3e358bed6"
+      "hash": "217086a5c17201fe1b0e63cec38e1a4798ef4f8171dbe327a468f5f055086156"
     },
     {
       "url": "https://code.claude.com/docs/en/permissions",
@@ -4598,7 +4603,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "plugin-evals-case-yaml": [
@@ -4644,7 +4649,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugin-evals",
       "heading": "Grader types",
-      "hash": "e5de5b56f8fd6e23fb9ad61b20700549c2eb5ccfe5088ed65ef1f2344f35408e"
+      "hash": "66f4d3974e81777bf7445527b16d4702a8b0ff4c4b1b1220e1ee0bc92747bcc4"
     },
     {
       "url": "https://code.claude.com/docs/en/plugin-evals",
@@ -4883,7 +4888,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
+      "hash": "5b46ed3f321deacc5eb97a0e447351172870f22defc76a1784e8953351189eea"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
@@ -5096,7 +5101,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
+      "hash": "5b46ed3f321deacc5eb97a0e447351172870f22defc76a1784e8953351189eea"
     }
   ],
   "plugin-symlink-escapes-plugin": [
@@ -5108,7 +5113,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "In-place and copied plugins",
-      "hash": "e0cca4c96e698d684914df6e72fb8eecf0b1d447c003c8fe1173a0a0bb9a038e"
+      "hash": "5b46ed3f321deacc5eb97a0e447351172870f22defc76a1784e8953351189eea"
     }
   ],
   "plugin-themes-layout": [
@@ -5952,7 +5957,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-deprecated-key": [
@@ -6045,7 +6050,7 @@
     {
       "url": "https://code.claude.com/docs/en/plugins/loading",
       "heading": "Find where a plugin came from",
-      "hash": "afbb76a12dae0ba1af75079574cf30b6acf03613c43674710ea93e3c974e89bb"
+      "hash": "9d2791d652123c12f711ff652c3bef84f467915e6cc21d7b737f058d2d3ee4e3"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6084,12 +6089,12 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
+      "hash": "ae17632873098d262f300640356d2cca98ad013221febde0e4c014c181ff5d27"
     }
   ],
   "settings-env-context-cost": [
@@ -6106,7 +6111,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-env-credential": [
@@ -6123,7 +6128,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/server-managed-settings",
@@ -6135,7 +6140,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
@@ -6162,7 +6167,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-env-ignored-var": [
@@ -6174,7 +6179,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/chrome",
@@ -6186,14 +6191,14 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-env-prompt-caching-off": [
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
       "heading": "How Claude Code uses prompt caching",
-      "hash": "7780878924b899f7804e0e7949f02677133ce65b3cafb3edcb16016868f27888"
+      "hash": "ddd685c15f702740eeda15deb475094f2e5f917d4aecd1160b8bf53d8c7f855e"
     },
     {
       "url": "https://code.claude.com/docs/en/prompt-caching",
@@ -6203,7 +6208,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-env-routing": [
@@ -6225,7 +6230,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
@@ -6242,7 +6247,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-env-shadowed": [
@@ -6259,7 +6264,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
@@ -6291,7 +6296,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/tools-reference",
@@ -6760,12 +6765,12 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
+      "hash": "ae17632873098d262f300640356d2cca98ad013221febde0e4c014c181ff5d27"
     },
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-model-list": [
@@ -6829,7 +6834,7 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
+      "hash": "ae17632873098d262f300640356d2cca98ad013221febde0e4c014c181ff5d27"
     },
     {
       "url": "https://code.claude.com/docs/en/model-config",
@@ -6881,7 +6886,7 @@
     {
       "url": "https://code.claude.com/docs/en/model-config",
       "heading": "Model aliases",
-      "hash": "4d16461339a094c42c5f1f90e43795c23cecca5506cbd65118db6f9bad181209"
+      "hash": "ae17632873098d262f300640356d2cca98ad013221febde0e4c014c181ff5d27"
     },
     {
       "url": "https://code.claude.com/docs/en/errors",
@@ -6926,7 +6931,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     }
   ],
   "settings-nested-project-file": [
@@ -6955,12 +6960,12 @@
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Change your output style",
-      "hash": "88192e7d4ce232d6f09412dfd5ff4313faec32488410b0fb15a7fdd531c092f5"
+      "hash": "384cc3e87b827105c7c0842b4aaecc87a2c52b6b1597b77079b64c4b56a1eb5f"
     },
     {
       "url": "https://code.claude.com/docs/en/output-styles",
       "heading": "Create a custom output style",
-      "hash": "2fff776098fc36625065fd1e95d59d21f809054df2e84fbefb15a443abc10225"
+      "hash": "7fb4f4a4f1b4495fe0fa7798d5e9f0efaee6c709791dde775f80ab959e004d71"
     }
   ],
   "settings-plugin-suggestion-marketplaces-source": [
@@ -7659,7 +7664,7 @@
     {
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
-      "hash": "8c6887b4cb4f2fe009406536fd651a11be143ab2f74e5b80208b688634bea9ce"
+      "hash": "df124d04e847812005e2baf4d38573dde82651be186aa8a5a448a26e42e26572"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",

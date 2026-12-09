@@ -12,7 +12,7 @@ generated:
 
 # claude/hooks-matcher-never-matches
 
-📝 Use a matcher value that a tool hook can match.
+📝 Use a matcher value that a hook can match.
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
