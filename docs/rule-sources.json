@@ -1138,6 +1138,10 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Hooks in skills and agents",
       "hash": "74794dddff0e944210b2cb7d670c72276c79d95c2c1ee2e8c175f59e383075a0"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand"
     }
   ],
   "hooks-exec-form-command-spaces": [
@@ -1237,6 +1241,10 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Response schema",
       "hash": "c418e0d1421c4aab87e5d83b8c19822429a22837611bdd15d0ad066b96f1157c"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand"
     }
   ],
   "hooks-http-env-allowlist": [
@@ -1307,6 +1315,10 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
       "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand"
     }
   ],
   "hooks-matcher-deprecated-value": [
@@ -1592,6 +1604,10 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "ConfigChange decision control",
       "hash": "3069f9e641299c92c0df629771169a39c9e38dd74cba952eec342d9cada8a444"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand decision control"
     }
   ],
   "hooks-output-size": [

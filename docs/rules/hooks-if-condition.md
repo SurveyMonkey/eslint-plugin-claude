@@ -12,7 +12,7 @@ generated:
 
 # claude/hooks-if-condition
 
-📝 Write the if field of a hook as one permission rule on a tool event.
+📝 Write the if field of a hook as one permission rule on an event that reads it.
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
