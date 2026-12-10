@@ -108,12 +108,12 @@ The rule makes no report in these cases:
 
 A pattern in parentheses goes after `Bash`, `PowerShell`, `Monitor`, `Read`, `Edit`, `Write`, `NotebookEdit`,
 `Grep` or `Glob`. "For other tools, use the tool's full name alone and check the input in your script."[^guide]
-The rule reports a pattern on any other built-in tool or full MCP tool name, such as `WebFetch(domain:x)`,
-`LSP(x)`, `Agent(Explore)`, `Skill(deploy)` or `mcp__github__get_issue(x)`. A permission rule can give a pattern
-for `WebFetch`, `Agent` and `Skill`,[^syntax] but the hooks guide does not list them for `if`. The docs do not say
-what Claude Code does with such a pattern, so the message does not say that the hook never runs. The rule makes
-no report for the full name alone, such as `WebFetch`, and none for a tool that it does not know. When the
-matcher never selects the tool, the rule reports that fault only.
+The rule reports a pattern on any other built-in tool or full MCP tool name. Examples are
+`WebFetch(domain:x)`, `LSP(x)`, `Agent(Explore)`, `Skill(deploy)`, `WebFetch(*)` and `mcp__github__get_issue(x)`.
+A permission rule has the form `Tool(specifier)` for any tool,[^syntax] but the hooks guide lists only these nine
+tools for `if`. The docs do not say what Claude Code does with another pattern. So the message does not say that
+the hook never runs. The rule makes no report for the full name alone, such as `WebFetch`. It makes none for a
+tool that it does not know. When the matcher never selects the tool, the rule reports that fault only.
 
 The rule reads the same files as [`hooks-config-schema`](hooks-config-schema.md). It reads no hidden file in
 `managed-settings.d/`, no plugin agent, and no `hooks.json` that Claude Code does not read.

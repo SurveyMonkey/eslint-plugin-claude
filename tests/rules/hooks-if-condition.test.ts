@@ -171,6 +171,12 @@ describe(`${name}: the grammar of the rule`, () => {
       expect(run('PreToolUse', condition), condition).toEqual([])
     }
   })
+
+  // A `param:value` specifier parses. The hooks guide gives no pattern for `WebFetch` in `if`, so the
+  // only report is that one.
+  it('parses a param:value specifier, and reports only the pattern on WebFetch', () => {
+    expect(run('PreToolUse', 'WebFetch(domain:example.com)')).toEqual(['patternTool'])
+  })
 })
 
 describe(`${name}: one rule only`, () => {
@@ -356,6 +362,7 @@ describe(`${name}: a pattern on a tool outside the list of the hooks guide`, () 
       'Agent(Explore)',
       'Skill(deploy)',
       'WebSearch()',
+      'WebFetch(*)',
     ]) {
       expect(run('PreToolUse', condition), condition).toEqual(['patternTool'])
     }
