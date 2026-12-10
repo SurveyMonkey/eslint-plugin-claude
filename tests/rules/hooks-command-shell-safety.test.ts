@@ -646,8 +646,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
 
   it(`keeps the \${...} count of each substitution level apart`, () => {
     // The bash output in this test and the next three is with `CLAUDE_PROJECT_DIR` unset. Claude
-    // Code sets it, but the rule reads only the text. bash 5.3 prints `} #`. The `}` in the inner substitution or in backticks does not end the
-    // expansion, so the `#` starts no comment, and `$F` is out of the quotes.
+    // Code sets it, but the rule reads only the text. bash 5.3 prints `} #`. The `}` in the
+    // inner substitution or in backticks does not end the expansion, so the `#` starts no
+    // comment, and `$F` is out of the quotes.
     expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(echo }) #})" $F`)).toEqual(['unquoted'])
     expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`echo }\` #})" $F`)).toEqual(['unquoted'])
     // bash 5.3 prints `y`. In the inner substitution, the `#` starts a comment.
