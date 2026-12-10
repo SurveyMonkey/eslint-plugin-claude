@@ -53,7 +53,7 @@ plugin, and so can a managed file. That is the reason the rule is `off` in `reco
 - The file is a managed file. It applies to every project on a machine, and not to one project.
 
 A marketplace plugin with no entry at any scope stays off, so the rule reports it.[^enabled] The rule cannot see a plugin that Claude Code loads another way, such as with `--plugin-dir`.
-The rule cannot read the manifest. A project server in `.mcp.json` with a name that starts with `plugin_` is not read here either.
+A project server in `.mcp.json` with a name that starts with `plugin_` is not read here.
 
 The rule does not read the plugin itself, so it does not check the server name inside the plugin. The files of a plugin that
 comes from a marketplace are out of the repository (ADR 001, Decision 14).
