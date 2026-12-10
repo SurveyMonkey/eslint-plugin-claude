@@ -1,7 +1,7 @@
-// A tool-event matcher is case-sensitive, and some values never reach a hook:
-// `EndConversation` on `PreToolUse`, `PostToolUse` and `PermissionRequest`, and the advisor tool
-// (docs/rules/hooks-matcher-never-matches.md). A `web-fetch` matcher on `SubagentStart` or
-// `SubagentStop` never fires outside managed settings. The rule reports a value that can never match.
+// A tool-event matcher is case-sensitive. `EndConversation` never matches on `PreToolUse`,
+// `PostToolUse` or `PermissionRequest`, and the advisor tool never matches. A `web-fetch` matcher
+// on `SubagentStart` or `SubagentStop` never fires outside managed settings
+// (docs/rules/hooks-matcher-never-matches.md). The rule reports a value that can never match.
 import type { Rule } from 'eslint'
 import { TOOL_EVENTS } from '../data/hook-events.ts'
 import { TOOL_NAMES } from '../data/tool-names.ts'
@@ -15,9 +15,9 @@ const name = 'hooks-matcher-never-matches' as const
 const END_CONVERSATION = 'EndConversation'
 const SKIPS_END_CONVERSATION = ['PreToolUse', 'PostToolUse', 'PermissionRequest']
 
-/** The built-in subagent for which only the hooks in managed settings run. */
+/** The built-in subagent whose `SubagentStart` and `SubagentStop` hooks run only from managed settings. */
 const WEB_FETCH = 'web-fetch'
-/** The events of those hooks. */
+/** The events whose hooks run for `web-fetch` only from managed settings. */
 const SUBAGENT_EVENTS = ['SubagentStart', 'SubagentStop']
 
 /** The tool name that `segment` is a case variant of, or undefined. */
@@ -42,7 +42,7 @@ const rule: Rule.RuleModule = {
       advisor:
         'The advisor tool has no name that a hook matcher can use, so "{{segment}}" never matches.',
       webFetchSubagent:
-        'Only the hooks in managed settings run for the web-fetch subagent, so a {{event}} hook for "web-fetch" never runs here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
+        'Claude Code runs a {{event}} hook for the web-fetch subagent only from managed settings, so "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
     },
   },
   create(context) {

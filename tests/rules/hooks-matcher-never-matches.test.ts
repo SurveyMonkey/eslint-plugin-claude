@@ -3,6 +3,8 @@
 // https://code.claude.com/docs/en/debug-your-config#check-common-causes
 // https://code.claude.com/docs/en/hooks#pretooluse
 // https://code.claude.com/docs/en/tools-reference#check-which-tools-are-available
+// The web-fetch case is in the tools reference:
+// https://code.claude.com/docs/en/tools-reference#rules-hooks-and-claude-md-with-the-web-fetch-subagent
 import { describe, expect, it } from 'vitest'
 import { TOOL_EVENTS } from '../../src/data/hook-events.ts'
 import { TOOL_NAMES } from '../../src/data/tool-names.ts'
@@ -135,7 +137,7 @@ describe(`${name}: Advisor`, () => {
 
 describe(`${name}: the web-fetch subagent`, () => {
   const MESSAGE =
-    'Only the hooks in managed settings run for the web-fetch subagent, so a {{event}} hook for "web-fetch" never runs here. Use a PreToolUse or PostToolUse hook that matches WebFetch.'
+    'Claude Code runs a {{event}} hook for the web-fetch subagent only from managed settings, so "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.'
   const expected = (event: string) => MESSAGE.replace('{{event}}', event)
   const yaml = (event: string, matcher: string) =>
     frontmatter(
@@ -171,6 +173,18 @@ describe(`${name}: the web-fetch subagent`, () => {
     ])
   })
 
+  it('reads the groups after a group with no matcher', () => {
+    // A group with no matcher matches every agent, so it is the usual first group.
+    const value = {
+      SubagentStart: [{ hooks: [command()] }, { matcher: 'web-fetch', hooks: [command()] }],
+      PreToolUse: [{ matcher: 'bash', hooks: [command()] }],
+    }
+    expect(jsonIds(name, settings(value), FILES.project)).toEqual([
+      'webFetchSubagent',
+      'caseVariant',
+    ])
+  })
+
   it('reports at the matcher value', () => {
     const text =
       '{\n  "hooks": {\n    "SubagentStart": [{"matcher": "web-fetch", "hooks": []}]\n  }\n}'
@@ -178,12 +192,16 @@ describe(`${name}: the web-fetch subagent`, () => {
     expect(found.map(({ line, column }) => [line, column])).toEqual([[3, 35]])
   })
 
-  it('reports it in a skill whose folder has the name of the managed drop-in folder', () => {
+  it('reports it in a skill or an agent whose folder has the name of the managed drop-in folder', () => {
     // Only a settings file can be managed settings.
-    const file = '/repo/.claude/skills/managed-settings.d/SKILL.md'
-    expect(markdownIds(name, yaml('SubagentStart', 'web-fetch'), file)).toEqual([
-      'webFetchSubagent',
-    ])
+    for (const file of [
+      '/repo/.claude/skills/managed-settings.d/SKILL.md',
+      '/repo/.claude/agents/managed-settings.d/a.md',
+    ]) {
+      expect(markdownIds(name, yaml('SubagentStart', 'web-fetch'), file), file).toEqual([
+        'webFetchSubagent',
+      ])
+    }
   })
 
   it('reports it in a local settings file and in a plugin hooks.json', () => {
@@ -232,7 +250,7 @@ describe(`${name}: the web-fetch subagent`, () => {
     }
   })
 
-  it('leaves the tool-event messages as they are', () => {
+  it('keeps the tool-event checks off the subagent events', () => {
     expect(ids('PreToolUse', 'web-fetch')).toEqual([])
     expect(ids('PreToolUse', 'bash')).toEqual(['caseVariant'])
     expect(ids('SubagentStart', 'bash')).toEqual([])

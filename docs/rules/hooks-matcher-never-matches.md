@@ -39,10 +39,10 @@ and `,`.[^patterns] It reports at the `matcher` value, once for each value that 
 - **The advisor tool, in any case.** It is a server tool that the API runs. It has no name that a hook matcher can
   use.[^tools]
 - **A `web-fetch` matcher on `SubagentStart` or `SubagentStop`, outside managed settings.** For the `web-fetch`
-  subagent, only the hooks in managed settings run.[^webfetch] The rule reports an exact-match matcher that holds
-  the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other file. The message names the
-  fix: a `PreToolUse` or `PostToolUse` hook that matches `WebFetch`. The rule makes no report for the same matcher in `managed-settings.json` or
-  `managed-settings.d/*.json`.
+  subagent, only the `SubagentStart` and `SubagentStop` hooks in managed settings run.[^webfetch] The rule reports
+  an exact-match matcher that holds the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other
+  file. The message names the fix: a `PreToolUse` or `PostToolUse` hook that matches `WebFetch`. The rule makes no
+  report for the same matcher in `managed-settings.json` or `managed-settings.d/*.json`.
 
 The rule makes no report for a regular expression, for `*`, or for an empty matcher. It makes no report
 for any other value that is no case variant of a built-in tool, such as `Foo`. An MCP tool or a plugin tool can
