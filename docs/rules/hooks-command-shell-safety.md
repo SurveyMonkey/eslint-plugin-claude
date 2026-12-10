@@ -66,11 +66,10 @@ the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 - The reader that finds the `}` of a `"${ cmd; }"` reads 101 levels of `"${ `. At level 102, it stops.
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
-the second and third limits, this text is usually the rest of the command. So the rule counts each variable and
-parameter in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`, `${1:-x}`) as out of quotes, and
-reports the first one. It also counts the result of each `${| cmd; }` in that rest. bash
-reads the deeper levels. In probes, bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of
-`"$(`, and split an unquoted `$X`.
+the second and third limits, this text is usually the rest of the command. So the rule counts each variable,
+parameter and `${| cmd; }` result in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`, `${1:-x}`,
+`${| cmd; }`) as out of quotes, and reports the first one. bash reads the deeper levels. In probes,
+bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of `"$(`, and split an unquoted `$X`.
 
 This gives a known false positive. Past a limit, the rule also counts a variable in quotes, such as
 `"$X"` or `'$X'`. It also counts one in an assignment, a `[[ ]]` test or a comment. After `rm` with a

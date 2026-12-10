@@ -117,7 +117,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       const end = closingParen(text, i + 1)
       if (nesting >= MAX_NESTING || (end === text.length && nestsTooDeep(text, i + 1))) {
         // The scan cannot find the quotes past a limit. bash reads the deeper levels. So each
-        // variable and parameter in the rest counts as out of quotes, also one in quotes.
+        // variable, parameter and `${| cmd; }` result in the rest counts as out of quotes, also
+        // one in quotes.
         append(names, parametersIn(text.slice(i + 2)))
         break
       }
