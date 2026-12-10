@@ -42,7 +42,7 @@ The cut probably applies to the rendered content, because the rendered content e
 conversation.[^lifecycle] Arguments and the output of injected commands change the rendered
 content. So the count is an estimate, and the real token count depends on the text.
 
-Compaction also caps all re-attached skills at 25,000 tokens in total. It drops the oldest first.[^compaction]
+Compaction also caps all re-attached skills at 25,000 tokens in total.[^lifecycle] It drops the oldest first.[^compaction]
 A body within the limit does not always survive compaction.
 
 The rule checks a `SKILL.md` in a project and in a plugin, and a command file. The rule is silent
