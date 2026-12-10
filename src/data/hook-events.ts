@@ -4,7 +4,8 @@ import type { HandlerType } from '../hooks-config.ts'
 // "Hook lifecycle" (https://code.claude.com/docs/en/hooks#hook-lifecycle),
 // checked on Claude Code 2.1.332 on 2026-12-09. Review this list on or before
 // 2027-06-09. This date is separate from the `stale_after` date of
-// docs/rules-inventory.md, because only this list was checked again. A team
+// docs/rules-inventory.md. The lists of this file were checked again, and
+// the inventory was not. A team
 // on a newer release can add a name with the `additionalEvents` option of
 // `hooks-event-name-known`. `PreSkillShellCommand`
 // requires Claude Code v2.1.332 or later

@@ -30,7 +30,7 @@ expression, and Claude Code tests it without anchors. The matcher `*`, an empty 
 matcher mean match-all. The rule reads the `matcher` of each group and reports at its value. It reports
 these faults.
 
-### `Tool(specifier)` on a tool event
+### `Tool(specifier)` in a matcher that selects a tool
 
 A hook matcher holds a bare tool name, not the form `Bash(rm *)`.[^tools] The form has a parenthesis, so
 Claude Code reads it as a regular expression with a group. Such a matcher does not select the call that
