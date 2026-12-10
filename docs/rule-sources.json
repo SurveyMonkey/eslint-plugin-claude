@@ -1007,7 +1007,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "HTTP hook fields",
-      "hash": "50dbc0659b2206d6630cb989951dea4df60714fa17585bab527d322a7ee8485f"
+      "hash": "9333304748fd5f8570a866f37e6f16eb12c5002d6265ff9901a70005341d30a8"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
@@ -1243,7 +1243,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "HTTP hook fields",
-      "hash": "50dbc0659b2206d6630cb989951dea4df60714fa17585bab527d322a7ee8485f"
+      "hash": "9333304748fd5f8570a866f37e6f16eb12c5002d6265ff9901a70005341d30a8"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -1255,7 +1255,7 @@
     {
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "HTTP hook fields",
-      "hash": "50dbc0659b2206d6630cb989951dea4df60714fa17585bab527d322a7ee8485f"
+      "hash": "9333304748fd5f8570a866f37e6f16eb12c5002d6265ff9901a70005341d30a8"
     }
   ],
   "hooks-if-condition": [
