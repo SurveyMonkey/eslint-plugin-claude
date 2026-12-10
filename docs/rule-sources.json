@@ -1286,6 +1286,16 @@
       "url": "https://code.claude.com/docs/en/tools-reference",
       "heading": "Configure tools with permission rules and hooks",
       "hash": "87827aa71403169e4e7a158a7da77b585e6a6e3d6f102cb8b288b20612c227fa"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "Matcher patterns",
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-if-dir-glob-depth": [
