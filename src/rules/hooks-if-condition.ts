@@ -7,7 +7,14 @@ import type { Rule } from 'eslint'
 import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
 import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, HOOKS_TARGET, handlersOf, hooksListener, memberOf } from '../hooks-config.ts'
+import {
+  exactValues,
+  HOOKS_TARGET,
+  handlersOf,
+  hooksListener,
+  memberOf,
+  quotedList,
+} from '../hooks-config.ts'
 import { type ParseFailureReason, parsePermissionRule } from '../permission-rule.ts'
 
 const name = 'hooks-if-condition' as const
@@ -89,7 +96,7 @@ const rule: Rule.RuleModule = {
       toolNotMatched:
         'The matcher "{{matcher}}" never selects the tool "{{tool}}" of this "if" rule, so the hook never runs.',
       eventTool:
-        'Claude Code sends only "Bash" and "PowerShell" on PreSkillShellCommand. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
+        'Claude Code sends only {{tools}} on {{event}}. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
       ...parseMessages,
     },
   },
@@ -127,7 +134,11 @@ const rule: Rule.RuleModule = {
         // the tools that run an injected command. A rule for another tool never matches there.
         const sent = MATCHER_VALUES.get(event)
         if (known && sent !== undefined && !sent.includes(tool)) {
-          context.report({ loc, messageId: 'eventTool', data: { tool } })
+          context.report({
+            loc,
+            messageId: 'eventTool',
+            data: { tools: quotedList(sent), event, tool },
+          })
           continue
         }
         if (matcher !== undefined && known) {

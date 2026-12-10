@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-if-condition, which reports a hook handler if field that is on an event that does not read it, that holds more than one permission rule, that is not a valid permission rule, or that names a tool the matcher of its group never selects.
+description: The ESLint rule claude/hooks-if-condition, which reports a hook handler if field that is on an event that does not read it, that holds more than one permission rule, that is not a valid permission rule, or that names a tool the matcher of its group never selects or that PreSkillShellCommand never sends.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
