@@ -31,6 +31,12 @@ memory is off, `memory` has no effect, and the rule reports a grant that Claude 
 make. The rule reports the `tools` value in this case: `memory` is `user`, `project` or `local`, and the list
 leaves out `Write`, `Edit`, or both. The report names the tools that the list leaves out.
 
+To remove one of these tools, list it in `disallowedTools`.[^memory] The rule leaves out of its
+report each of `Write` and `Edit` that `disallowedTools` lists. With both listed, it gives no
+report. `disallowedTools` is a string or a list. A specifier removes the whole tool, so
+`Write(src/**)` counts as `Write`. If `disallowedTools` is neither a string nor a list of strings,
+the rule reads `tools` alone.
+
 A specifier does not change the tool name: `Write(docs/**)` counts as `Write`. The rule is silent
 when `tools` is absent or has no value, because the agent then inherits each tool. An empty list
 `[]` is a report. It is also silent when
