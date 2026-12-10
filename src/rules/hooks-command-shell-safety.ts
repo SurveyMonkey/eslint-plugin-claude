@@ -67,7 +67,8 @@ function append(into: string[], from: readonly string[]): void {
  *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. It scans the inside of a substitution or a
  *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
  *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
- *  form as plain text at the same level. In a backtick pair, a comment ends at the
+ *  form as plain text at the same level. There, bash splits the result of `${| cmd; }`, so the
+ *  scan adds the name `{| cmd; }` for it. In a backtick pair, a comment ends at the
  *  closing backtick. A `#` starts a comment only at the start of a word, and not in a
  *  `${...}` expansion. As in `closingParen`, each parenthesis level has its own count of open `${`
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.

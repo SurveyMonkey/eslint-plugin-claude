@@ -330,9 +330,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // A `#` after a blank in it starts a comment, so the `)` on the next line ends the outer one.
     expect(line(`echo "$(echo \${ a # it')\n})" $F`)).toEqual(['unquoted'])
     expect(line(`F=$(jq -r .x); echo \${| rm -rf $F; }`)).toEqual(['destructive'])
-    // A `|`, a tab and a new line after `${` also open a substitution of commands.
+    // A `|`, a tab and a new line after `${` also open a substitution of commands. The value of an
+    // assignment does not split, so only `$F` can give the report.
     for (const blank of ['| ', '\t', '\n']) {
-      expect(line(`echo "$(echo \${${blank}a # it')\n})" $F`), JSON.stringify(blank)).toEqual([
+      expect(line(`echo "$(x=\${${blank}a # it')\n})" $F`), JSON.stringify(blank)).toEqual([
         'unquoted',
       ])
     }
@@ -544,7 +545,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A comment holds the `}`, and ends at the new line.
       `echo "\${ echo a # }\necho $X; }"`,
       `echo "\${ echo a|# }\ncat; echo $X; }"`,
-      `echo "\${ echo \${| true # }\n}; echo $X; }"`,
+      `echo "\${ x=\${| true # }\n}; echo $X; }"`,
       // bash 5.3.9 also reads a `#` after a redirect as a comment. The redirect has no target, so
       // bash gives a syntax error. The other readers read that `#` as a comment too (ruling 11 on
       // #336).
@@ -769,7 +770,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `A=\${b:-x #y} true; echo $F`,
       // A blank or a `|` after `\${` starts a substitution of commands, so the `#` starts a
       // comment. The new line ends it.
-      `echo \${| true #'\n}; echo $F`,
+      // The value of an assignment does not split, so the `${|` gives no report.
+      `x=\${| true #'\n}; echo $F`,
       `echo \${ true #'\n}; echo $F`,
       `echo \${\ttrue #'\n}; echo $F`,
       // A comment ends at the new line, and the next line starts a word.
