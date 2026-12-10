@@ -38,6 +38,18 @@ describe(`${name}: the Tool(specifier) form`, () => {
     )
   })
 
+  // "Matcher patterns": "`PreSkillShellCommand` | tool that runs the command | `Bash`, `PowerShell`".
+  // A matcher with a parenthesis is a regular expression, and `Bash(rm *)` does not match `Bash`.
+  it('reports it on PreSkillShellCommand, where the matcher selects a tool', () => {
+    expect(ids('PreSkillShellCommand', 'Bash(rm *)')).toEqual(['toolSpec'])
+    expect(ids('PreSkillShellCommand', 'PowerShell(Remove-Item *)')).toEqual(['toolSpec'])
+    expect(ids('PreSkillShellCommand', 'Bash|PowerShell')).toEqual([])
+  })
+
+  it('does not read the form on an event whose matcher selects no tool', () => {
+    expect(ids('SubagentStart', 'Bash(rm *)')).toEqual([])
+  })
+
   it('reports other shapes of the form', () => {
     for (const matcher of [
       'Read(~/secrets/**)',

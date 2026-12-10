@@ -4,9 +4,11 @@
 // change. A repository file does not say which version runs it. So the rule reports only with the option `minVersion` at
 // v2.1.214 or later, and nothing when it is unset.
 // `hooks-if-condition` owns an `if` that is no rule, and an `if` on an event where Claude Code does not
-// read it.
+// read it. The rule reads the tool events only. Claude Code also reads `if` on `PreSkillShellCommand`,
+// but only `Bash` and `PowerShell` run there, so no file tool rule matches. `hooks-if-condition`
+// reports that.
 import type { Rule } from 'eslint'
-import { IF_EVENTS } from '../data/hook-events.ts'
+import { TOOL_EVENTS } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
 import { HOOKS_TARGET, handlersOf, hooksListener, memberOf } from '../hooks-config.ts'
 import { isBelow } from '../min-version.ts'
@@ -63,7 +65,7 @@ const rule: Rule.RuleModule = {
     return hooksListener(context, (source) => {
       for (const { event, handler } of handlersOf(source)) {
         const node = memberOf(handler, 'if')?.value
-        if (node?.kind !== 'string' || !IF_EVENTS.includes(event)) {
+        if (node?.kind !== 'string' || !TOOL_EVENTS.includes(event)) {
           continue
         }
         const parsed = parsePermissionRule(node.value)

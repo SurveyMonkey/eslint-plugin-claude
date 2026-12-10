@@ -1,9 +1,10 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser of `src/permission-rule.ts`,
-// the one parser of the permission rule grammar. The tool of the rule must be one that the matcher of
-// the group selects. `hooks-config-schema` reports an `if` that is not a string.
+// events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser
+// of `src/permission-rule.ts`, the one parser of the permission rule grammar. The tool of the rule must
+// be one that the matcher of the group selects, and on `PreSkillShellCommand` one that runs an
+// injected command. `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
-import { HOOK_EVENTS, IF_EVENTS } from '../data/hook-events.ts'
+import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
 import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
 import { exactValues, HOOKS_TARGET, handlersOf, hooksListener, memberOf } from '../hooks-config.ts'
@@ -87,6 +88,8 @@ const rule: Rule.RuleModule = {
         'The "if" field holds one permission rule. Use one handler for each rule, not "{{operator}}".',
       toolNotMatched:
         'The matcher "{{matcher}}" never selects the tool "{{tool}}" of this "if" rule, so the hook never runs.',
+      eventTool:
+        'Claude Code sends only "Bash" and "PowerShell" on PreSkillShellCommand. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
       ...parseMessages,
     },
   },
@@ -120,6 +123,13 @@ const rule: Rule.RuleModule = {
         const { tool } = parsed
         // A built-in tool, or a full MCP tool name. `mcp__server` is the rule of a whole server.
         const known = TOOL_NAMES.includes(tool) || (isFullMcpName(tool) && !tool.includes('*'))
+        // Of the events that read `if`, only `PreSkillShellCommand` has a fixed set of matcher values:
+        // the tools that run an injected command. A rule for another tool never matches there.
+        const sent = MATCHER_VALUES.get(event)
+        if (known && sent !== undefined && !sent.includes(tool)) {
+          context.report({ loc, messageId: 'eventTool', data: { tool } })
+          continue
+        }
         if (matcher !== undefined && known) {
           const family = FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]
           if (!selects(matcher, family)) {

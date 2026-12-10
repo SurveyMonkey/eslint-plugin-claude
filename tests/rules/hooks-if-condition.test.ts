@@ -1,6 +1,6 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events and `PreSkillShellCommand` only. The docs are the hooks reference, "Common fields" and "How a hook resolves", and the
-// tools reference, "Configure tools with permission rules and hooks".
+// events and `PreSkillShellCommand` only. The docs are the hooks reference, "Common fields" and "How a
+// hook resolves", and the tools reference, "Configure tools with permission rules and hooks".
 import { describe, expect, it } from 'vitest'
 import { HOOK_EVENTS, NO_MATCHER_EVENTS, TOOL_EVENTS } from '../../src/data/hook-events.ts'
 import {
@@ -58,6 +58,26 @@ describe(`${name}: the event`, () => {
       'toolNotMatched',
     ])
     expect(run('PreSkillShellCommand', 'Bash(a) && Bash(b)', 'Bash')).toEqual(['multiple'])
+  })
+
+  // "PreSkillShellCommand input": "`tool_name` | The tool that runs the command, `Bash` or
+  // `PowerShell`". "Matcher patterns": `Bash` also matches Monitor commands "on `PreToolUse` and
+  // `PermissionRequest`" only.
+  it('reports an if on PreSkillShellCommand for a tool other than Bash and PowerShell', () => {
+    expect(run('PreSkillShellCommand', 'Edit(*.ts)')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Read(./.env)', '*')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Monitor(tail *)', 'Bash')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'mcp__s__t')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Edit(*.ts)', 'Bash')).toEqual(['eventTool'])
+    expect(message('PreSkillShellCommand', 'Edit(*.ts)')).toBe(
+      'Claude Code sends only "Bash" and "PowerShell" on PreSkillShellCommand. The "if" rule for "Edit" never matches, so the hook never runs.',
+    )
+  })
+
+  it('is silent for a tool that it does not know on PreSkillShellCommand, and for Monitor on PreToolUse', () => {
+    expect(run('PreSkillShellCommand', 'Bogus(x)')).toEqual([])
+    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash')).toEqual([])
+    expect(run('PreToolUse', 'Edit(*.ts)')).toEqual([])
   })
 
   it('reports only the event when the rule is also wrong', () => {
