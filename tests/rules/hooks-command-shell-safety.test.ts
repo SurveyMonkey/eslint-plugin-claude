@@ -976,6 +976,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(variables(deep(`$(true) \${@}`))).toEqual(['$@'])
     expect(variables(deep(`$(true) \${10}`))).toEqual(['$10'])
     expect(variables(deep(`\`true\` \${*}`))).toEqual(['$*'])
+    // Past the limit, the rule also counts a quoted brace form that has an operator (#1153).
+    expect(variables(deep(`$(true) "\${1:-x}"`))).toEqual(['$1'])
   })
 
   it('counts each parameter in the rest of the level past 100 levels, and only there', () => {
