@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-never-matches, which reports a tool-event matcher value that can never match, such as a lowercase tool name like bash, EndConversation on PreToolUse, PostToolUse or PermissionRequest, the advisor tool, or web-fetch on SubagentStart or SubagentStop outside managed settings.
+description: The ESLint rule claude/hooks-matcher-never-matches, which reports a hook matcher value that can never match, such as a lowercase tool name like bash, EndConversation on PreToolUse, PostToolUse or PermissionRequest, the advisor tool, or web-fetch on SubagentStart or SubagentStop outside managed settings.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -38,9 +38,9 @@ and `,`.[^patterns] It reports at the `matcher` value, once for each value that 
   A case variant such as `endconversation` gets this report too, because a fix of the case alone still never matches.
 - **The advisor tool, in any case.** It is a server tool that the API runs. It has no name that a hook matcher can
   use.[^tools]
-- **A `web-fetch` matcher on `SubagentStart` and `SubagentStop`, outside managed settings.** For the `web-fetch`
-  subagent, only the hooks in managed settings run.[^webfetch] The rule reports a matcher that is exactly
-  `web-fetch` in any other file. The message names the fix: a `PreToolUse` or `PostToolUse` hook that matches
+- **A `web-fetch` matcher on `SubagentStart` or `SubagentStop`, outside managed settings.** For the `web-fetch`
+  subagent, only the hooks in managed settings run.[^webfetch] The rule reports an exact-match matcher that holds
+  the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other file. The message names the fix: a `PreToolUse` or `PostToolUse` hook that matches
   `WebFetch`. The rule makes no report for the same matcher in `managed-settings.json` or
   `managed-settings.d/*.json`.
 

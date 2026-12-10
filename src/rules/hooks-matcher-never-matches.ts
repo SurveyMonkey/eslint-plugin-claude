@@ -1,4 +1,4 @@
-// A tool-event matcher is case-sensitive, and two more values never reach a hook:
+// A tool-event matcher is case-sensitive, and some values never reach a hook:
 // `EndConversation` on `PreToolUse`, `PostToolUse` and `PermissionRequest`, and the advisor tool
 // (docs/rules/hooks-matcher-never-matches.md). A `web-fetch` matcher on `SubagentStart` or
 // `SubagentStop` never fires outside managed settings. The rule reports a value that can never match.
@@ -15,8 +15,9 @@ const name = 'hooks-matcher-never-matches' as const
 const END_CONVERSATION = 'EndConversation'
 const SKIPS_END_CONVERSATION = ['PreToolUse', 'PostToolUse', 'PermissionRequest']
 
-/** The built-in subagent for which only the hooks in managed settings run, and the events that it affects. */
+/** The built-in subagent for which only the hooks in managed settings run. */
 const WEB_FETCH = 'web-fetch'
+/** The events of those hooks. */
 const SUBAGENT_EVENTS = ['SubagentStart', 'SubagentStop']
 
 /** The tool name that `segment` is a case variant of, or undefined. */
@@ -41,7 +42,7 @@ const rule: Rule.RuleModule = {
       advisor:
         'The advisor tool has no name that a hook matcher can use, so "{{segment}}" never matches.',
       webFetchSubagent:
-        'Only the hooks in managed settings run for the web-fetch subagent, so the {{event}} matcher "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
+        'Only the hooks in managed settings run for the web-fetch subagent, so a {{event}} hook for "web-fetch" never runs here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
     },
   },
   create(context) {
@@ -52,7 +53,8 @@ const rule: Rule.RuleModule = {
           continue
         }
         if (SUBAGENT_EVENTS.includes(event)) {
-          if (!managed && matcher.value === WEB_FETCH) {
+          // A list of exact values can hold `web-fetch`. The rule does not read a regular expression.
+          if (!managed && exactValues(matcher.value, false)?.includes(WEB_FETCH)) {
             context.report({ loc: matcher.loc, messageId: 'webFetchSubagent', data: { event } })
           }
           continue
