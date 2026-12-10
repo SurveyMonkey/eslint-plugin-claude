@@ -63,13 +63,17 @@ reports it for a built-in tool or a full MCP tool name. A rule such as `mcp__mem
 the rule makes no report for it on a tool event.
 
 A file rule covers its own tool only. To cover `Edit` and `Write`, use two handlers, `Edit(*.ts)` and
-`Write(*.ts)`.[^guide] So `Edit(*.ts)` in a group with the matcher `Write` never runs. `Grep(...)` and `Glob(...)`
-match the `pattern` argument of their own tool, and `Read(...)` does not cover them.[^guide]
+`Write(*.ts)`.[^guide] So `Edit(*.ts)` in a group with the matcher `Write` never runs. The guide gives `Grep` and
+`Glob` their own item, which matches the `pattern` argument and not the file path of `Read`.[^guide] So the rule
+reads `Grep(...)`, `Glob(...)` and `Read(...)` each as a rule for its own tool.
 
 `Bash` and `Monitor` follow the Monitor rules of the hooks reference.[^monitor] A `Bash` matcher gives the hook a
 Bash call, and the hook does not run if its `if` names `Monitor`. So the rule reports `Monitor(tail *)` in a group
 with the matcher `Bash`. A matcher that includes `Monitor`, such as `Bash|Monitor`, gives the hook the Monitor
-call. There, an `if` that names `Monitor` or `Bash` runs, so the rule makes no report.
+call. There, an `if` that names `Monitor` or `Bash` runs, so the rule makes no report. The docs state the case
+of a matcher that includes `Monitor` for `PreToolUse` and `PermissionRequest` only. On the other tool events,
+the rule also reads a `Bash(...)` rule as a rule for `Bash` and `Monitor`. It makes no report there for a
+matcher that selects `Monitor`.
 
 On `PreSkillShellCommand`, only `Bash` and `PowerShell` run the commands that reach the hook.[^preskill] A rule
 for any other known tool never matches there, with any matcher or with no matcher. The rule reports it. It also
@@ -110,7 +114,7 @@ A pattern in parentheses goes after `Bash`, `PowerShell`, `Monitor`, `Read`, `Ed
 `Grep` or `Glob`. "For other tools, use the tool's full name alone and check the input in your script."[^guide]
 The rule reports a pattern on any other built-in tool or full MCP tool name. Examples are
 `WebFetch(domain:x)`, `LSP(x)`, `Agent(Explore)`, `Skill(deploy)`, `WebFetch(*)` and `mcp__github__get_issue(x)`.
-A permission rule has the form `Tool(specifier)` for any tool,[^syntax] but the hooks guide lists only these nine
+A permission rule has the form `Tool(specifier)` for any tool.[^syntax] But the hooks guide lists only these nine
 tools for `if`. The docs do not say what Claude Code does with another pattern. So the message does not say that
 the hook never runs. The rule makes no report for the full name alone, such as `WebFetch`. It makes none for a
 tool that it does not know. When the matcher never selects the tool, the rule reports that fault only.
