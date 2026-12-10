@@ -36,7 +36,7 @@ records the fix under 2.1.260. The live docs page of the changelog is too large 
 [changelog file](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md). So the rule checks this one form.
 
 The rule reports a `Read` or `Edit` specifier in `allow` with a `[` that has no `]` to close it. These are reports:
-`Edit(docs/[draft/**)`, `Read([)` and `Read([]a)`. The rule approves nothing.
+`Edit(docs/[draft/**)`, `Read([)` and `Read([]a)`. Claude Code approves nothing for such a rule.
 
 The docs name an unusable pattern as a fault only in an allow rule. So a `deny` or `ask` rule with such a pattern gets
 no report.
@@ -50,16 +50,16 @@ The rule is silent in these cases:
 - The bracket class is closed, as in `Edit(**/[Dd]ocs/**)`.
 - The tool is not `Read` or `Edit`. A `Cd` rule matches the whole path and does not use gitignore syntax.[^cd]
   A path rule for `Write` is for [`permissions-path-rule-tool`](permissions-path-rule-tool.md).
-- The rule is a parameter rule in `deny` or `ask`, as in `Read(offset:5)`.
-  [`permissions-param-rule`](permissions-param-rule.md) reads those. A name of one letter before a colon is a drive
-  letter, so the rule reads it as a path.
+- The rule is in `deny` or `ask`. A parameter rule, as in `Read(offset:5)`, is for
+  [`permissions-param-rule`](permissions-param-rule.md).
+- A name of one letter before a colon in `allow` is a drive letter, so the rule reads it as a path.
 
 ### One report for one fault
 
 - A string that does not parse is for [`permissions-rule-syntax`](permissions-rule-syntax.md).
 - A drive letter or a backslash separator is a different fault. [`permissions-windows-path`](permissions-windows-path.md)
   reports it. A rule with both faults gets one report from each rule.
-- A `!` rule with an unclosed `[` gets a report here. [`permissions-negation`](permissions-negation.md) reads the
+- A `!` rule in `allow` with an unclosed `[` gets a report here. [`permissions-negation`](permissions-negation.md) reads the
   position of a `!` rule, not its pattern.
 
 The rule reads the last of two keys of one name, as `JSON.parse` does. It skips an entry that is not a string.

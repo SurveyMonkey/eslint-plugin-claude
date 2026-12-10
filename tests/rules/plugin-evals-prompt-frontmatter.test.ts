@@ -1,4 +1,4 @@
-// The frontmatter of an eval `prompt.md` takes 13 fields, and an unknown key is an error. Three
+// The frontmatter of an eval `prompt.md` takes 14 fields, and an unknown key is an error. Three
 // number fields have limits, and the keys of `env` must match `EVAL_[A-Z0-9_]*` (plugin evals page,
 // "prompt.md frontmatter"). The trees are on disk, because the rule finds the plugin and the case
 // around the file. The files glob is in tests/configs.test.ts.

@@ -1,7 +1,7 @@
 // The permissions page, "Read and Edit": `Read` and `Edit` rules use gitignore pattern syntax.
-// "A deny or ask rule whose path isn't usable as a gitignore pattern still guards that exact
-// path. An allow rule with an unusable pattern doesn't approve anything."
-// https://code.claude.com/docs/en/permissions#read-and-edit
+// "Unusable patterns: an allow rule whose path isn't usable as a gitignore pattern doesn't
+// approve anything."
+// https://code.claude.com/docs/en/permissions#special-characters-and-negation
 import { describe, expect, it } from 'vitest'
 import { lintJson } from '../rule-tester.test-support.ts'
 
@@ -36,7 +36,7 @@ describe(`${name}: the reports`, () => {
     expect(message?.message).toContain('approves nothing')
   })
 
-  it('is silent for a deny or ask rule, which guards the exact path', () => {
+  it('is silent for a deny or ask rule', () => {
     // The docs name an unusable pattern as a fault only in an allow rule.
     for (const key of ['deny', 'ask'] as const) {
       expect(ids(list(key, 'Read(./secrets[1/**)', 'Edit(a[)')), key).toEqual([])
