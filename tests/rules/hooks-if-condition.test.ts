@@ -1,6 +1,7 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
 // events and `PreSkillShellCommand` only. The docs are the hooks reference, "Common fields" and "How a
-// hook resolves", and the tools reference, "Configure tools with permission rules and hooks".
+// hook resolves" and "Match Monitor commands", and the hooks guide, "Filter by tool name and arguments
+// with the `if` field".
 import { describe, expect, it } from 'vitest'
 import { HOOK_EVENTS, NO_MATCHER_EVENTS, TOOL_EVENTS } from '../../src/data/hook-events.ts'
 import {
@@ -95,9 +96,11 @@ describe(`${name}: the event`, () => {
     expect(run('PreToolUse', 'Bash(git *)', '^Monitor$')).toEqual([])
   })
 
+  // "Match Monitor commands": with a matcher that includes Monitor, "name Monitor, as in
+  // `Monitor(tail *)`".
   it('is silent for a tool that it does not know on PreSkillShellCommand, and for Monitor on PreToolUse', () => {
     expect(run('PreSkillShellCommand', 'Bogus(x)')).toEqual([])
-    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash')).toEqual([])
+    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash|Monitor')).toEqual([])
     expect(run('PreToolUse', 'Edit(*.ts)')).toEqual([])
   })
 
@@ -158,7 +161,7 @@ describe(`${name}: the grammar of the rule`, () => {
       'Edit(*.ts)',
       'Edit(**/src/**)',
       'Read(./Finance (2024)/**)',
-      'WebFetch(domain:example.com)',
+      'WebFetch',
       'mcp__memory__create_entities',
       'Bash(rm *)',
       'Bash(echo $(date) && ls -l)',
@@ -254,32 +257,50 @@ describe(`${name}: the matcher of the group`, () => {
     }
   })
 
-  it('reads each tool of each family', () => {
-    expect(run('PreToolUse', 'Write(*.ts)', 'Edit')).toEqual([])
-    expect(run('PreToolUse', 'NotebookEdit(x)', 'Write')).toEqual([])
-    expect(run('PreToolUse', 'Grep(x)', 'Read')).toEqual([])
-    expect(run('PreToolUse', 'Glob(x)', 'LSP')).toEqual([])
-    expect(run('PreToolUse', 'LSP(x)', 'Grep')).toEqual([])
-    expect(run('PreToolUse', 'Write(*.ts)', 'Read')).toEqual(['toolNotMatched'])
-  })
-
   it('reports toolNotMatched on each tool event', () => {
     for (const event of TOOL_EVENTS) {
       expect(run(event, 'Bash(rm *)', 'Edit'), event).toEqual(['toolNotMatched'])
     }
   })
 
-  it('reads a rule for one tool as a rule for the tools of its family', () => {
-    // `Bash` rules apply to Monitor, `Read` rules to Grep, Glob and LSP, `Edit` rules to Write and NotebookEdit.
+  // The hooks guide, "Filter by tool name and arguments with the `if` field": "To cover `Edit` and
+  // `Write`, use two handlers: `"Edit(*.ts)"` and `"Write(*.ts)"`". `Grep` and `Glob` match "the
+  // call's `pattern` argument", a separate item from the file path of `Read`.
+  it('reads a rule for a file tool as a rule for that tool alone', () => {
+    expect(run('PreToolUse', 'Edit(*.ts)', 'Write')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Write(*.ts)', 'Edit')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'NotebookEdit(x)', 'Write')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Grep(foo)', 'Read')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Read(./a)', 'Grep|Glob')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Glob(x)', 'Grep')).toEqual(['toolNotMatched'])
+    expect(message('PreToolUse', 'Edit(*.ts)', 'Write')).toBe(
+      'The matcher "Write" never selects the tool "Edit" of this "if" rule, so the hook never runs.',
+    )
+  })
+
+  it('is silent when the matcher selects the tool of a file rule', () => {
+    expect(run('PreToolUse', 'Edit(*.ts)', 'Edit|Write')).toEqual([])
+    expect(run('PreToolUse', 'Write(*.ts)', 'Edit|Write')).toEqual([])
+    for (const tool of ['Read', 'Edit', 'Write', 'NotebookEdit', 'Grep', 'Glob']) {
+      expect(run('PreToolUse', `${tool}(x)`, tool), tool).toEqual([])
+    }
+  })
+
+  // "Match Monitor commands": with a `Bash` matcher, "The hook doesn't run if its `if` names
+  // Monitor". With a matcher that includes Monitor, "If its `if` names Bash, the hook still gets the
+  // Monitor call's input".
+  it('reads a Monitor rule as a rule that a Bash matcher never runs', () => {
+    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash')).toEqual(['toolNotMatched'])
+    expect(run('PermissionRequest', 'Monitor(tail *)', 'Bash.*')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash|Monitor')).toEqual([])
+    expect(run('PreToolUse', 'Monitor(tail *)', '.*')).toEqual([])
+    expect(run('PreToolUse', 'Monitor(tail *)')).toEqual([])
+  })
+
+  it('reads a Bash rule as a rule that a matcher with Monitor runs', () => {
+    expect(run('PreToolUse', 'Bash(tail *)', 'Bash|Monitor')).toEqual([])
     expect(run('PreToolUse', 'Bash(rm *)', 'Monitor')).toEqual([])
-    expect(run('PreToolUse', 'Monitor(x)', 'Bash')).toEqual([])
-    for (const tool of ['Read', 'Grep', 'Glob', 'LSP']) {
-      expect(run('PreToolUse', 'Read(./a)', tool), tool).toEqual([])
-    }
-    for (const tool of ['Edit', 'Write', 'NotebookEdit']) {
-      expect(run('PreToolUse', 'Edit(./a)', tool), tool).toEqual([])
-    }
-    expect(run('PreToolUse', 'Edit(./a)', 'Read')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'PowerShell(x)', 'Monitor')).toEqual(['toolNotMatched'])
   })
 
   it('leaves a case variant to hooks-matcher-never-matches', () => {
@@ -321,6 +342,70 @@ describe(`${name}: the matcher of the group`, () => {
       },
     })
     expect(jsonIds(name, text, FILES.project)).toEqual(['toolNotMatched'])
+  })
+})
+
+// The hooks guide, "Filter by tool name and arguments with the `if` field", lists `Bash`,
+// `PowerShell`, `Monitor`, `Read`, `Edit`, `Write`, `NotebookEdit`, `Grep` and `Glob`. "For other
+// tools, use the tool's full name alone and check the input in your script."
+describe(`${name}: a pattern on a tool outside the list of the hooks guide`, () => {
+  it('reports a pattern on a built-in tool outside the list', () => {
+    for (const condition of [
+      'WebFetch(domain:x)',
+      'LSP(x)',
+      'Agent(Explore)',
+      'Skill(deploy)',
+      'WebSearch()',
+    ]) {
+      expect(run('PreToolUse', condition), condition).toEqual(['patternTool'])
+    }
+    expect(run('PostToolUse', 'WebFetch(domain:x)', 'WebFetch')).toEqual(['patternTool'])
+    expect(run('PreToolUse', 'Agent(Explore)', '*')).toEqual(['patternTool'])
+  })
+
+  // "Match by input parameter": "When Claude Code loads a settings file, it skips any `mcp__` rule
+  // that has parentheses."
+  it('reports a pattern on a full MCP tool name', () => {
+    expect(run('PreToolUse', 'mcp__s__t(x)', 'mcp__s__.*')).toEqual(['patternTool'])
+  })
+
+  it('quotes the guide, and does not say that the hook never runs', () => {
+    expect(message('PreToolUse', 'WebFetch(domain:x)')).toBe(
+      'The hooks guide gives no pattern in parentheses for "WebFetch" in "if". For other tools, use the tool\'s full name alone and check the input in your script.',
+    )
+  })
+
+  it('is silent for the full name alone, and for a tool of the list with a pattern', () => {
+    expect(run('PreToolUse', 'WebFetch')).toEqual([])
+    expect(run('PreToolUse', 'WebFetch', 'WebFetch')).toEqual([])
+    expect(run('PreToolUse', 'LSP', 'LSP')).toEqual([])
+    expect(run('PreToolUse', 'mcp__s__t', 'mcp__s__.*')).toEqual([])
+    for (const tool of [
+      'Bash',
+      'PowerShell',
+      'Monitor',
+      'Read',
+      'Edit',
+      'Write',
+      'NotebookEdit',
+      'Grep',
+      'Glob',
+    ]) {
+      expect(run('PreToolUse', `${tool}(x)`), tool).toEqual([])
+    }
+  })
+
+  it('is silent for a pattern on a tool that it does not know', () => {
+    expect(run('PreToolUse', 'Task(x)')).toEqual([])
+    expect(run('PreToolUse', 'mcp__s(x)')).toEqual([])
+  })
+
+  it('reports only toolNotMatched when the matcher never selects the tool', () => {
+    expect(run('PreToolUse', 'WebFetch(domain:x)', 'Bash')).toEqual(['toolNotMatched'])
+  })
+
+  it('keeps eventTool on PreSkillShellCommand', () => {
+    expect(run('PreSkillShellCommand', 'WebFetch(domain:x)')).toEqual(['eventTool'])
   })
 })
 
