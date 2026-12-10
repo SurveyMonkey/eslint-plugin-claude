@@ -1285,9 +1285,14 @@
       "hash": "8c0ba8b59c1eea0d99fef70e270b570d486b3908db46b365c325a948ae038a97"
     },
     {
-      "url": "https://code.claude.com/docs/en/tools-reference",
-      "heading": "Configure tools with permission rules and hooks",
-      "hash": "87827aa71403169e4e7a158a7da77b585e6a6e3d6f102cb8b288b20612c227fa"
+      "url": "https://code.claude.com/docs/en/hooks-guide",
+      "heading": "Filter by tool name and arguments with the if field",
+      "hash": "28580acd3d8a22beff3ab93d4f05f64cad3755f785cf1cf4dd09dbdf1b807bc8"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "Match Monitor commands",
+      "hash": "f9ce826ac49cf2796b912e865743813fe4bd0ef24d6e2bb6f3f2480c7733035c"
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
