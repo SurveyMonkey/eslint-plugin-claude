@@ -118,8 +118,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
 
   it('reports a brace form of a parameter that has an operator (#1153)', () => {
     // After `set -- 'a b.c' 'd e'`, bash 5.3.9 prints `[a][b.c]`, `[d][e]`, `[a][b]`,
-    // `[b][b.c][d][e]` and `[a][b.c]` for these forms with no quotes. When the tenth
-    // parameter is `a b`, bash 5.3.9 prints `[a][b]` for the last form.
+    // `[b][b.c][d][e]` and `[a][b.c]` for the first five forms with no quotes. When the tenth
+    // parameter is `a b`, bash 5.3.9 prints `[a][b]` for `${10:-"p q"}`. bash reads `$10` as
+    // `$1` and a `0`. After `set -- 'a b'`, it prints `[a][b0]`.
     const variable = (text: string) =>
       lintJson(
         name,
@@ -132,10 +133,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(variable(`cat \${@/a/b}`)).toEqual([['unquoted', '$@']])
     expect(variable(`cat \${*:1:1}`)).toEqual([['unquoted', '$*']])
     expect(variable(`cat \${10:-"p q"}`)).toEqual([['unquoted', '$10']])
+    expect(variable('cat $10')).toEqual([['unquoted', '$1']])
   })
 
   it('is silent for a quoted brace form that has an operator (#1153)', () => {
-    // bash 5.3.9 prints `[a b.c]`, `[d e]`, `[a b]` and `[b b.c][d e]`: no value splits.
+    // bash 5.3.9 prints `[a b.c]`, `[d e]`, `[a b]`, `[b b.c][d e]` and `[a a b.c b]`: no value
+    // splits.
     for (const text of [
       `cat "\${1:-x}"`,
       `cat "\${@:2}"`,
@@ -149,7 +152,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
 
   it('is silent for the length of a variable or a positional parameter (#1153)', () => {
     // After `NAME='a b'` and `set -- 'a b.c'`, bash 5.3.9 prints `[3]` and `[5]`. After
-    // `NAME=('a b' c)`, it prints `[2]`. With the default IFS, a count makes one word.
+    // `NAME=('a b' c)`, it prints `[2]`. With the default IFS, a length makes one word.
     for (const text of [`cat \${#NAME}`, `cat \${#1}`, `cat \${#NAME[@]}`]) {
       expect(line(text), text).toEqual([])
     }
@@ -642,7 +645,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it(`keeps the \${...} count of each substitution level apart`, () => {
-    // bash 5.3 prints `} #`. The `}` in the inner substitution or in backticks does not end the
+    // The bash output in this test and the next three is with `CLAUDE_PROJECT_DIR` unset. Claude
+    // Code sets it, but the rule reads only the text. bash 5.3 prints `} #`. The `}` in the inner substitution or in backticks does not end the
     // expansion, so the `#` starts no comment, and `$F` is out of the quotes.
     expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(echo }) #})" $F`)).toEqual(['unquoted'])
     expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`echo }\` #})" $F`)).toEqual(['unquoted'])
@@ -690,8 +694,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it('reports a variable that no comment holds', () => {
-    // Each case is bash 5.3 with F="a b": `set -x` shows `$F` split in two words. In the command,
-    // the rule skips `CLAUDE_PROJECT_DIR`, so only `$F` can give the report.
+    // Each case is bash 5.3 with F="a b" and `CLAUDE_PROJECT_DIR` unset: `set -x` shows `$F` split
+    // in two words. In the command, the rule skips `CLAUDE_PROJECT_DIR` and `CLAUDE_PLUGIN_ROOT`,
+    // so only `$F` can give the report.
     for (const text of [
       // The `#` is in the expansion. The expansion continues after a substitution, a nested
       // expansion, a lone parenthesis or a process substitution in it.
@@ -750,7 +755,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     ]) {
       expect(line(text), text).toEqual([])
     }
-    // bash 5.3 splits `$F` in each of these. `A=` and `[[` in an expansion are text.
+    // With `CLAUDE_PROJECT_DIR` unset, bash 5.3 splits `$F` in each of these. `A=` and `[[` in an
+    // expansion are text.
     for (const text of [
       `echo \${CLAUDE_PROJECT_DIR:-x A=}$F`,
       `echo \${CLAUDE_PROJECT_DIR:- X=$F}`,
@@ -1018,10 +1024,14 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line(`echo \${1:-$(true) ")" #y}; rm -rf $T`)).toEqual(['destructive'])
     // bash 5.3.9 prints `) #y`, then runs `rm`. The `)` in the nested expansion is text.
     expect(line(`echo \${1:-$(true) \${b:-)} #y}; rm -rf $T`)).toEqual(['destructive'])
+    // A `${@` or a `${*` opens an expansion too. bash 5.3.9 prints `#y`, then runs `rm`.
+    expect(line(`echo \${@:-$(true) #y}; rm -rf $T`)).toEqual(['destructive'])
+    expect(line(`echo \${*:-$(true) #y}; rm -rf $T`)).toEqual(['destructive'])
   })
 
   it(`reads a # after two substitutions in a \${...} expansion in the variable reader`, () => {
-    // bash 5.3.9 prints `#y a b`. The `#` starts no comment, so `$F` is out of quotes.
+    // With `CLAUDE_PROJECT_DIR` unset, bash 5.3.9 prints `#y a b`. The `#` starts no comment, so
+    // `$F` is out of quotes.
     expect(line(`echo \${CLAUDE_PROJECT_DIR:-$(true) $(false) #y} $F`)).toEqual(['unquoted'])
     expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(true) $(false) #y})" $F`)).toEqual([
       'unquoted',
@@ -1078,8 +1088,9 @@ describe(`${name}: rm on a variable`, () => {
   })
 
   it('reports rm with a recursive flag on an unquoted positional or special parameter (#1153)', () => {
-    // After `set -- 'a b'`, bash 5.3.9 gives `rm` the words `[-rf][a][b]` for each form. When
-    // the tenth parameter is `a b`, it gives `[-rf][a][b/x]` for `${10}/x`.
+    // After `set -- 'a b'`, bash 5.3.9 gives `rm` the words `[-rf][a][b]` for `$1`, `${1}`,
+    // `${1:-x}`, `$@` and `$*`, and `[-rf][a][b0]` for `$10`. When the tenth parameter is
+    // `a b`, it gives `[-rf][a][b/x]` for `${10}/x`.
     const variable = (text: string) =>
       lintJson(
         name,
@@ -1092,11 +1103,12 @@ describe(`${name}: rm on a variable`, () => {
     expect(variable(`rm -rf \${10}/x`)).toEqual([['destructive', '$10']])
     expect(variable('rm -rf $@')).toEqual([['destructive', '$@']])
     expect(variable('rm -rf $*')).toEqual([['destructive', '$*']])
+    expect(variable('rm -rf $10')).toEqual([['destructive', '$1']])
   })
 
-  it('is silent for rm on a quoted positional parameter and on a count (#1153)', () => {
+  it('is silent for rm on a quoted positional parameter and on a length (#1153)', () => {
     // bash 5.3.9 gives `rm` the words `[-rf][a b]` for the quoted forms. After `F='a b'`, it
-    // gives `[-rf][3]` for the count.
+    // gives `[-rf][3]` for the length. `F` holds hook input, so only the `#` keeps it silent.
     for (const text of [
       'rm -rf "$1"',
       `rm -rf "\${1}"`,
