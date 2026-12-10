@@ -40,8 +40,8 @@ and `,`.[^patterns] It reports at the `matcher` value, once for each value that 
   use.[^tools]
 - **A `web-fetch` matcher on `SubagentStart` or `SubagentStop`, outside managed settings.** For the `web-fetch`
   subagent, only the hooks in managed settings run.[^webfetch] The rule reports an exact-match matcher that holds
-  the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other file. The message names the fix: a `PreToolUse` or `PostToolUse` hook that matches
-  `WebFetch`. The rule makes no report for the same matcher in `managed-settings.json` or
+  the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other file. The message names the
+  fix: a `PreToolUse` or `PostToolUse` hook that matches `WebFetch`. The rule makes no report for the same matcher in `managed-settings.json` or
   `managed-settings.d/*.json`.
 
 The rule makes no report for a regular expression, for `*`, or for an empty matcher. It makes no report
