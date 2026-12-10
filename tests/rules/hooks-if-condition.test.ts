@@ -74,6 +74,27 @@ describe(`${name}: the event`, () => {
     )
   })
 
+  // An MCP rule names an MCP server or its tools, and no MCP tool runs an injected command.
+  it('reports an MCP server rule and an MCP wildcard on PreSkillShellCommand', () => {
+    expect(run('PreSkillShellCommand', 'mcp__s')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'mcp__s__*')).toEqual(['eventTool'])
+    expect(run('PreToolUse', 'mcp__s', 'Bash')).toEqual([])
+    expect(run('PreToolUse', 'mcp__s__*', 'Bash')).toEqual([])
+  })
+
+  it('reports at the if value', () => {
+    const text = settings(hooks('PreSkillShellCommand', [command({ if: 'Edit(*.ts)' })]))
+    const at = lintJson(name, text, FILES.project).map((m) => [m.messageId, m.line, m.column])
+    expect(at).toEqual([['eventTool', 1, text.indexOf('"Edit(*.ts)"') + 1]])
+  })
+
+  // "Matcher patterns": a `Bash` matcher selects Monitor commands "on `PreToolUse` and
+  // `PermissionRequest`" only, so the `Bash(...)` family does not reach PreSkillShellCommand.
+  it('reads no family on PreSkillShellCommand', () => {
+    expect(run('PreSkillShellCommand', 'Bash(git *)', '^Monitor$')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Bash(git *)', '^Monitor$')).toEqual([])
+  })
+
   it('is silent for a tool that it does not know on PreSkillShellCommand, and for Monitor on PreToolUse', () => {
     expect(run('PreSkillShellCommand', 'Bogus(x)')).toEqual([])
     expect(run('PreToolUse', 'Monitor(tail *)', 'Bash')).toEqual([])

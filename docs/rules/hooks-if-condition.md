@@ -60,12 +60,14 @@ the permission rule group, such as the tool name check or the specifier check.
 The matcher of a group selects the tool, and `if` narrows the call further. The hook runs only when both
 match.[^resolve] A rule names one tool, or the family of tools that share its rule format.[^rules] So `Bash(rm *)`
 in a group with the matcher `Edit` never runs. The rule reports it for a built-in tool or a full MCP tool name.
-A rule such as `mcp__memory` names a whole MCP server, so the rule makes no report for it.
+A rule such as `mcp__memory` names a whole MCP server, so the rule makes no report for it on a tool event.
 
 On `PreSkillShellCommand`, only `Bash` and `PowerShell` run the commands that reach the hook.[^preskill] A rule
-for any other known tool never matches there, with any matcher or with no matcher. The rule reports it. The
-`Bash(...)` family does not apply here, because a `Bash` matcher selects `Monitor` only on `PreToolUse` and
-`PermissionRequest`.[^patterns]
+for any other known tool never matches there, with any matcher or with no matcher. The rule reports it. It also
+reports an MCP rule of any form there, such as `mcp__memory` or `mcp__memory__*`, because no MCP tool runs the
+command. The `Bash(...)` family does not apply here, because a `Bash` matcher selects `Monitor` only on
+`PreToolUse` and `PermissionRequest`.[^patterns] So a `Monitor(...)` rule gets a report there, and so does a
+`Bash(...)` rule in a group whose matcher selects `Monitor` and not `Bash`.
 
 A rule format covers a family of tools:[^rules]
 
@@ -77,9 +79,11 @@ A rule format covers a family of tools:[^rules]
 
 The rule makes no report in these cases:
 
-- The matcher selects a tool of the family, on an event other than `PreSkillShellCommand`.
-- The matcher is match-all or omitted, on an event other than `PreSkillShellCommand`.
-- The tool name has a `*`, or the tool is not known.
+- The matcher selects a tool of the family. On `PreSkillShellCommand`, the tool must be `Bash` or
+  `PowerShell`, and the matcher must select that tool.
+- The matcher is match-all or omitted. On `PreSkillShellCommand`, the tool must be `Bash` or `PowerShell`.
+- The tool name has a `*`, or the tool is not known. On `PreSkillShellCommand`, this applies to a name
+  that does not start with `mcp__`.
 - The matcher is a case variant of the tool, such as `bash`.
   [`hooks-matcher-never-matches`](hooks-matcher-never-matches.md) reports it.
 - The matcher does not compile. [`hooks-matcher-syntax`](hooks-matcher-syntax.md) reports it.

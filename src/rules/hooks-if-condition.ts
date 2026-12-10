@@ -5,7 +5,7 @@
 // injected command. `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
 import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
-import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
+import { isFullMcpName, MCP_PREFIX, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
 import {
   exactValues,
@@ -131,9 +131,10 @@ const rule: Rule.RuleModule = {
         // A built-in tool, or a full MCP tool name. `mcp__server` is the rule of a whole server.
         const known = TOOL_NAMES.includes(tool) || (isFullMcpName(tool) && !tool.includes('*'))
         // Of the events that read `if`, only `PreSkillShellCommand` has a fixed set of matcher values:
-        // the tools that run an injected command. A rule for another tool never matches there.
+        // the tools that run an injected command. A rule for another tool never matches there. An MCP
+        // rule of any form, such as `mcp__memory` or `mcp__memory__*`, names no such tool.
         const sent = MATCHER_VALUES.get(event)
-        if (known && sent !== undefined && !sent.includes(tool)) {
+        if (sent !== undefined && !sent.includes(tool) && (known || tool.startsWith(MCP_PREFIX))) {
           context.report({
             loc,
             messageId: 'eventTool',
@@ -142,7 +143,9 @@ const rule: Rule.RuleModule = {
           continue
         }
         if (matcher !== undefined && known) {
-          const family = FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]
+          // On `PreSkillShellCommand`, a `Bash` matcher does not select `Monitor`, so no family applies.
+          const family =
+            sent === undefined ? (FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]) : [tool]
           if (!selects(matcher, family)) {
             context.report({ loc, messageId: 'toolNotMatched', data: { matcher, tool } })
           }
