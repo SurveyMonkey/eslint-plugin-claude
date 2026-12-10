@@ -31,7 +31,7 @@ command prints as a literal, and reports these faults at the `command` string.
 | Message            | Fault                                                                                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `level`            | `permissionDecision`, `additionalContext` or `updatedInput` at the top level. They belong inside `hookSpecificOutput`. The hooks guide names `permissionDecision` and `additionalContext` only.[^wrong-level][^decision] |
-| `eventName`        | A `hookSpecificOutput.hookEventName` that is not the event of the hook                                                                                                                                                   |
+| `eventName`        | A `hookSpecificOutput.hookEventName` that is not the event of the hook. `PreSkillShellCommand` uses the PreToolUse format, and also accepts `PreToolUse`.[^preskill]                                                     |
 | `eventNameMissing` | A `hookSpecificOutput` with no `hookEventName`. The docs say that it "requires a `hookEventName` field set to the event name".[^json-output]                                                                             |
 | `decision`         | A top-level `decision` other than `"block"`. "The only value for `decision` is `"block"`".[^decision]                                                                                                                    |
 | `suppress`         | The field `suppressOutput`. The table gives it the text "Has no effect".[^json-output]                                                                                                                                   |
@@ -102,3 +102,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^model-switch]: [Hooks reference: PreModelSwitch decision control](https://code.claude.com/docs/en/hooks#premodelswitch-decision-control)
 [^classifier]: [Hooks reference: Annotate a result for the auto mode classifier](https://code.claude.com/docs/en/hooks#annotate-a-result-for-the-auto-mode-classifier)
 [^config-change]: [Hooks reference: ConfigChange decision control](https://code.claude.com/docs/en/hooks#configchange-decision-control)
+[^preskill]: [Hooks reference: PreSkillShellCommand decision control](https://code.claude.com/docs/en/hooks#preskillshellcommand-decision-control)

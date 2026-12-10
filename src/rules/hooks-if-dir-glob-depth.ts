@@ -3,7 +3,10 @@
 // that name at any depth. The hooks reference states the current behavior only. The changelog entry 2.1.214 states the
 // change. A repository file does not say which version runs it. So the rule reports only with the option `minVersion` at
 // v2.1.214 or later, and nothing when it is unset.
-// `hooks-if-condition` owns an `if` that is no rule, and an `if` on an event that is no tool event.
+// `hooks-if-condition` owns an `if` that is no rule, and an `if` on an event where Claude Code does not
+// read it. The rule reads the tool events only. Claude Code also reads `if` on `PreSkillShellCommand`,
+// but only `Bash` and `PowerShell` run there, so no file tool rule matches. `hooks-if-condition`
+// reports that.
 import type { Rule } from 'eslint'
 import { TOOL_EVENTS } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'

@@ -137,6 +137,12 @@ describe(`${name}: the silent cases`, () => {
     }
   })
 
+  // "PreSkillShellCommand input": "`tool_name` | The tool that runs the command, `Bash` or
+  // `PowerShell`". No file tool reaches the event, so the depth of a pattern does not matter there.
+  it('is silent on PreSkillShellCommand, where no file tool runs', () => {
+    expect(ids('Edit(src/**)', MIN, 'PreSkillShellCommand')).toEqual([])
+  })
+
   it('is silent for an if that is no string, empty, or not one rule', () => {
     for (const condition of [
       5,

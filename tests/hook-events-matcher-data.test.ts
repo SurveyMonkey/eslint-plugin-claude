@@ -3,6 +3,7 @@
 // over these constants, so a wrong entry would pass them.
 import { describe, expect, it } from 'vitest'
 import {
+  IF_EVENTS,
   MATCHER_VALUES,
   NARROW_MATCHER_EVENTS,
   NO_MATCHER_EVENTS,
@@ -34,6 +35,20 @@ describe('the matcher data', () => {
       'PostToolUseFailure',
       'PermissionRequest',
       'PermissionDenied',
+    ])
+  })
+
+  // The `if` row of "Common fields" (https://code.claude.com/docs/en/hooks#common-fields): "Only
+  // evaluated on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`,
+  // `PermissionDenied`, and `PreSkillShellCommand`".
+  it('lists the events where Claude Code reads the if field', () => {
+    expect([...IF_EVENTS]).toEqual([
+      'PreToolUse',
+      'PostToolUse',
+      'PostToolUseFailure',
+      'PermissionRequest',
+      'PermissionDenied',
+      'PreSkillShellCommand',
     ])
   })
 
@@ -92,6 +107,7 @@ describe('the matcher data', () => {
         'include',
         'compact',
       ],
+      PreSkillShellCommand: ['Bash', 'PowerShell'],
     })
   })
 })

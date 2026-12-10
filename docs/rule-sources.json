@@ -1138,6 +1138,11 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Hooks in skills and agents",
       "hash": "74794dddff0e944210b2cb7d670c72276c79d95c2c1ee2e8c175f59e383075a0"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-exec-form-command-spaces": [
@@ -1237,6 +1242,11 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Response schema",
       "hash": "c418e0d1421c4aab87e5d83b8c19822429a22837611bdd15d0ad066b96f1157c"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-http-env-allowlist": [
@@ -1278,6 +1288,16 @@
       "url": "https://code.claude.com/docs/en/tools-reference",
       "heading": "Configure tools with permission rules and hooks",
       "hash": "87827aa71403169e4e7a158a7da77b585e6a6e3d6f102cb8b288b20612c227fa"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "Matcher patterns",
+      "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
     }
   ],
   "hooks-if-dir-glob-depth": [
@@ -1307,6 +1327,11 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "Matcher patterns",
       "hash": "92c71954951695cc1b7441a8a747de1c24fe4dc3515f9732c1c2c62e448e5aab"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-matcher-deprecated-value": [
@@ -1592,6 +1617,11 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "ConfigChange decision control",
       "hash": "3069f9e641299c92c0df629771169a39c9e38dd74cba952eec342d9cada8a444"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "heading": "PreSkillShellCommand decision control",
+      "hash": "6d88c8c828dd7bd84ae650fffb93e9a7e78a9660739a86dfeb2fdbb002d5f9a2"
     }
   ],
   "hooks-output-size": [

@@ -1,4 +1,4 @@
-// Ten events match on a fixed set of values, such as the source of a session or the trigger of a
+// Eleven events match on a fixed set of values, such as the source of a session or the trigger of a
 // compaction (docs/rules/hooks-matcher-enum.md). A matcher value outside the set never matches.
 import type { Rule } from 'eslint'
 import {

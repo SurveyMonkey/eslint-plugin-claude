@@ -15,6 +15,10 @@ import { exactValues, groupsOf, HOOKS_TARGET, hooksListener, type Loc } from '..
 
 const name = 'hooks-matcher-syntax' as const
 
+/** The events whose matcher selects a tool: the tool events, and `PreSkillShellCommand`, whose matcher
+ *  selects the tool that runs the command (the hooks reference, "Matcher patterns"). */
+const TOOL_MATCHER_EVENTS = [...TOOL_EVENTS, 'PreSkillShellCommand']
+
 /** A tool name with a specifier in parentheses, such as `Bash(rm *)`. The name is the capture. */
 const TOOL_SPEC = /^([A-Za-z_][\w-]*)\(.*\)$/
 /** A character that makes a `FileChanged` value a pattern. The hooks reference says that Claude Code
@@ -114,7 +118,7 @@ const rule: Rule.RuleModule = {
         if (!REGEX_EVENTS.includes(event) || exactValues(value, false) !== null) {
           continue
         }
-        if (TOOL_EVENTS.includes(event) && isToolSpec(value)) {
+        if (TOOL_MATCHER_EVENTS.includes(event) && isToolSpec(value)) {
           context.report({ loc, messageId: 'toolSpec' })
           continue
         }

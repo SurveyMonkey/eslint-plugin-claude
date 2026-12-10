@@ -1,12 +1,20 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events only (docs/rules/hooks-if-condition.md). The rule uses the parser of `src/permission-rule.ts`,
-// the one parser of the permission rule grammar. The tool of the rule must be one that the matcher of
-// the group selects. `hooks-config-schema` reports an `if` that is not a string.
+// events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser
+// of `src/permission-rule.ts`, the one parser of the permission rule grammar. The tool of the rule must
+// be one that the matcher of the group selects, and on `PreSkillShellCommand` one that runs an
+// injected command. `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
-import { HOOK_EVENTS, TOOL_EVENTS } from '../data/hook-events.ts'
-import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
+import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
+import { isFullMcpName, MCP_PREFIX, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, HOOKS_TARGET, handlersOf, hooksListener, memberOf } from '../hooks-config.ts'
+import {
+  exactValues,
+  HOOKS_TARGET,
+  handlersOf,
+  hooksListener,
+  memberOf,
+  quotedList,
+} from '../hooks-config.ts'
 import { type ParseFailureReason, parsePermissionRule } from '../permission-rule.ts'
 
 const name = 'hooks-if-condition' as const
@@ -76,16 +84,19 @@ const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Write the if field of a hook as one permission rule on a tool event',
+      description: 'Write the if field of a hook as one permission rule on an event that reads it',
       url: docsUrl(name),
     },
     schema: [],
     messages: {
-      event: 'The "if" field works on tool events only. On {{event}} the hook never runs.',
+      event:
+        'The "if" field works on tool events and PreSkillShellCommand only. On {{event}} the hook never runs.',
       multiple:
         'The "if" field holds one permission rule. Use one handler for each rule, not "{{operator}}".',
       toolNotMatched:
         'The matcher "{{matcher}}" never selects the tool "{{tool}}" of this "if" rule, so the hook never runs.',
+      eventTool:
+        'Claude Code sends only {{tools}} on {{event}}. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
       ...parseMessages,
     },
   },
@@ -102,7 +113,7 @@ const rule: Rule.RuleModule = {
         if (value === '') {
           continue
         }
-        if (!TOOL_EVENTS.includes(event)) {
+        if (!IF_EVENTS.includes(event)) {
           context.report({ loc, messageId: 'event', data: { event } })
           continue
         }
@@ -119,8 +130,22 @@ const rule: Rule.RuleModule = {
         const { tool } = parsed
         // A built-in tool, or a full MCP tool name. `mcp__server` is the rule of a whole server.
         const known = TOOL_NAMES.includes(tool) || (isFullMcpName(tool) && !tool.includes('*'))
+        // Of the events that read `if`, only `PreSkillShellCommand` has a fixed set of matcher values:
+        // the tools that run an injected command. A rule for another tool never matches there. An MCP
+        // rule of any form, such as `mcp__memory` or `mcp__memory__*`, names no such tool.
+        const sent = MATCHER_VALUES.get(event)
+        if (sent !== undefined && !sent.includes(tool) && (known || tool.startsWith(MCP_PREFIX))) {
+          context.report({
+            loc,
+            messageId: 'eventTool',
+            data: { tools: quotedList(sent), event, tool },
+          })
+          continue
+        }
         if (matcher !== undefined && known) {
-          const family = FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]
+          // On `PreSkillShellCommand`, a `Bash` matcher does not select `Monitor`, so no family applies.
+          const family =
+            sent === undefined ? (FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]) : [tool]
           if (!selects(matcher, family)) {
             context.report({ loc, messageId: 'toolNotMatched', data: { matcher, tool } })
           }

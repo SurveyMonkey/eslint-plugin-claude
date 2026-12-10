@@ -33,7 +33,9 @@ A repository file does not say which Claude Code version runs it. So the rule ma
 no report unless you set the option `minVersion` to v2.1.214 or later. With a lower `minVersion`, the old
 behavior can apply, and the rule makes no report.
 
-The rule reads the `if` string of a handler on a tool event. It reports a rule for `Read`, `Grep`, `Glob`,
+The rule reads the `if` string of a handler on a tool event. Claude Code also evaluates `if` on
+`PreSkillShellCommand`,[^common] but only `Bash` and `PowerShell` run there, so a file tool rule never matches.
+[`hooks-if-condition`](hooks-if-condition.md) reports that case. This rule reports a rule for `Read`, `Grep`, `Glob`,
 `Edit`, `Write` or `NotebookEdit` with a pattern of the form `name/**`. The `name` is one segment with no glob
 character. It does not start with `!` or `~`, and it is not `.` or `..`. The rule reports at the `if` value. The
 message names the pattern that matches at any depth.
@@ -46,8 +48,8 @@ The rule applies the hooks reference only. The permissions page says that a deny
 
 The rule makes no report for these `if` values: `Edit(**/src/**)`, `Edit(/src/**)`, `Edit(./src/**)`,
 `Edit(src/components/**)`, a pattern with a glob character in the first segment, and a tool that is not a file tool.
-[`hooks-if-condition`](hooks-if-condition.md) reports an `if` that is not one rule, and an `if` on an event that is
-not a tool event. This rule makes no report for those.
+[`hooks-if-condition`](hooks-if-condition.md) reports an `if` that is not one rule, and an `if` on an event that does
+not read it. This rule makes no report for those.
 
 The rule reads the same files as [`hooks-config-schema`](hooks-config-schema.md). It reads no hidden file in
 `managed-settings.d/`, no plugin agent, and no `hooks.json` that Claude Code does not read.

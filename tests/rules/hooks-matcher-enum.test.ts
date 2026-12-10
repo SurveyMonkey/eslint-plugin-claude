@@ -19,7 +19,7 @@ const ids = (event: string, matcher: unknown, file = FILES.project) =>
   jsonIds(name, settings(hooks(event, [command()], matcher)), file)
 
 describe(`${name}: the value sets`, () => {
-  it('holds ten events', () => {
+  it('holds eleven events', () => {
     expect([...MATCHER_VALUES.keys()].sort()).toEqual([
       'ConfigChange',
       'DirectoryAdded',
@@ -27,6 +27,7 @@ describe(`${name}: the value sets`, () => {
       'Notification',
       'PostCompact',
       'PreCompact',
+      'PreSkillShellCommand',
       'SessionEnd',
       'SessionStart',
       'Setup',
@@ -127,6 +128,33 @@ describe(`${name}: what the rule does not read`, () => {
     expect(ids('SessionEnd', 'bypass_permissions_disabled')).toEqual([])
     expect(ids('SessionEnd', 'logout|bypass_permissions_disabled')).toEqual([])
     expect(ids('SessionStart', 'bypass_permissions_disabled')).toEqual(['unknown'])
+  })
+})
+
+// The hooks reference, "Matcher patterns": "`PreSkillShellCommand` | tool that runs the command |
+// `Bash`, `PowerShell`". "PreSkillShellCommand" says to use `Bash|PowerShell`.
+describe(`${name}: PreSkillShellCommand`, () => {
+  it('is silent for Bash, PowerShell and both', () => {
+    for (const matcher of ['Bash', 'PowerShell', 'Bash|PowerShell']) {
+      expect(ids('PreSkillShellCommand', matcher), matcher).toEqual([])
+    }
+  })
+
+  it('reports a tool name in the wrong case, and a tool that runs no injected command', () => {
+    expect(ids('PreSkillShellCommand', 'bash')).toEqual(['unknown'])
+    expect(ids('PreSkillShellCommand', 'Bash|powershell')).toEqual(['unknown'])
+    expect(ids('PreSkillShellCommand', 'Edit')).toEqual(['unknown'])
+  })
+
+  it('names the two tools', () => {
+    const [message] = lintJson(
+      name,
+      settings(hooks('PreSkillShellCommand', [command()], 'bash')),
+      FILES.project,
+    )
+    expect(message?.message).toBe(
+      'Claude Code never sends "bash" on PreSkillShellCommand. The values are "Bash" and "PowerShell".',
+    )
   })
 })
 

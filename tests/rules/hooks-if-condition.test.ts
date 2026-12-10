@@ -1,6 +1,6 @@
 // The `if` field of a hook handler holds one permission rule, and Claude Code evaluates it on tool
-// events only. The docs are the hooks reference, "Common fields" and "How a hook resolves", and the
-// tools reference, "Configure tools with permission rules and hooks".
+// events and `PreSkillShellCommand` only. The docs are the hooks reference, "Common fields" and "How a
+// hook resolves", and the tools reference, "Configure tools with permission rules and hooks".
 import { describe, expect, it } from 'vitest'
 import { HOOK_EVENTS, NO_MATCHER_EVENTS, TOOL_EVENTS } from '../../src/data/hook-events.ts'
 import {
@@ -21,20 +21,84 @@ const run = (event: string, condition: unknown, matcher?: unknown, file = FILES.
 const message = (event: string, condition: string, matcher?: string) =>
   lintJson(name, settings(hooks(event, [command({ if: condition })], matcher)), FILES.project)[0]
     ?.message
-const NON_TOOL_EVENTS = HOOK_EVENTS.filter((event) => !TOOL_EVENTS.includes(event))
+// The `if` row of "Common fields": "Only evaluated on `PreToolUse`, `PostToolUse`,
+// `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, and `PreSkillShellCommand`".
+const IF_EVENTS = [
+  'PreToolUse',
+  'PostToolUse',
+  'PostToolUseFailure',
+  'PermissionRequest',
+  'PermissionDenied',
+  'PreSkillShellCommand',
+]
+const OTHER_EVENTS = HOOK_EVENTS.filter((event) => !IF_EVENTS.includes(event))
 
 describe(`${name}: the event`, () => {
-  it('reports an if on each event that is not a tool event, where the hook never runs', () => {
-    for (const event of NON_TOOL_EVENTS) {
+  it('reports an if on each event where Claude Code does not read it, where the hook never runs', () => {
+    for (const event of OTHER_EVENTS) {
       expect(run(event, 'Bash(git *)'), event).toEqual(['event'])
     }
-    expect(NO_MATCHER_EVENTS.every((event) => NON_TOOL_EVENTS.includes(event))).toBe(true)
+    expect(NO_MATCHER_EVENTS.every((event) => OTHER_EVENTS.includes(event))).toBe(true)
   })
 
   it('names the event', () => {
     expect(message('Stop', 'Bash(git *)')).toBe(
-      'The "if" field works on tool events only. On Stop the hook never runs.',
+      'The "if" field works on tool events and PreSkillShellCommand only. On Stop the hook never runs.',
     )
+  })
+
+  it('is silent for an if on PreSkillShellCommand, where Claude Code reads it', () => {
+    expect(run('PreSkillShellCommand', 'Bash(git *)', 'Bash')).toEqual([])
+    expect(run('PreSkillShellCommand', 'PowerShell(Remove-Item *)', 'Bash|PowerShell')).toEqual([])
+    expect(run('PreSkillShellCommand', 'Bash(git *)')).toEqual([])
+  })
+
+  it('reads the matcher of a PreSkillShellCommand group, as on a tool event', () => {
+    expect(run('PreSkillShellCommand', 'PowerShell(Remove-Item *)', 'Bash')).toEqual([
+      'toolNotMatched',
+    ])
+    expect(run('PreSkillShellCommand', 'Bash(a) && Bash(b)', 'Bash')).toEqual(['multiple'])
+  })
+
+  // "PreSkillShellCommand input": "`tool_name` | The tool that runs the command, `Bash` or
+  // `PowerShell`". "Matcher patterns": `Bash` also matches Monitor commands "on `PreToolUse` and
+  // `PermissionRequest`" only.
+  it('reports an if on PreSkillShellCommand for a tool other than Bash and PowerShell', () => {
+    expect(run('PreSkillShellCommand', 'Edit(*.ts)')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Read(./.env)', '*')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Monitor(tail *)', 'Bash')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'mcp__s__t')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'Edit(*.ts)', 'Bash')).toEqual(['eventTool'])
+    expect(message('PreSkillShellCommand', 'Edit(*.ts)')).toBe(
+      'Claude Code sends only "Bash" and "PowerShell" on PreSkillShellCommand. The "if" rule for "Edit" never matches, so the hook never runs.',
+    )
+  })
+
+  // An MCP rule names an MCP server or its tools, and no MCP tool runs an injected command.
+  it('reports an MCP server rule and an MCP wildcard on PreSkillShellCommand', () => {
+    expect(run('PreSkillShellCommand', 'mcp__s')).toEqual(['eventTool'])
+    expect(run('PreSkillShellCommand', 'mcp__s__*')).toEqual(['eventTool'])
+    expect(run('PreToolUse', 'mcp__s', 'Bash')).toEqual([])
+    expect(run('PreToolUse', 'mcp__s__*', 'Bash')).toEqual([])
+  })
+
+  it('reports at the if value', () => {
+    const text = settings(hooks('PreSkillShellCommand', [command({ if: 'Edit(*.ts)' })]))
+    const at = lintJson(name, text, FILES.project).map((m) => [m.messageId, m.line, m.column])
+    expect(at).toEqual([['eventTool', 1, text.indexOf('"Edit(*.ts)"') + 1]])
+  })
+
+  // "Matcher patterns": a `Bash` matcher selects Monitor commands "on `PreToolUse` and
+  // `PermissionRequest`" only, so the `Bash(...)` family does not reach PreSkillShellCommand.
+  it('reads no family on PreSkillShellCommand', () => {
+    expect(run('PreSkillShellCommand', 'Bash(git *)', '^Monitor$')).toEqual(['toolNotMatched'])
+    expect(run('PreToolUse', 'Bash(git *)', '^Monitor$')).toEqual([])
+  })
+
+  it('is silent for a tool that it does not know on PreSkillShellCommand, and for Monitor on PreToolUse', () => {
+    expect(run('PreSkillShellCommand', 'Bogus(x)')).toEqual([])
+    expect(run('PreToolUse', 'Monitor(tail *)', 'Bash')).toEqual([])
+    expect(run('PreToolUse', 'Edit(*.ts)')).toEqual([])
   })
 
   it('reports only the event when the rule is also wrong', () => {

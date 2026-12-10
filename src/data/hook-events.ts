@@ -2,15 +2,20 @@ import type { HandlerType } from '../hooks-config.ts'
 
 // The hook event names that Claude Code knows. Source: the hooks reference,
 // "Hook lifecycle" (https://code.claude.com/docs/en/hooks#hook-lifecycle),
-// checked on Claude Code 2.1.285. Review this list on or before 2027-03-29,
-// the `stale_after` date of docs/rules-inventory.md. A team on a newer
-// release can add a name with the `additionalEvents` option of
-// `hooks-event-name-known`.
+// checked on Claude Code 2.1.332 on 2026-12-09. Review this list on or before
+// 2027-06-09. This date is separate from the `stale_after` date of
+// docs/rules-inventory.md. The lists of this file were checked again, and
+// the inventory was not. A team
+// on a newer release can add a name with the `additionalEvents` option of
+// `hooks-event-name-known`. `PreSkillShellCommand`
+// requires Claude Code v2.1.332 or later
+// (https://code.claude.com/docs/en/hooks#preskillshellcommand).
 export const HOOK_EVENTS: readonly string[] = [
   'SessionStart',
   'Setup',
   'UserPromptSubmit',
   'UserPromptExpansion',
+  'PreSkillShellCommand',
   'PreToolUse',
   'PermissionRequest',
   'PermissionDenied',
@@ -43,8 +48,8 @@ export const HOOK_EVENTS: readonly string[] = [
 ]
 
 // The matcher facts per event. Source: the hooks reference, "Matcher patterns"
-// (https://code.claude.com/docs/en/hooks#matcher-patterns), checked on 2026-10-25.
-// Review this section on or before 2027-04-25.
+// (https://code.claude.com/docs/en/hooks#matcher-patterns), checked on 2026-12-09.
+// Review this section on or before 2027-06-09.
 
 /** The events that run a hook for every occurrence and ignore a `matcher`. */
 export const NO_MATCHER_EVENTS: readonly string[] = [
@@ -60,7 +65,8 @@ export const NO_MATCHER_EVENTS: readonly string[] = [
   'CwdChanged',
 ]
 
-/** The events whose matcher selects a tool name. */
+/** The events whose matcher selects a tool name. `PreSkillShellCommand` also matches on a tool, but
+ *  only on `Bash` and `PowerShell`, so it is in `MATCHER_VALUES` and not here. */
 export const TOOL_EVENTS: readonly string[] = [
   'PreToolUse',
   'PostToolUse',
@@ -68,6 +74,13 @@ export const TOOL_EVENTS: readonly string[] = [
   'PermissionRequest',
   'PermissionDenied',
 ]
+
+/** The events where Claude Code reads the `if` field of a handler: the tool events and
+ *  `PreSkillShellCommand`. Source: the hooks reference, "Common fields", the `if` row
+ *  (https://code.claude.com/docs/en/hooks#common-fields), checked on 2026-12-09: "Only evaluated on
+ *  `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, and
+ *  `PreSkillShellCommand`". Review this list on or before 2027-06-09. */
+export const IF_EVENTS: readonly string[] = [...TOOL_EVENTS, 'PreSkillShellCommand']
 
 /** The events with a fixed set of matcher values, and the values. */
 export const MATCHER_VALUES: ReadonlyMap<string, readonly string[]> = new Map([
@@ -120,6 +133,8 @@ export const MATCHER_VALUES: ReadonlyMap<string, readonly string[]> = new Map([
     'InstructionsLoaded',
     ['session_start', 'nested_traversal', 'path_glob_match', 'include', 'compact'],
   ],
+  // The matcher table: "`PreSkillShellCommand` | tool that runs the command | `Bash`, `PowerShell`".
+  ['PreSkillShellCommand', ['Bash', 'PowerShell']],
 ])
 
 /** A matcher value that Claude Code no longer sends, for each event. The docs list it as removed,
@@ -208,10 +223,10 @@ export const AGENT_HOOK_EVENTS: readonly string[] = [
 
 // The events whose hooks can block or decide. Source: the hooks reference, "Exit code 2 behavior per
 // event" (https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event), the rows that say
-// "Yes" under "Can block?", checked on 2026-10-10. `PermissionRequest` says "No" there, because it
+// "Yes" under "Can block?", checked on 2026-12-09. `PermissionRequest` says "No" there, because it
 // decides through the `decision` object of its JSON output
 // (https://code.claude.com/docs/en/hooks#decision-control). A background hook can do none of this.
-// Review this section on or before 2027-04-10.
+// Review this section on or before 2027-06-09.
 
 /** The events whose output can block an action or decide it. */
 export const BLOCKING_EVENTS: readonly string[] = [
@@ -219,6 +234,7 @@ export const BLOCKING_EVENTS: readonly string[] = [
   'PermissionRequest',
   'UserPromptSubmit',
   'UserPromptExpansion',
+  'PreSkillShellCommand',
   'Stop',
   'SubagentStop',
   'TeammateIdle',
