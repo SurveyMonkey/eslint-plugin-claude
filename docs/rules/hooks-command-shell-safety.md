@@ -7,7 +7,7 @@ related_issues: [10]
 stale_after: 2027-04-10
 generated:
   by: claude-code
-  at: 2026-10-11T00:00:00Z
+  at: 2026-12-09T00:00:00Z
 ---
 
 # claude/hooks-command-shell-safety
@@ -37,7 +37,7 @@ path must start with `${CLAUDE_PROJECT_DIR}` or `${CLAUDE_PLUGIN_ROOT}`, with br
 [`hooks-script-shebang`](hooks-script-shebang.md). The rule makes one report for each handler, at the `command`
 string.
 
-- `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A count of parameters (`${#}`, `${#@}`, `${#*}`) is not a variable. The scan skips a variable in a word that starts with `NAME=` (`A=$B`, and also `make CC=$CC`), a `[[ ... ]]` test, a comment, a special parameter such as
+- `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A brace form with an operator counts too, as in `${NAME:-x}`, `${1:-x}`, `${@:2}`, `${1%.*}` and `${@/a/b}`. bash splits each of them when it has no quotes. A length (`${#}`, `${#@}`, `${#*}`, `${#NAME}`, `${#1}`) is not a variable. With the default `IFS`, a length is one word. The scan skips a variable in a word that starts with `NAME=` (`A=$B`, and also `make CC=$CC`), a `[[ ... ]]` test, a comment, a special parameter such as
   `$?`, `$#` or `$$`, and a variable in single or double quotes. It also skips an ANSI-C quote (`$'...'`), where
   a backslash escapes the next character. So in `$'a\'b'`, the `\'` does not end the quote. It scans the inside of a command substitution
   (`$(...)` or a backtick pair) on its own. So a quote in it starts a new quote level. A quote or a
@@ -45,7 +45,7 @@ string.
   substitution (`${ cmd; }` or `${| cmd; }`) on its own. bash splits `$X` in `"${ printf '%s|' $X; }"`.
   The value of an assignment, as in `"${| REPLY=$X; }"`, does not split.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
-  when the text has the variable name outside quotes, or the variable gets its value from hook input. The match is by name, and not by position. A variable holds hook input when the text
+  when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The rule matches the variable by its name, and not by where it is in the text. A variable holds hook input when the text
   assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
   substitution in double quotes, as in `"${ rm -rf $d; }"`. A `destructive` report replaces an
   `unquoted` report for the same text. The rule reads the command line first, then each `-c` line, then each script, and reports the first finding.
@@ -65,7 +65,7 @@ the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
 the second and third limits, this text is usually the rest of the command. So the rule counts each variable and
-parameter in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`) as out of quotes, and
+parameter in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`, `${1:-x}`) as out of quotes, and
 reports the first one. bash
 reads the deeper levels. In probes, bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of
 `"$(`, and split an unquoted `$X`.

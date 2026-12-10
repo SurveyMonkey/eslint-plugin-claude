@@ -116,10 +116,44 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
-  it('does not read a brace form of a parameter that has an operator', () => {
-    // Only `${1}`, `${@}` and `${*}` are in scope of #980. The closing brace of the pattern
-    // keeps `${1:-x}` and `${@:2}` out. The rule does not report them yet.
-    for (const text of [`cat \${1:-x}`, `cat \${@:2}`]) {
+  it('reports a brace form of a parameter that has an operator (#1153)', () => {
+    // After `set -- 'a b.c' 'd e'`, bash 5.3.9 prints `[a][b.c]`, `[d][e]`, `[a][b]`,
+    // `[b][b.c][d][e]` and `[a][b.c]` for the first five forms with no quotes. When the tenth
+    // parameter is `a b`, bash 5.3.9 prints `[a][b]` for `${10:-"p q"}`. bash reads `$10` as
+    // `$1` and a `0`. After `set -- 'a b'`, it prints `[a][b0]`.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/uses (\S+) with/)?.[1]])
+    expect(variable(`cat \${1:-x}`)).toEqual([['unquoted', '$1']])
+    expect(variable(`cat \${@:2}`)).toEqual([['unquoted', '$@']])
+    expect(variable(`cat \${1%.*}`)).toEqual([['unquoted', '$1']])
+    expect(variable(`cat \${@/a/b}`)).toEqual([['unquoted', '$@']])
+    expect(variable(`cat \${*:1:1}`)).toEqual([['unquoted', '$*']])
+    expect(variable(`cat \${10:-"p q"}`)).toEqual([['unquoted', '$10']])
+    expect(variable('cat $10')).toEqual([['unquoted', '$1']])
+  })
+
+  it('is silent for a quoted brace form that has an operator (#1153)', () => {
+    // bash 5.3.9 prints `[a b.c]`, `[d e]`, `[a b]`, `[b b.c][d e]` and `[a a b.c b]`: no value
+    // splits.
+    for (const text of [
+      `cat "\${1:-x}"`,
+      `cat "\${@:2}"`,
+      `cat "\${1%.*}"`,
+      `cat "\${@/a/b}"`,
+      `cat "a \${*:1:1} b"`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
+  it('is silent for the length of a variable or a positional parameter (#1153)', () => {
+    // After `NAME='a b'` and `set -- 'a b.c'`, bash 5.3.9 prints `[3]` and `[5]`. After
+    // `NAME=('a b' c)`, it prints `[2]`. With the default IFS, a length makes one word.
+    for (const text of [`cat \${#NAME}`, `cat \${#1}`, `cat \${#NAME[@]}`]) {
       expect(line(text), text).toEqual([])
     }
   })
@@ -242,14 +276,15 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it('reads no comment where a # does not start a word', () => {
-    // A `#` in a parameter expansion, or after an escaped space, is not a comment. The
-    // expansions name no variable, so the report comes from the variable after the quote.
+    // A `#` in a parameter expansion, or after an escaped space, is not a comment. In the
+    // command, the rule skips `CLAUDE_PROJECT_DIR`, so the report comes from the variable after
+    // the quote.
     for (const text of [
-      `echo \${@% #*}`,
-      `echo \${@// #/}`,
-      `echo \${@:-\${@% #*}}`,
+      `echo \${CLAUDE_PROJECT_DIR% #*}`,
+      `echo \${CLAUDE_PROJECT_DIR// #/}`,
+      `echo \${CLAUDE_PROJECT_DIR:-\${CLAUDE_PROJECT_DIR% #*}}`,
       // The inner expansion ends, and the `#` is still in the outer one.
-      `echo \${@:-\${@:-x} #*}`,
+      `echo \${CLAUDE_PROJECT_DIR:-\${CLAUDE_PROJECT_DIR:-x} #*}`,
       'ls a\\ #b',
       'ls a \\ #b',
       // The shell removes the backslash and the new line, so the `#` is in the word `a#b`.
@@ -406,12 +441,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo "\${| echo " }"; }" $X; }"`,
       // An expansion, a group in braces, a substitution, a backtick pair and a group in
       // parentheses hold the `}`.
-      `echo "\${ echo \${1:- } $X; }"`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:- } $X; }"`,
       `echo "\${ echo \`echo }\` $X; }"`,
       `echo "\${ { true; }; echo $X; }"`,
       `echo "\${ echo $(echo }) $X; }"`,
       `echo "\${ (echo }); echo $X; }"`,
-      `echo "\${ echo \${1:-<(echo } })} $X; }"`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:-<(echo } })} $X; }"`,
       // A `}` in a word is text. A `}` after a word is an argument, so it is text too. For
       // `echo }; echo $X`, bash 5.3.9 prints `[}`, then `a b]`.
       `echo "\${ echo a} $X; }"`,
@@ -449,8 +484,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A group can start a nested substitution of commands.
       `echo "\${ echo \${ { true; }; }; echo $X; }"`,
       // An expansion holds a `}` in a substitution or a process substitution in it.
-      `echo "\${ echo \${1:-$(echo } })} $X; }"`,
-      `echo "\${ echo \${1:->(echo } })} $X; }"`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:-$(echo } })} $X; }"`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:->(echo } })} $X; }"`,
       // A nested substitution of commands out of quotes ends at its own `}`. bash 5.3.9 prints
       // `[a}`, then `a b]`.
       `echo "\${ echo \${ echo a}; }; echo $X; }"`,
@@ -496,9 +531,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // `$$` is a parameter, so the `#` after `{a` starts a comment.
       `echo "\${ echo $\${a #'\n}" $X`,
       // In an expansion, a `#` starts no comment, and a `(` and a `{` are text.
-      `echo "\${ echo \${1:- #}; }" $X`,
-      `echo "\${ echo \${1:-(}; }" $X`,
-      `echo "\${ echo \${1:-{ }; }" $X`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:- #}; }" $X`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:-(}; }" $X`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:-{ }; }" $X`,
       // A `}` after a `;` or a `&` starts a word.
       `echo "\${ true;}" $X`,
       `echo "\${ true&}" $X`,
@@ -515,7 +550,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ echo $#; }" $X`,
       // A `{` with no blank after it, or in an expansion, opens no group.
       `echo "\${ {a,b}; }" $X`,
-      `echo "\${ echo \${1:-;{ }; }" $X`,
+      `echo "\${ echo \${CLAUDE_PROJECT_DIR:-;{ }; }" $X`,
       // A `}` after `fi`, `esac` or `]]` ends the substitution. bash 5.3.9 prints `[][a][b]`.
       `echo "\${ if true; then :; fi }" $X`,
       `echo "\${ case a in a) :;; esac }" $X`,
@@ -610,39 +645,41 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it(`keeps the \${...} count of each substitution level apart`, () => {
-    // bash 5.3 prints `} #`. The `}` in the inner substitution or in backticks does not end the
-    // expansion, so the `#` starts no comment, and `$F` is out of the quotes.
-    expect(line(`echo "$(echo \${@:-$(echo }) #})" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-\`echo }\` #})" $F`)).toEqual(['unquoted'])
+    // The bash output in this test and the next three is with `CLAUDE_PROJECT_DIR` unset. Claude
+    // Code sets it, but the rule reads only the text. bash 5.3 prints `} #`. The `}` in the
+    // inner substitution or in backticks does not end the expansion, so the `#` starts no
+    // comment, and `$F` is out of the quotes.
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(echo }) #})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`echo }\` #})" $F`)).toEqual(['unquoted'])
     // bash 5.3 prints `y`. In the inner substitution, the `#` starts a comment.
-    expect(line(`echo "$(echo \${@:-$(true #c ')\n)y})" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-\`true #c '\`y})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(true #c ')\n)y})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`true #c '\`y})" $F`)).toEqual(['unquoted'])
     // bash 5.3 prints `#y`. The expansion goes on after a substitution in it.
-    expect(line(`echo "$(echo \${@:-$(true) #y})" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-\`true\` #y})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(true) #y})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`true\` #y})" $F`)).toEqual(['unquoted'])
   })
 
   it(`reads a comment after a \${...} expansion that ends in a substitution`, () => {
     // bash 5.3 reads `#y ')` as a comment, so the `)` on the next line ends the substitution.
-    expect(line(`echo "$(echo \${@:-$(true)} #y ')\n)" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-\`true\`} #y ')\n)" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(true)} #y ')\n)" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-\`true\`} #y ')\n)" $F`)).toEqual(['unquoted'])
   })
 
   it(`reads a parenthesis in a \${...} expansion in a substitution as plain text`, () => {
     // bash 5.3 prints `( #a)`, then `a` and `b`. The `#` is in the expansion, so `$F` is out
     // of the quotes.
-    expect(line(`echo "$(echo \${@:-( #a)})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-( #a)})" $F`)).toEqual(['unquoted'])
     // A lone parenthesis in the expansion does not change the level. bash 5.3 prints `(` or `)`,
     // then `a` and `b`.
-    expect(line(`echo "$(echo \${@:-(})" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-)} #c"\n)" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-(})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-)} #c"\n)" $F`)).toEqual(['unquoted'])
   })
 
   it(`reads a process substitution in a \${...} expansion in a substitution as a new level`, () => {
     // bash 5.3 prints `/dev/fd/63`, then `a` and `b`. `#x ")` is a comment, so `$F` is out of
     // the quotes.
-    expect(line(`echo "$(echo \${@:-<(true #x ")\n)})" $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:->(true #x ")\n)})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-<(true #x ")\n)})" $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:->(true #x ")\n)})" $F`)).toEqual(['unquoted'])
   })
 
   it('reads a comment after a redirect, as after a space', () => {
@@ -658,23 +695,22 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it('reports a variable that no comment holds', () => {
-    // Each case is bash 5.3 with F="a b": `set -x` shows `$F` split in two words. The rule reports
-    // no name in `\${1...}`, so only `$F` can give the report.
+    // Each case is bash 5.3 with F="a b" and `CLAUDE_PROJECT_DIR` unset: `set -x` shows `$F` split
+    // in two words. In the command, the rule skips `CLAUDE_PROJECT_DIR` and `CLAUDE_PLUGIN_ROOT`,
+    // so only `$F` can give the report.
     for (const text of [
       // The `#` is in the expansion. The expansion continues after a substitution, a nested
       // expansion, a lone parenthesis or a process substitution in it.
-      `echo \${1% #*} $F`,
-      `echo \${1:-$(true) #y}; echo $F`,
-      `echo \${1:-\${2:-x} #y} $F`,
-      `echo \${1:-(x #y} $F`,
-      `echo \${1:-x) #y} $F`,
-      `echo \${1:-<(echo }) #y} $F`,
-      `echo \${1:->(echo }) #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR% #*} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-$(true) #y}; echo $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-\${CLAUDE_PLUGIN_ROOT:-x} #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-(x #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-x) #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-<(echo }) #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:->(echo }) #y} $F`,
       // A process substitution in an expansion starts a level, so its `#` starts a comment.
-      `echo \${1:-<(true #'\n)} $F`,
-      // In the command, the rule skips `CLAUDE_PROJECT_DIR`. A quote or a nested `\${` in its
-      // expansion does not end it.
-      `echo \${CLAUDE_PROJECT_DIR:-\${2:-x} #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-<(true #'\n)} $F`,
+      // A quote in an expansion does not end it.
       `echo \${CLAUDE_PROJECT_DIR:-"}" #y} $F`,
       // The scan reads a variable in the expansion too.
       `echo \${CLAUDE_PROJECT_DIR:-$F}`,
@@ -720,10 +756,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
     ]) {
       expect(line(text), text).toEqual([])
     }
-    // bash 5.3 splits `$F` in each of these. `A=` and `[[` in an expansion are text.
+    // With `CLAUDE_PROJECT_DIR` unset, bash 5.3 splits `$F` in each of these. `A=` and `[[` in an
+    // expansion are text.
     for (const text of [
-      `echo \${1:-x A=}$F`,
-      `echo \${1:- X=$F}`,
+      `echo \${CLAUDE_PROJECT_DIR:-x A=}$F`,
+      `echo \${CLAUDE_PROJECT_DIR:- X=$F}`,
       `out=\${T//[[:space:]-]/_}; echo $F`,
       `echo \${CLAUDE_PROJECT_DIR//[[:space:]-]/_} $F`,
     ]) {
@@ -789,7 +826,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // In double quotes, the substitution reads `$F` out of quotes.
       'echo "`echo $F`"',
       // The `}` in the backticks does not end the expansion, so the `#` starts no comment.
-      `echo \${1:-\`echo }\` #y} $F`,
+      `echo \${CLAUDE_PROJECT_DIR:-\`echo }\` #y} $F`,
       // The shell removes the backslash before `$`, so the substitution reads `$F`.
       'echo `echo \\$F`',
       // In double quotes too, the shell removes the backslash before `$`.
@@ -946,6 +983,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(variables(deep(`$(true) \${@}`))).toEqual(['$@'])
     expect(variables(deep(`$(true) \${10}`))).toEqual(['$10'])
     expect(variables(deep(`\`true\` \${*}`))).toEqual(['$*'])
+    // Past the limit, the rule also counts a quoted brace form that has an operator (#1153).
+    expect(variables(deep(`$(true) "\${1:-x}"`))).toEqual(['$1'])
   })
 
   it('counts each parameter in the rest of the level past 100 levels, and only there', () => {
@@ -986,12 +1025,18 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line(`echo \${1:-$(true) ")" #y}; rm -rf $T`)).toEqual(['destructive'])
     // bash 5.3.9 prints `) #y`, then runs `rm`. The `)` in the nested expansion is text.
     expect(line(`echo \${1:-$(true) \${b:-)} #y}; rm -rf $T`)).toEqual(['destructive'])
+    // A `${@` or a `${*` opens an expansion too. bash 5.3.9 prints `#y`, then runs `rm`.
+    expect(line(`echo \${@:-$(true) #y}; rm -rf $T`)).toEqual(['destructive'])
+    expect(line(`echo \${*:-$(true) #y}; rm -rf $T`)).toEqual(['destructive'])
   })
 
   it(`reads a # after two substitutions in a \${...} expansion in the variable reader`, () => {
-    // bash 5.3.9 prints `#y a b`. The `#` starts no comment, so `$F` is out of quotes.
-    expect(line(`echo \${1:-$(true) $(false) #y} $F`)).toEqual(['unquoted'])
-    expect(line(`echo "$(echo \${@:-$(true) $(false) #y})" $F`)).toEqual(['unquoted'])
+    // With `CLAUDE_PROJECT_DIR` unset, bash 5.3.9 prints `#y a b`. The `#` starts no comment, so
+    // `$F` is out of quotes.
+    expect(line(`echo \${CLAUDE_PROJECT_DIR:-$(true) $(false) #y} $F`)).toEqual(['unquoted'])
+    expect(line(`echo "$(echo \${CLAUDE_PROJECT_DIR:-$(true) $(false) #y})" $F`)).toEqual([
+      'unquoted',
+    ])
   })
 
   it('reads a test that ends, and the lines after it', () => {
@@ -1040,6 +1085,38 @@ describe(`${name}: rm on a variable`, () => {
       'sudo true; exec rm -r $A',
     ]) {
       expect(line(text), text).toEqual(['destructive'])
+    }
+  })
+
+  it('reports rm with a recursive flag on an unquoted positional or special parameter (#1153)', () => {
+    // After `set -- 'a b'`, bash 5.3.9 gives `rm` the words `[-rf][a][b]` for `$1`, `${1}`,
+    // `${1:-x}`, `$@` and `$*`, and `[-rf][a][b0]` for `$10`. When the tenth parameter is
+    // `a b`, it gives `[-rf][a][b/x]` for `${10}/x`.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/on (\S+), a path/)?.[1]])
+    expect(variable('rm -rf $1')).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${1}`)).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${1:-x}`)).toEqual([['destructive', '$1']])
+    expect(variable(`rm -rf \${10}/x`)).toEqual([['destructive', '$10']])
+    expect(variable('rm -rf $@')).toEqual([['destructive', '$@']])
+    expect(variable('rm -rf $*')).toEqual([['destructive', '$*']])
+    expect(variable('rm -rf $10')).toEqual([['destructive', '$1']])
+  })
+
+  it('is silent for rm on a quoted positional parameter and on a length (#1153)', () => {
+    // bash 5.3.9 gives `rm` the words `[-rf][a b]` for the quoted forms. After `F='a b'`, it
+    // gives `[-rf][3]` for the length. `F` holds hook input, so only the `#` keeps it silent.
+    for (const text of [
+      'rm -rf "$1"',
+      `rm -rf "\${1}"`,
+      'rm -rf "$@"',
+      `F=$(jq -r .p); rm -rf \${#F}`,
+    ]) {
+      expect(line(text), text).toEqual([])
     }
   })
 

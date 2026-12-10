@@ -34,11 +34,18 @@ const name = 'hooks-command-shell-safety' as const
 /** A script that is not a shell script, by its extension. */
 const OTHER_LANGUAGE = /\.(?:py|js|mjs|cjs|ts|rb|ps1|bat|cmd)$/i
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|da|k)?sh\b/
+/** The name after `${`: a variable, a positional parameter or `@` or `*`. An operator can follow it.
+ *  A `#` after `${` gives a length, as in `${#NAME}`, so the pattern does not match it. */
+const BRACE_NAME = String.raw`\{([A-Za-z_]\w*|\d+|[@*])`
+/** The name after a `$` with no brace. bash reads one digit only, so `$10` is `$1` and a `0`. */
+const BARE_NAME = String.raw`([A-Za-z_]\w*|\d|[@*])`
 /** A variable or a positional or special parameter, as the scan of `unquotedVariables` reads one. */
-const PARAMETER = /\$(?:\{#?([A-Za-z_]\w*)|\{(\d+|[@*])\}|([A-Za-z_]\w*|\d|[@*]))/g
+const PARAMETER = new RegExp(String.raw`\$(?:${BRACE_NAME}|${BARE_NAME})`, 'g')
 /** A copy of `PARAMETER` with the `y` flag. It matches only at `lastIndex`, so the match needs no slice. */
 const PARAMETER_AT = new RegExp(PARAMETER.source, 'y')
-const VARIABLE = /\$(?:\{#?([A-Za-z_]\w*)[^}]*\}|([A-Za-z_]\w*))/g
+/** A variable or a positional or special parameter in an operand of `rm`. At the same `$`, it gives
+ *  the same name as `PARAMETER`. A brace form must end in `}`, and the match skips a variable in it. */
+const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}[^}]*\}|${BARE_NAME})`, 'g')
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 /** A variable that gets a value from `jq` or `cat`, which read the hook input, or from `read`. */
 const DERIVED =
@@ -46,7 +53,7 @@ const DERIVED =
 
 /** The name of each variable and parameter in `text`, also one in quotes. */
 const parametersIn = (text: string) =>
-  [...text.matchAll(PARAMETER)].map((match) => (match[1] ?? match[2] ?? match[3]) as string)
+  [...text.matchAll(PARAMETER)].map((match) => (match[1] ?? match[2]) as string)
 
 /** Adds each name of `from` to the end of `into`. A spread puts each name in one argument of one
  *  call, and more than about 100,000 arguments can throw a RangeError. */
@@ -155,7 +162,7 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       PARAMETER_AT.lastIndex = i
       const match = test ? null : PARAMETER_AT.exec(text)
       if (match !== null && !ASSIGNMENT.test(text.slice(wordStart, i))) {
-        names.push((match[1] ?? match[2] ?? match[3]) as string)
+        names.push((match[1] ?? match[2]) as string)
       }
       if (/^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
         // The scan reads the expansion one character at a time, so a quote in it is a quote. A
