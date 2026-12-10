@@ -90,8 +90,8 @@ describe(`${name}: the event`, () => {
   })
 
   // "Matcher patterns": a `Bash` matcher selects Monitor commands "on `PreToolUse` and
-  // `PermissionRequest`" only, so the `Bash(...)` family does not reach PreSkillShellCommand.
-  it('reads no family on PreSkillShellCommand', () => {
+  // `PermissionRequest`" only, so a `Bash(...)` rule does not cover Monitor on PreSkillShellCommand.
+  it('reads a Bash rule as a rule for Bash alone on PreSkillShellCommand', () => {
     expect(run('PreSkillShellCommand', 'Bash(git *)', '^Monitor$')).toEqual(['toolNotMatched'])
     expect(run('PreToolUse', 'Bash(git *)', '^Monitor$')).toEqual([])
   })
