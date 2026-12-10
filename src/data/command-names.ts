@@ -146,6 +146,6 @@ export const BUNDLED_SKILLS: readonly string[] = [
  *  where `/ship` is available. The skills page, "Resolve skills that share a name", lists
  *  them: the bundled `/ship` or `/steward` runs instead. `ship-local` is not a row of the
  *  commands table, so it is in this set only. The rule makes no report for the skill folder
- *  `.claude/skills/steward/`, because the ship troubleshooting page says to leave it as it is.
+ *  `.claude/skills/steward/`, although the set keeps `steward`, because the ship troubleshooting page says to leave it as it is.
  *  Checked on 2026-11-24. Review this set with `BUNDLED_SKILLS`. */
 export const NOT_LOADED_SKILLS: readonly string[] = ['ship', 'ship-local', 'steward']

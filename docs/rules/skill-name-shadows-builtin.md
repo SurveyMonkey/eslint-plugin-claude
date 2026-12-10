@@ -49,7 +49,7 @@ case. The lists leave out these names:
   Claude Code runs a skill with either name before a commit, except for changes to docs or tests.
 
 A skill folder or a command file with the name `ship`, `ship-local` or `steward` gets the message
-`notLoaded`. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
+`notLoaded`. The skill folder `steward` is the exception, as the next paragraph shows. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
 `/steward` runs instead.[^resolve] The table of that section is about a folder or a file name.
 A `name` field with one of these names gets the message `notTaken`, as a later paragraph shows.
 The set `NOT_LOADED_SKILLS` in `src/data/command-names.ts` holds these names. The option `allow`
@@ -58,7 +58,8 @@ only silences the report. It does not make Claude Code load the skill.
 The rule makes no report for the skill file `.claude/skills/steward/SKILL.md`. The docs say: "Leave a
 repository's `.claude/skills/steward/SKILL.md` as it is, because PR Steward and the watch read it as
 instructions."[^troubleshoot] A `steward` command file, and a skill folder `ship` or `ship-local`, still get
-`notLoaded`. The docs give no way to tell the PR Steward file from another skill in the same folder.
+`notLoaded`. The rule cannot tell the PR Steward file from another skill in the same folder, so it
+makes no report for any skill in that folder.
 
 The rule checks skills and commands outside a plugin. A plugin skill has the namespace
 `/plugin-name:skill-name`, so it cannot replace a built-in command.[^resolve] The rule skips plugin
