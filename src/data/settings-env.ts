@@ -9,7 +9,7 @@
 
 // The first Claude Code version that reads a variable. Source: the sentence "Requires Claude Code
 // vX or later" in the row of a variable in the env vars reference
-// (https://code.claude.com/docs/en/env-vars#variables). The review date is 2026-12-07, against
+// (https://code.claude.com/docs/en/env-vars#variables). The review date is 2026-12-09, against
 // the stored text in docs/docs-snapshot/env-vars.json. The list holds each variable where the
 // sentence covers the whole variable and X is v2.1.211 or later. This is the range that
 // `settings-env-numeric-spelling` needs. The list leaves out a sentence for one part of a
@@ -37,6 +37,7 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_BASH_EDIT_DIFF', '2.1.269'],
   ['CLAUDE_CODE_CONFIG_LOCK_WAIT_MS', '2.1.318'],
   ['CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS', '2.1.341'],
+  ['CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES', '2.1.318'],
   ['CLAUDE_CODE_DISABLE_AUTH_REFRESH_LOCK', '2.1.286'],
   ['CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_DEFAULT', '2.1.239'],
   ['CLAUDE_CODE_DISABLE_BG_STABLE_PATH', '2.1.295'],

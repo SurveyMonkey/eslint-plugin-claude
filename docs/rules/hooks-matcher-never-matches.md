@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-never-matches, which reports a tool-event matcher value that can never match, such as a lowercase tool name like bash, EndConversation on PreToolUse, PostToolUse or PermissionRequest, or the advisor tool.
+description: The ESLint rule claude/hooks-matcher-never-matches, which reports a hook matcher value that can never match, such as a lowercase tool name like bash, EndConversation on PreToolUse, PostToolUse or PermissionRequest, the advisor tool, or web-fetch on SubagentStart or SubagentStop outside managed settings.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -12,7 +12,7 @@ generated:
 
 # claude/hooks-matcher-never-matches
 
-📝 Use a matcher value that a tool hook can match.
+📝 Use a matcher value that a hook can match.
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
@@ -25,7 +25,8 @@ generated:
 ## Rule details
 
 The rule reads the matcher of a group on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
-`PermissionRequest` and `PermissionDenied`. It splits a matcher that holds exact-match characters only at `|`
+`PermissionRequest` and `PermissionDenied`. It also reads a `SubagentStart` or `SubagentStop` matcher, for the
+`web-fetch` case below. It splits a matcher that holds exact-match characters only at `|`
 and `,`.[^patterns] It reports at the `matcher` value, once for each value that can never match:
 
 - **A case variant of a built-in tool.** Matchers are case-sensitive, and tool names are capitalized.[^debug][^guide] So
@@ -37,6 +38,11 @@ and `,`.[^patterns] It reports at the `matcher` value, once for each value that 
   A case variant such as `endconversation` gets this report too, because a fix of the case alone still never matches.
 - **The advisor tool, in any case.** It is a server tool that the API runs. It has no name that a hook matcher can
   use.[^tools]
+- **A `web-fetch` matcher on `SubagentStart` or `SubagentStop`, outside managed settings.** For the `web-fetch`
+  subagent, only the `SubagentStart` and `SubagentStop` hooks in managed settings run.[^webfetch] The rule reports
+  an exact-match matcher that holds the value `web-fetch`, such as `web-fetch` or `web-fetch|Explore`, in any other
+  file. The message names the fix: a `PreToolUse` or `PostToolUse` hook that matches `WebFetch`. The rule makes no
+  report for the same matcher in `managed-settings.json` or `managed-settings.d/*.json`.
 
 The rule makes no report for a regular expression, for `*`, or for an empty matcher. It makes no report
 for any other value that is no case variant of a built-in tool, such as `Foo`. An MCP tool or a plugin tool can
@@ -66,6 +72,18 @@ Pass:
 }
 ```
 
+Fail, in `.claude/settings.json`. Pass, in `managed-settings.json`:
+
+```json
+{
+  "hooks": {
+    "SubagentStart": [
+      { "matcher": "web-fetch", "hooks": [{ "type": "command", "command": "./check.sh" }] }
+    ]
+  }
+}
+```
+
 ## Usage
 
 Put the rule in `rules`, in the config block that extends `claude/recommended`. See
@@ -83,3 +101,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^pretooluse]: [Hooks reference: PreToolUse](https://code.claude.com/docs/en/hooks#pretooluse)
 [^permrequest]: [Hooks reference: PermissionRequest input](https://code.claude.com/docs/en/hooks#permissionrequest-input)
 [^tools]: [Tools reference: Check which tools are available](https://code.claude.com/docs/en/tools-reference#check-which-tools-are-available)
+[^webfetch]: [Tools reference: Rules, hooks, and CLAUDE.md with the web-fetch subagent](https://code.claude.com/docs/en/tools-reference#rules-hooks-and-claude-md-with-the-web-fetch-subagent)
