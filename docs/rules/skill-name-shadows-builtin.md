@@ -55,6 +55,11 @@ A `name` field with one of these names gets the message `notTaken`, as a later p
 The set `NOT_LOADED_SKILLS` in `src/data/command-names.ts` holds these names. The option `allow`
 only silences the report. It does not make Claude Code load the skill.
 
+The rule makes no report for the skill file `.claude/skills/steward/SKILL.md`. The docs say: "Leave a
+repository's `.claude/skills/steward/SKILL.md` as it is, because PR Steward and the watch read it as
+instructions."[^troubleshoot] A `steward` command file, and a skill folder `ship` or `ship-local`, still get
+`notLoaded`. The docs give no way to tell the PR Steward file from another skill in the same folder.
+
 The rule checks skills and commands outside a plugin. A plugin skill has the namespace
 `/plugin-name:skill-name`, so it cannot replace a built-in command.[^resolve] The rule skips plugin
 files.
@@ -63,8 +68,9 @@ A `name` field does not take a name that another command already uses.[^name] Th
 still invokes the skill. So a `name` field of a skill that holds the name of a built-in command or a bundled skill gets its
 own report. That report says that the field does not take the name. A command file has no
 `name` field that the rule reads. A skill in the folder `shadow` with `name: clear` stays
-`/shadow`, and `/clear` stays the built-in command. A skill in the folder `ship`, `ship-local` or
-`steward` does not load, so its folder does not invoke it. Its `name` field gets no report.
+`/shadow`, and `/clear` stays the built-in command. A skill in the folder `ship` or `ship-local`
+does not load, so its folder does not invoke it. Its `name` field gets no report. A skill in the
+folder `steward` gets no report at all.
 
 In a non-interactive session, `help` and `feedback` are not reserved. The rule still reports them,
 because a local terminal session reserves them.[^name]
@@ -119,3 +125,4 @@ The `recommended` and `strict` configs set no option.
 [^resolve]: [Extend Claude with skills: Resolve skills that share a name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
 [^name]: [Extend Claude with skills: How a skill gets its command name](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name)
 [^commands]: [Commands: All commands](https://code.claude.com/docs/en/commands#all-commands)
+[^troubleshoot]: [Troubleshoot /ship and /steward: A custom /ship or /steward command stopped loading](https://code.claude.com/docs/en/ship-command-troubleshooting#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading)
