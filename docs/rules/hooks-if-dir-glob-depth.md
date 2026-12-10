@@ -33,8 +33,8 @@ A repository file does not say which Claude Code version runs it. So the rule ma
 no report unless you set the option `minVersion` to v2.1.214 or later. With a lower `minVersion`, the old
 behavior can apply, and the rule makes no report.
 
-The rule reads the `if` string of a handler on a tool event or on `PreSkillShellCommand`, the events where
-Claude Code evaluates `if`.[^common] It reports a rule for `Read`, `Grep`, `Glob`,
+The rule reads the `if` string of a handler on a tool event or on `PreSkillShellCommand`. Claude Code
+evaluates `if` on these events only.[^common] It reports a rule for `Read`, `Grep`, `Glob`,
 `Edit`, `Write` or `NotebookEdit` with a pattern of the form `name/**`. The `name` is one segment with no glob
 character. It does not start with `!` or `~`, and it is not `.` or `..`. The rule reports at the `if` value. The
 message names the pattern that matches at any depth.
