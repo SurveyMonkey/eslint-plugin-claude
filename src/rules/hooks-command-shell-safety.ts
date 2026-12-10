@@ -51,9 +51,15 @@ const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 const DERIVED =
   /(?:^|[\s;])([A-Za-z_]\w*)=\$\([^)\n]*\b(?:cat|jq)\b|\bread\s+(?:-\w+\s+)*([A-Za-z_]\w*)/g
 
-/** The name of each variable and parameter in `text`, also one in quotes. */
+/** The name that the scan gives to the result of a bash 5.3 `${| cmd; }` substitution. The message
+ *  shows the form, and no `rm` operand has that name. */
+const RESULT = '{| cmd; }'
+/** `PARAMETER`, and also the start of a `${| cmd; }` substitution. */
+const PARAMETER_OR_RESULT = new RegExp(String.raw`${PARAMETER.source}|\$\{\|`, 'g')
+
+/** The name of each variable, parameter and `${| cmd; }` result in `text`, also one in quotes. */
 const parametersIn = (text: string) =>
-  [...text.matchAll(PARAMETER)].map((match) => (match[1] ?? match[2]) as string)
+  [...text.matchAll(PARAMETER_OR_RESULT)].map((match) => match[1] ?? match[2] ?? RESULT)
 
 /** Adds each name of `from` to the end of `into`. A spread puts each name in one argument of one
  *  call, and more than about 100,000 arguments can throw a RangeError. */
@@ -73,8 +79,8 @@ function append(into: string[], from: readonly string[]): void {
  *  `${...}` expansion. As in `closingParen`, each parenthesis level has its own count of open `${`
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.
  *
- *  The scan stops and fails closed in three cases. Then each variable and parameter in the rest of
- *  the text counts, also one in quotes:
+ *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
+ *  result in the rest of the text counts, also one in quotes:
  *  - `closingParen` can stop at its depth limit, also in a `${ cmd; }` (`nestsTooDeep`). That
  *    limit counts only the levels in double quotes, `"$(` and `"${ cmd; }"`. So a chain of `$(`
  *    with no quotes does not get to it.
@@ -161,9 +167,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       i++
     } else if (char === '$') {
       PARAMETER_AT.lastIndex = i
-      // Out of quotes, bash splits the result of `${| cmd; }`, the value of REPLY. The name is
-      // `{| cmd; }`, so the message shows the form, and no `rm` operand has that name.
-      const result = text.startsWith('{|', i + 1) ? '{| cmd; }' : undefined
+      // Out of quotes, bash splits the result of `${| cmd; }`, the value of REPLY.
+      const result = text.startsWith('{|', i + 1) ? RESULT : undefined
       const match = test ? null : PARAMETER_AT.exec(text)
       const found = match === null ? result : ((match[1] ?? match[2]) as string)
       if (!test && found !== undefined && !ASSIGNMENT.test(text.slice(wordStart, i))) {
