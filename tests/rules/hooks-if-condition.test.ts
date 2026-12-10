@@ -309,6 +309,16 @@ describe(`${name}: the matcher of the group`, () => {
     expect(run('PreToolUse', 'PowerShell(x)', 'Monitor')).toEqual(['toolNotMatched'])
   })
 
+  // "Match Monitor commands" states the case of a matcher that includes Monitor beside `PreToolUse`
+  // and `PermissionRequest` only. On the other tool events, the rule keeps a `Bash` rule as a rule
+  // for Bash and Monitor. The same block says "a `PostToolUse` hook with one doesn't run for Monitor".
+  it('reads a Bash rule as a rule for Bash and Monitor on each tool event', () => {
+    for (const event of TOOL_EVENTS) {
+      expect(run(event, 'Bash(rm *)', 'Monitor'), event).toEqual([])
+    }
+    expect(run('PostToolUse', 'Monitor(tail *)', 'Bash')).toEqual(['toolNotMatched'])
+  })
+
   it('leaves a case variant to hooks-matcher-never-matches', () => {
     expect(run('PreToolUse', 'Bash(rm *)', 'bash')).toEqual([])
     expect(run('PreToolUse', 'Bash(rm *)', 'edit|bash')).toEqual([])
@@ -370,15 +380,22 @@ describe(`${name}: a pattern on a tool outside the list of the hooks guide`, () 
     expect(run('PreToolUse', 'Agent(Explore)', '*')).toEqual(['patternTool'])
   })
 
-  // "Match by input parameter": "When Claude Code loads a settings file, it skips any `mcp__` rule
+  // The hooks guide lists no MCP tool for a pattern. The permissions page, "Match by input parameter",
+  // also says of permission rules: "When Claude Code loads a settings file, it skips any `mcp__` rule
   // that has parentheses."
   it('reports a pattern on a full MCP tool name', () => {
     expect(run('PreToolUse', 'mcp__s__t(x)', 'mcp__s__.*')).toEqual(['patternTool'])
   })
 
+  it('reports patternTool at the if value', () => {
+    const text = settings(hooks('PreToolUse', [command({ if: 'WebFetch(domain:x)' })]))
+    const at = lintJson(name, text, FILES.project).map((m) => [m.messageId, m.line, m.column])
+    expect(at).toEqual([['patternTool', 1, text.indexOf('"WebFetch(domain:x)"') + 1]])
+  })
+
   it('quotes the guide, and does not say that the hook never runs', () => {
     expect(message('PreToolUse', 'WebFetch(domain:x)')).toBe(
-      'The hooks guide gives no pattern in parentheses for "WebFetch" in "if". For other tools, use the tool\'s full name alone and check the input in your script.',
+      'The hooks guide does not list "WebFetch" among the tools that take a pattern in "if". It says: "For other tools, use the tool\'s full name alone and check the input in your script."',
     )
   })
 

@@ -2,7 +2,8 @@
 // events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser
 // of `src/permission-rule.ts`, the one parser of the permission rule grammar. The tool of the rule must
 // be one that the matcher of the group selects, and on `PreSkillShellCommand` one that runs an
-// injected command. Only the tools of the hooks guide take a pattern in parentheses.
+// injected command. The rule reports a pattern in parentheses on a known tool that the hooks guide
+// does not list for a pattern.
 // `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
 import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
@@ -37,7 +38,9 @@ const PATTERN_TOOLS: readonly string[] = [
 
 /** The tools whose call a `Bash` rule matches on a tool event. A matcher that includes Monitor gives
  *  the hook the Monitor call, and an `if` that names Bash still runs. A `Bash` matcher gives the hook a
- *  Bash call, so an `if` that names Monitor does not run (hooks reference, "Match Monitor commands"). */
+ *  Bash call, so an `if` that names Monitor does not run (hooks reference, "Match Monitor commands").
+ *  The docs state the case of a matcher that includes Monitor for `PreToolUse` and `PermissionRequest`
+ *  only. The rule reads a `Bash` rule this way on every tool event. */
 const BASH_RULE_TOOLS: readonly string[] = ['Bash', 'Monitor']
 
 /** What follows the end of the first rule: `&&`, `||` or a comma, then what looks like another rule. That
@@ -109,7 +112,7 @@ const rule: Rule.RuleModule = {
       toolNotMatched:
         'The matcher "{{matcher}}" never selects the tool "{{tool}}" of this "if" rule, so the hook never runs.',
       patternTool:
-        'The hooks guide gives no pattern in parentheses for "{{tool}}" in "if". For other tools, use the tool\'s full name alone and check the input in your script.',
+        'The hooks guide does not list "{{tool}}" among the tools that take a pattern in "if". It says: "For other tools, use the tool\'s full name alone and check the input in your script."',
       eventTool:
         'Claude Code sends only {{tools}} on {{event}}. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
       ...parseMessages,
