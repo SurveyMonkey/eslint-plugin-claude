@@ -85,7 +85,8 @@ The rule makes no report in these cases:
 - The tool name has a `*`, or the tool is not known. On `PreSkillShellCommand`, this applies to a name
   that does not start with `mcp__`.
 - The matcher is a case variant of the tool, such as `bash`.
-  [`hooks-matcher-never-matches`](hooks-matcher-never-matches.md) reports it.
+  [`hooks-matcher-never-matches`](hooks-matcher-never-matches.md) reports it. On `PreSkillShellCommand`,
+  [`hooks-matcher-enum`](hooks-matcher-enum.md) reports it.
 - The matcher does not compile. [`hooks-matcher-syntax`](hooks-matcher-syntax.md) reports it.
 
 The rule reads the same files as [`hooks-config-schema`](hooks-config-schema.md). It reads no hidden file in
