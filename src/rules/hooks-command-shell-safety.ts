@@ -160,9 +160,13 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       i++
     } else if (char === '$') {
       PARAMETER_AT.lastIndex = i
+      // Out of quotes, bash splits the result of `${| cmd; }`, the value of REPLY. The name is
+      // `{| cmd; }`, so the message shows the form, and no `rm` operand has that name.
+      const result = text.startsWith('{|', i + 1) ? '{| cmd; }' : undefined
       const match = test ? null : PARAMETER_AT.exec(text)
-      if (match !== null && !ASSIGNMENT.test(text.slice(wordStart, i))) {
-        names.push((match[1] ?? match[2]) as string)
+      const found = match === null ? result : ((match[1] ?? match[2]) as string)
+      if (!test && found !== undefined && !ASSIGNMENT.test(text.slice(wordStart, i))) {
+        names.push(found)
       }
       if (/^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
         // The scan reads the expansion one character at a time, so a quote in it is a quote. A
