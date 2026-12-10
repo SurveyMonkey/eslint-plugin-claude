@@ -19,7 +19,7 @@ const rule = ruleOf('permissions-unknown-tool')
 const settings = (permissions: unknown) => JSON.stringify({ permissions })
 
 describe('TOOL_NAMES', () => {
-  // The "Tool" column of the tools table, typed from the docs. It lists 53 tools.
+  // The "Tool" column of the tools table, typed from the docs. It lists 54 tools.
   const TABLE = [
     'Agent',
     'Artifact',
@@ -49,6 +49,7 @@ describe('TOOL_NAMES', () => {
     'Read',
     'ReadMcpResourceTool',
     'RemoteTrigger',
+    'REPL',
     'ReportFindings',
     'ScheduleWakeup',
     'SearchPlugins',
@@ -129,6 +130,8 @@ jsonTester.run('permissions-unknown-tool', rule, {
       }),
       filename: '.claude/settings.json',
     },
+    // The REPL tool, which is on only when Code Mode is on.
+    { code: settings({ allow: ['REPL'], deny: ['REPL'] }), filename: '.claude/settings.json' },
     // The old name of Agent, a legacy tool, and the rule name of /cd.
     {
       code: settings({ allow: ['Task(Explore)', 'MultiEdit', 'Cd(~/code/*)'] }),

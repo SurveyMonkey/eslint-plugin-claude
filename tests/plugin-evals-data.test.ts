@@ -28,6 +28,7 @@ const PROMPT_MD_TABLE = `
 | \`max_turns\` | \`10\` | Turn cap, up to 200. Hitting it is recorded as a run error. |
 | \`timeout_seconds\` | \`300\` | Wall-clock cap per run, up to 3600 |
 | \`allowed_tools\` | \`[]\` | Tools the case wants. |
+| \`disallowed_tools\` | | Exact built-in tool names to remove from this case. |
 | \`append_system_prompt\` | | Text appended to the child session's system prompt |
 | \`env\` | \`{}\` | Extra environment variables for the child session. Keys must match \`EVAL_[A-Z0-9_]*\`; any other key fails the run. |
 `

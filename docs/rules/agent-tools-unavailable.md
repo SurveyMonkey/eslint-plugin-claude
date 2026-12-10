@@ -37,7 +37,7 @@ A background subagent keeps each MCP tool and only some built-in tools. The set 
 - `Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`
 - `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`
 - `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `SubagentHandback`
-- `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`
+- `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, `REPL`
 
 `Agent` and `ExitPlanMode` follow the first filter wherever the subagent runs. Claude Code removes the other built-in
 tools with no error, unless the removal leaves the `tools` list with nothing.[^available][^zero]

@@ -1,4 +1,4 @@
-// The frontmatter of an eval `prompt.md` takes 13 fields. The docs say that an unknown key is an
+// The frontmatter of an eval `prompt.md` takes 14 fields. The docs say that an unknown key is an
 // error. They give limits for `runs`, `max_turns` and `timeout_seconds`, and a pattern for the keys of
 // `env` (docs/rules/plugin-evals-prompt-frontmatter.md). The lists are in `src/data/plugin-layout.ts`.
 // The rule reads the `prompt.md` of a case only. `src/plugin-evals.ts` finds the case. The rule

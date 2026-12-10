@@ -23,7 +23,7 @@ markdownTester.run('agent-tools-unavailable', ruleOf('agent-tools-unavailable'),
     file('tools: CronCreate\n', pluginAgent()),
     // The background set, and the entries that the first filter keeps for `Agent`.
     file(
-      'background: true\ntools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, SubagentHandback, Agent\n',
+      'background: true\ntools: Read, Grep, Glob, LSP, Bash, PowerShell, Edit, Write, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, EnterWorktree, ExitWorktree, Monitor, TaskStop, SendMessage, Artifact, ListPlugins, ListSkills, SearchPlugins, SearchSkills, REPL, SubagentHandback, Agent\n',
     ),
     // A background subagent keeps each MCP tool, and an unknown name is for `agent-tools-known`.
     file('background: true\ntools: mcp__s__t, mcp__s, Bogus\n'),

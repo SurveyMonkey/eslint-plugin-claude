@@ -1,4 +1,4 @@
-// The frontmatter of an eval `prompt.md` takes 13 fields, and an unknown key is an error. Three
+// The frontmatter of an eval `prompt.md` takes 14 fields, and an unknown key is an error. Three
 // number fields have limits, and the keys of `env` must match `EVAL_[A-Z0-9_]*` (plugin evals page,
 // "prompt.md frontmatter"). The trees are on disk, because the rule finds the plugin and the case
 // around the file. The files glob is in tests/configs.test.ts.
@@ -57,7 +57,7 @@ describe(RULE, () => {
     ])
   })
 
-  check('stays silent for each of the 13 fields', () => {
+  check('stays silent for each of the 14 fields', () => {
     const fields = [
       'schema_version: "1.1"',
       'name: first',
@@ -70,6 +70,7 @@ describe(RULE, () => {
       'max_turns: 10',
       'timeout_seconds: 300',
       'allowed_tools: [Read, Glob, Grep, Skill]',
+      'disallowed_tools: [Agent]',
       'append_system_prompt: p',
       'env: { EVAL_A: x }',
     ]

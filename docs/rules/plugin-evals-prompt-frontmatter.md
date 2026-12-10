@@ -25,9 +25,9 @@ generated:
 ## Rule details
 
 The `prompt.md` of an eval case holds the prompt in its body. Its frontmatter sets the case and the
-limits of a run. The frontmatter takes 13 fields: `schema_version`, `name`, `description`, `tags`,
+limits of a run. The frontmatter takes 14 fields: `schema_version`, `name`, `description`, `tags`,
 `plugins`, `runs`, `expected_outcome`, `model`, `max_turns`, `timeout_seconds`, `allowed_tools`,
-`append_system_prompt` and `env`. The docs say that an unknown key is an error.[^fields]
+`disallowed_tools`, `append_system_prompt` and `env`. The docs say that an unknown key is an error.[^fields]
 
 The rule reports these faults:
 

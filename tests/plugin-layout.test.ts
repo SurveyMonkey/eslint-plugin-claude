@@ -139,7 +139,7 @@ describe('system commands that a bin file cannot shadow', () => {
 })
 
 describe('formats of an eval suite', () => {
-  it('holds the thirteen fields of prompt.md, in the order of the table', () => {
+  it('holds the fourteen fields of prompt.md, in the order of the table', () => {
     expect(EVAL_PROMPT_FIELDS).toEqual([
       'schema_version',
       'name',
@@ -152,6 +152,7 @@ describe('formats of an eval suite', () => {
       'max_turns',
       'timeout_seconds',
       'allowed_tools',
+      'disallowed_tools',
       'append_system_prompt',
       'env',
     ])
