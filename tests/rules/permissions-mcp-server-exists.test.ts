@@ -55,6 +55,13 @@ describe(`${name}: reports`, () => {
     expect(message?.message).toContain('"plugin_ghost_search"')
     expect(message?.message).toContain('enabledPlugins')
   })
+
+  it('names a plugin loaded with --plugin-dir as unseen, and not defaultEnabled', () => {
+    const code = enabled({ 'lint@acme': true }, 'mcp__plugin_ghost_search__query')
+    const [message] = lint(repo({}), PROJECT, code)
+    expect(message?.message).toContain('"--plugin-dir"')
+    expect(message?.message).not.toContain('defaultEnabled')
+  })
 })
 
 describe(`${name}: silent`, () => {

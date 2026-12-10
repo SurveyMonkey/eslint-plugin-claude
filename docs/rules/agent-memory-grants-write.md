@@ -31,7 +31,13 @@ memory is off, `memory` has no effect, and the rule reports a grant that Claude 
 make. The rule reports the `tools` value in this case: `memory` is `user`, `project` or `local`, and the list
 leaves out `Write`, `Edit`, or both. The report names the tools that the list leaves out.
 
-A specifier does not change the tool name: `Write(docs/**)` counts as `Write`. The rule is silent
+To remove one of these tools, list it in `disallowedTools`.[^memory] The report omits each of
+`Write` and `Edit` that `disallowedTools` lists. With both listed, the rule gives no report.
+`disallowedTools` takes a string or a list of strings. If it is neither, the rule reads `tools`
+alone.
+
+In `tools` and in `disallowedTools`, a specifier does not change the tool name: `Write(docs/**)`
+counts as `Write`. In `disallowedTools`, the specifier removes the whole tool. The rule is silent
 when `tools` is absent or has no value, because the agent then inherits each tool. An empty list
 `[]` is a report. It is also silent when
 `tools` is neither a string nor a list of strings. `agent-frontmatter-schema` reports that fault.
