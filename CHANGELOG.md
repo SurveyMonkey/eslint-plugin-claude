@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.3](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.2...v1.0.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **hooks:** add the PreSkillShellCommand hook event ([#1305](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1305)) ([9606478](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/9606478f9ff9467a34e8ba1696e1dc4c050a1035))
+* **hooks:** report a web-fetch subagent matcher outside managed settings ([#1303](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1303)) ([6c8c938](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/6c8c938aa98a92cee5670ca90e169b2b8038fcb7))
+* **hooks:** report an unquoted ${| cmd; } result in hooks-command-shell-safety ([#1324](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1324)) ([1df48e7](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/1df48e73f6a3692c420e1e33ca2dee59659a2841)), closes [#1154](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1154)
+* **hooks:** report brace forms with an operator, and positional rm targets, in hooks-command-shell-safety ([#1304](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1304)) ([43664d4](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/43664d4be22ca3488377256b5357e04ab9d53d81)), closes [#1153](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1153)
+* read disallowedTools in agent-memory-grants-write, and drop the defaultEnabled caveat of permissions-mcp-server-exists ([#1323](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1323)) ([b0ed146](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/b0ed14604453bacb6d86e838e9925e8576d837a6)), closes [#1190](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1190) [#1197](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1197)
+* report unusable path patterns only in allow, and add REPL and disallowed_tools ([#1302](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1302)) ([b69c984](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/b69c9846d4387df6a8fc856b5722116fec41ce72))
+* **settings:** add the new settings keys and env var, and refresh the docs snapshot ([#1300](https://github.com/SurveyMonkey/eslint-plugin-claude/issues/1300)) ([e2c84cb](https://github.com/SurveyMonkey/eslint-plugin-claude/commit/e2c84cbca0f858ef6f4fc790093cedca3499e282))
+
 ## [1.0.2](https://github.com/SurveyMonkey/eslint-plugin-claude/compare/v1.0.1...v1.0.2) (2026-12-08)
 
 
