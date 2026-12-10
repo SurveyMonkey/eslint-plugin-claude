@@ -42,7 +42,7 @@ const rule: Rule.RuleModule = {
       advisor:
         'The advisor tool has no name that a hook matcher can use, so "{{segment}}" never matches.',
       webFetchSubagent:
-        'Claude Code runs a {{event}} hook for the web-fetch subagent only from managed settings, so "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
+        'Only managed settings run a {{event}} hook for the web-fetch subagent, so "web-fetch" never fires here. Use a PreToolUse or PostToolUse hook that matches WebFetch.',
     },
   },
   create(context) {

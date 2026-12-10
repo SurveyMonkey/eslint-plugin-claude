@@ -137,7 +137,7 @@ describe(`${name}: Advisor`, () => {
 
 describe(`${name}: the web-fetch subagent`, () => {
   const MESSAGE =
-    'Claude Code runs a {{event}} hook for the web-fetch subagent only from managed settings, so "web-fetch" never matches here. Use a PreToolUse or PostToolUse hook that matches WebFetch.'
+    'Only managed settings run a {{event}} hook for the web-fetch subagent, so "web-fetch" never fires here. Use a PreToolUse or PostToolUse hook that matches WebFetch.'
   const expected = (event: string) => MESSAGE.replace('{{event}}', event)
   const yaml = (event: string, matcher: string) =>
     frontmatter(
