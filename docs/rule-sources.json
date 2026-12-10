@@ -1141,7 +1141,8 @@
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "PreSkillShellCommand"
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-exec-form-command-spaces": [
@@ -1244,7 +1245,8 @@
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "PreSkillShellCommand"
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-http-env-allowlist": [
@@ -1328,7 +1330,8 @@
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "PreSkillShellCommand"
+      "heading": "PreSkillShellCommand",
+      "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
     }
   ],
   "hooks-matcher-deprecated-value": [
@@ -1617,7 +1620,8 @@
     },
     {
       "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "PreSkillShellCommand decision control"
+      "heading": "PreSkillShellCommand decision control",
+      "hash": "6d88c8c828dd7bd84ae650fffb93e9a7e78a9660739a86dfeb2fdbb002d5f9a2"
     }
   ],
   "hooks-output-size": [
