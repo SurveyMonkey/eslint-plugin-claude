@@ -24,8 +24,8 @@ generated:
 
 ## Rule details
 
-Not every event runs all five handler types.[^types] Claude Code skips a hook of a type that its event does not
-run. The rule reports at the `type` value of the handler. It reads the same files as
+Not every event runs all five handler types.[^types] On most events, Claude Code skips a hook of a type that the
+event does not run. On `PreSkillShellCommand`, it blocks the command.[^preskill] The rule reports at the `type` value of the handler. It reads the same files as
 [`hooks-config-schema`](hooks-config-schema.md). It skips a handler with no `type` or an unknown `type`, and an
 event that it does not know.
 

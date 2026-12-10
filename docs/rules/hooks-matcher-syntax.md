@@ -41,6 +41,7 @@ and `mcp__memory__(create|delete)` are valid regular expressions, so the rule ma
 reports a value that ends in a parenthesis only, so `Read(a)|Write` gets no report.
 
 The rule reads `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`.
+It also reads `PreSkillShellCommand`, whose matcher selects the tool that runs the command.[^patterns]
 [`hooks-if-condition`](hooks-if-condition.md) checks the `if` field.
 
 ### A regular expression that does not compile

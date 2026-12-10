@@ -161,7 +161,8 @@ describe(`${name}: silent`, () => {
 
   it('is silent when onFailure is block, except on the events that ignore it', () => {
     expect(inline('echo no >&2; exit 1', 'PreToolUse', { onFailure: 'block' })).toEqual([])
-    // "PreSkillShellCommand": "set `onFailure: "block"` so the command doesn't run when the hook fails".
+    // "PreSkillShellCommand": "set `onFailure: "block"` so the command doesn't run when the hook fails
+    // or times out".
     expect(inline('echo no >&2; exit 1', 'PreSkillShellCommand', { onFailure: 'block' })).toEqual(
       [],
     )

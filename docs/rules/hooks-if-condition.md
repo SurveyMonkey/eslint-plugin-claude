@@ -62,6 +62,11 @@ match.[^resolve] A rule names one tool, or the family of tools that share its ru
 in a group with the matcher `Edit` never runs. The rule reports it for a built-in tool or a full MCP tool name.
 A rule such as `mcp__memory` names a whole MCP server, so the rule makes no report for it.
 
+On `PreSkillShellCommand`, only `Bash` and `PowerShell` run the commands that reach the hook.[^preskill] A rule
+for any other known tool never matches there, with any matcher or with no matcher. The rule reports it. The
+`Bash(...)` family does not apply here, because a `Bash` matcher selects `Monitor` only on `PreToolUse` and
+`PermissionRequest`.[^patterns]
+
 A rule format covers a family of tools:[^rules]
 
 | Rule        | Tools that it covers            |
@@ -72,8 +77,8 @@ A rule format covers a family of tools:[^rules]
 
 The rule makes no report in these cases:
 
-- The matcher selects a tool of the family.
-- The matcher is match-all or omitted.
+- The matcher selects a tool of the family, on an event other than `PreSkillShellCommand`.
+- The matcher is match-all or omitted, on an event other than `PreSkillShellCommand`.
 - The tool name has a `*`, or the tool is not known.
 - The matcher is a case variant of the tool, such as `bash`.
   [`hooks-matcher-never-matches`](hooks-matcher-never-matches.md) reports it.
@@ -130,3 +135,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^resolve]: [Hooks reference: How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves)
 [^syntax]: [Configure permissions: Permission rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax)
 [^rules]: [Tools reference: Configure tools with permission rules and hooks](https://code.claude.com/docs/en/tools-reference#configure-tools-with-permission-rules-and-hooks)
+[^preskill]: [Hooks reference: PreSkillShellCommand](https://code.claude.com/docs/en/hooks#preskillshellcommand)
+[^patterns]: [Hooks reference: Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns)

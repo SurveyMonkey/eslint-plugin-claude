@@ -44,8 +44,8 @@ interface Fault {
 const NESTED = ['permissionDecision', 'additionalContext', 'updatedInput']
 
 /** The `hookEventName` values that Claude Code accepts, for each event that accepts a name other
- *  than its own. `PreSkillShellCommand` uses the PreToolUse format, and its name or `PreToolUse`
- *  (https://code.claude.com/docs/en/hooks#preskillshellcommand-decision-control). */
+ *  than its own. `PreSkillShellCommand` uses the PreToolUse format. It accepts its own name or
+ *  `PreToolUse` (https://code.claude.com/docs/en/hooks#preskillshellcommand-decision-control). */
 const EVENT_NAMES: ReadonlyMap<string, readonly string[]> = new Map([
   ['PreSkillShellCommand', ['PreSkillShellCommand', 'PreToolUse']],
 ])

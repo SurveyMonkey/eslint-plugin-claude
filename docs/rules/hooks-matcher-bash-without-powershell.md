@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-bash-without-powershell, which reports a tool event matcher that selects Bash and not PowerShell, because a Bash-only hook does not fire on a PowerShell call on Windows.
+description: The ESLint rule claude/hooks-matcher-bash-without-powershell, which reports a matcher on a tool event or on PreSkillShellCommand that selects Bash and not PowerShell, because a Bash-only hook does not fire on a PowerShell call on Windows.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
