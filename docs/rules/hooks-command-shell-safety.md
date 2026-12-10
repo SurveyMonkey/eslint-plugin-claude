@@ -45,7 +45,7 @@ string.
   substitution (`${ cmd; }` or `${| cmd; }`) on its own. bash splits `$X` in `"${ printf '%s|' $X; }"`.
   The value of an assignment, as in `"${| REPLY=$X; }"`, does not split.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
-  when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The match is by name, and not by position. A variable holds hook input when the text
+  when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The rule matches the variable by its name, and not by where it is in the text. A variable holds hook input when the text
   assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
   substitution in double quotes, as in `"${ rm -rf $d; }"`. A `destructive` report replaces an
   `unquoted` report for the same text. The rule reads the command line first, then each `-c` line, then each script, and reports the first finding.

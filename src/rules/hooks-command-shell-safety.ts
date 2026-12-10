@@ -35,7 +35,7 @@ const name = 'hooks-command-shell-safety' as const
 const OTHER_LANGUAGE = /\.(?:py|js|mjs|cjs|ts|rb|ps1|bat|cmd)$/i
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|da|k)?sh\b/
 /** The name after `${`: a variable, a positional parameter or `@` or `*`. An operator can follow it.
- *  `${#NAME}` gives a length, so the `#` keeps it out. */
+ *  A `#` after `${` gives a length, as in `${#NAME}`, so the pattern does not match it. */
 const BRACE_NAME = String.raw`\{([A-Za-z_]\w*|\d+|[@*])`
 /** The name after a `$` with no brace. bash reads one digit only, so `$10` is `$1` and a `0`. */
 const BARE_NAME = String.raw`([A-Za-z_]\w*|\d|[@*])`
@@ -43,7 +43,8 @@ const BARE_NAME = String.raw`([A-Za-z_]\w*|\d|[@*])`
 const PARAMETER = new RegExp(String.raw`\$(?:${BRACE_NAME}|${BARE_NAME})`, 'g')
 /** A copy of `PARAMETER` with the `y` flag. It matches only at `lastIndex`, so the match needs no slice. */
 const PARAMETER_AT = new RegExp(PARAMETER.source, 'y')
-/** A variable or a positional or special parameter in an operand of `rm`. It gives the same name as `PARAMETER`. */
+/** A variable or a positional or special parameter in an operand of `rm`. At the same `$`, it gives
+ *  the same name as `PARAMETER`. A brace form must end in `}`, and the match skips a variable in it. */
 const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}[^}]*\}|${BARE_NAME})`, 'g')
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 /** A variable that gets a value from `jq` or `cat`, which read the hook input, or from `read`. */
