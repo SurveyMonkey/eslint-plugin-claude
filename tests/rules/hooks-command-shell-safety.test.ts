@@ -330,8 +330,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // A `#` after a blank in it starts a comment, so the `)` on the next line ends the outer one.
     expect(line(`echo "$(echo \${ a # it')\n})" $F`)).toEqual(['unquoted'])
     expect(line(`F=$(jq -r .x); echo \${| rm -rf $F; }`)).toEqual(['destructive'])
-    // A `|`, a tab and a new line after `${` also open a substitution of commands. The value of an
-    // assignment does not split, so the `${|` gives no report. Only `$F` can give the report.
+    // A `|`, a tab and a new line after `${` also open a substitution of commands. In the first
+    // item, the `${|` is the value of an assignment, which does not split, so it gives no report.
+    // Only `$F` can give the report.
     for (const blank of ['| ', '\t', '\n']) {
       expect(line(`echo "$(x=\${${blank}a # it')\n})" $F`), JSON.stringify(blank)).toEqual([
         'unquoted',
@@ -451,7 +452,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
         `The command uses \${| cmd; } with no quotes. The shell splits the value at spaces and expands globs. Write "\${| cmd; }" in double quotes.`,
       ])
     }
-    // bash 5.3.9 prints `[<a><b>]`: in a substitution, the scan reads a new quote level.
+    // bash 5.3.9 prints `[<a><b>]`: the result splits in the inner command. The scan reads each
+    // substitution with a new quote level.
     for (const text of [
       `printf '[%s]' "$(printf '<%s>' \${| REPLY=$X; })"`,
       `printf '[%s]' $(printf '<%s>' \${| REPLY=$X; })`,
@@ -465,7 +467,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
   it(`is silent for a \${| cmd; } result that does not split (#1154)`, () => {
     // bash 5.3.9 prints one word for each line: `[a b]`, `[a b]`, `[a a b b]`, `[a b]`, `[a b]`,
     // `ok` and `[${| REPLY=$X; }]`. A double quote, an assignment value and a `[[ ]]` test do
-    // not split the result.
+    // not split the result. A single quote holds no substitution.
     for (const text of [
       `printf '[%s]' "\${| REPLY=$X; }"`,
       `printf '[%s]' "\${|REPLY=$X;}"`,
