@@ -330,9 +330,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // A `#` after a blank in it starts a comment, so the `)` on the next line ends the outer one.
     expect(line(`echo "$(echo \${ a # it')\n})" $F`)).toEqual(['unquoted'])
     expect(line(`F=$(jq -r .x); echo \${| rm -rf $F; }`)).toEqual(['destructive'])
-    // A `|`, a tab and a new line after `${` also open a substitution of commands.
+    // A `|`, a tab and a new line after `${` also open a substitution of commands. In the first
+    // item, the `${|` is the value of an assignment, which does not split, so it gives no report.
+    // Only `$F` can give the report.
     for (const blank of ['| ', '\t', '\n']) {
-      expect(line(`echo "$(echo \${${blank}a # it')\n})" $F`), JSON.stringify(blank)).toEqual([
+      expect(line(`echo "$(x=\${${blank}a # it')\n})" $F`), JSON.stringify(blank)).toEqual([
         'unquoted',
       ])
     }
@@ -420,8 +422,63 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line(`echo "\${X}" "\${X:-a b}"`)).toEqual([])
     // Out of quotes, the scan reads the substitution as plain text. bash 5.3.9 prints `[[a][b]]`.
     expect(line(`echo \${ echo $X; }`)).toEqual(['unquoted'])
-    // bash 5.3.9 prints `[a][b]` here: the result splits. The rule stays silent, as before.
-    expect(line(`echo \${| REPLY=$X; }`)).toEqual([])
+    // With `printf '[%s]'` for `echo`, bash 5.3.9 prints `[a][b]`. The result splits, so the rule
+    // reports it (#1154).
+    expect(line(`echo \${| REPLY=$X; }`)).toEqual(['unquoted'])
+  })
+
+  it(`reports an unquoted \${| cmd; } result, which splits (#1154)`, () => {
+    // bash 5.3.9 runs each case with X="a b". The result of the substitution is the value of
+    // REPLY, and bash splits it outside double quotes.
+    const messages = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => message.message)
+    // bash 5.3.9 prints `[a][b]`, or `[a][bx]` for the fifth line. An inner quote does not stop
+    // the split of the result. A value with no variable splits too.
+    for (const text of [
+      `printf '[%s]' \${| REPLY=$X; }`,
+      `printf '[%s]' \${|REPLY=$X;}`,
+      `printf '[%s]' \${| REPLY="$X"; }`,
+      `printf '[%s]' \${| REPLY='a b'; }`,
+      `printf '[%s]' \${| REPLY=$X; }x`,
+      `printf '[%s]' \${|\nREPLY=$X\n}`,
+      // In an array, bash splits the result into two items.
+      `a=(\${| REPLY=$X; }); printf '[%s]' "\${a[@]}"`,
+    ]) {
+      expect(messages(text), JSON.stringify(text)).toEqual([
+        `The command uses \${| cmd; } with no quotes. The shell splits the value at spaces and expands globs. Write "\${| cmd; }" in double quotes.`,
+      ])
+    }
+    // bash 5.3.9 prints `[<a><b>]`: the result splits in the inner command. The scan reads each
+    // substitution with a new quote level.
+    for (const text of [
+      `printf '[%s]' "$(printf '<%s>' \${| REPLY=$X; })"`,
+      `printf '[%s]' $(printf '<%s>' \${| REPLY=$X; })`,
+      `printf '[%s]' "\${ printf '<%s>' \${| REPLY=$X; }; }"`,
+      `printf '[%s]' "\`printf '<%s>' \${| REPLY=$X; }\`"`,
+    ]) {
+      expect(line(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it(`is silent for a \${| cmd; } result that does not split (#1154)`, () => {
+    // bash 5.3.9 prints one word for each line: `[a b]`, `[a b]`, `[a a b b]`, `[a b]`, `[a b]`,
+    // `ok` and `[${| REPLY=$X; }]`. A double quote, an assignment value and a `[[ ]]` test do
+    // not split the result. A single quote holds no substitution.
+    for (const text of [
+      `printf '[%s]' "\${| REPLY=$X; }"`,
+      `printf '[%s]' "\${|REPLY=$X;}"`,
+      `printf '[%s]' "a \${| REPLY=$X; } b"`,
+      `A=\${| REPLY=$X; }; printf '[%s]' "$A"`,
+      `export A=\${| REPLY=$X; }; printf '[%s]' "$A"`,
+      `[[ \${| REPLY=$X; } == 'a b' ]] && echo ok`,
+      `printf '[%s]' '\${| REPLY=$X; }'`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
   })
 
   it(`finds the } that ends a \${ cmd; } substitution in double quotes`, () => {
@@ -494,7 +551,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A comment holds the `}`, and ends at the new line.
       `echo "\${ echo a # }\necho $X; }"`,
       `echo "\${ echo a|# }\ncat; echo $X; }"`,
-      `echo "\${ echo \${| true # }\n}; echo $X; }"`,
+      `echo "\${ x=\${| true # }\n}; echo $X; }"`,
       // bash 5.3.9 also reads a `#` after a redirect as a comment. The redirect has no target, so
       // bash gives a syntax error. The other readers read that `#` as a comment too (ruling 11 on
       // #336).
@@ -718,8 +775,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `[[ \${a:-x #y} ]]; echo $F`,
       `A=\${b:-x #y} true; echo $F`,
       // A blank or a `|` after `\${` starts a substitution of commands, so the `#` starts a
-      // comment. The new line ends it.
-      `echo \${| true #'\n}; echo $F`,
+      // comment. The new line ends it. In the first line, the `${|` is the value of an assignment,
+      // which does not split, so it gives no report.
+      `x=\${| true #'\n}; echo $F`,
       `echo \${ true #'\n}; echo $F`,
       `echo \${\ttrue #'\n}; echo $F`,
       // A comment ends at the new line, and the next line starts a word.
@@ -1000,6 +1058,19 @@ describe(`${name}: an unquoted variable in the command`, () => {
       ).map((message) => message.message.match(/uses (\S+) with/)?.[1])
     expect(variables(deep('"$Z" $(true) "$Y"'))).toEqual(['$Y'])
     expect(variables(deep('"$Z" `true` "$Y"'))).toEqual(['$Y'])
+  })
+
+  it(`counts a \${| cmd; } result in the rest of the text past a limit (#1154)`, () => {
+    // bash 5.3.9 prints `<a><b>` at the end of each line: the result splits. Each line stops at a
+    // limit, and the rest holds no variable. So only the `${|` can give the report.
+    const deep = (inner: string) => `echo ${'$(echo '.repeat(100)}${inner}${')'.repeat(100)}`
+    for (const text of [
+      deep(`$(printf '<%s>' \${| REPLY='a b'; })`),
+      deep(`\`printf '<%s>' \${| REPLY='a b'; }\``),
+      `echo "\${ echo ${'"$(echo '.repeat(51)}x${')"'.repeat(51)}; }" ; printf '<%s>' \${| REPLY='a b'; }`,
+    ]) {
+      expect(line(text)).toEqual(['unquoted'])
+    }
   })
 
   it('counts a variable in quotes past 100 levels of substitutions', () => {

@@ -43,7 +43,9 @@ string.
   (`$(...)` or a backtick pair) on its own. So a quote in it starts a new quote level. A quote or a
   parenthesis inside a substitution does not end it early. In double quotes, the scan also reads a bash 5.3
   substitution (`${ cmd; }` or `${| cmd; }`) on its own. bash splits `$X` in `"${ printf '%s|' $X; }"`.
-  The value of an assignment, as in `"${| REPLY=$X; }"`, does not split.
+  The value of an assignment, as in `"${| REPLY=$X; }"`, does not split. Out of quotes, bash splits
+  the result of `${| cmd; }`, the value of `REPLY`. So `echo ${| REPLY=$X; }` gets a report, and the
+  message names `${| cmd; }`. The skips for an assignment value and a `[[ ]]` test apply to it too.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
   when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The rule matches the variable by its name, and not by where it is in the text. A variable holds hook input when the text
   assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
@@ -64,11 +66,10 @@ the call stack small. All come from `MAX_NESTING` (100) in `src/shell-words.ts`:
 - The reader that finds the `}` of a `"${ cmd; }"` reads 101 levels of `"${ `. At level 102, it stops.
 
 At a limit, the scan cannot find the quotes in the rest of the text that holds the deep substitution. For
-the second and third limits, this text is usually the rest of the command. So the rule counts each variable and
-parameter in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`, `${1:-x}`) as out of quotes, and
-reports the first one. bash
-reads the deeper levels. In probes, bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of
-`"$(`, and split an unquoted `$X`.
+the second and third limits, this text is usually the rest of the command. So the rule counts each variable,
+parameter and `${| cmd; }` result in that rest (`$X`, `$@`, `$*`, `$1`, `${@}`, `${*}`, `${1}`, `${1:-x}`,
+`${| cmd; }`) as out of quotes, and reports the first one. bash reads the deeper levels. In probes,
+bash 3.2.57 and 5.3.9 read 101 levels of `$(` and 102 levels of `"$(`, and split an unquoted `$X`.
 
 This gives a known false positive. Past a limit, the rule also counts a variable in quotes, such as
 `"$X"` or `'$X'`. It also counts one in an assignment, a `[[ ]]` test or a comment. After `rm` with a

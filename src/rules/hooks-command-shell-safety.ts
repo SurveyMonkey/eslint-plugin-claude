@@ -51,9 +51,15 @@ const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 const DERIVED =
   /(?:^|[\s;])([A-Za-z_]\w*)=\$\([^)\n]*\b(?:cat|jq)\b|\bread\s+(?:-\w+\s+)*([A-Za-z_]\w*)/g
 
-/** The name of each variable and parameter in `text`, also one in quotes. */
+/** The name that the scan gives to the result of a bash 5.3 `${| cmd; }` substitution. The message
+ *  shows the form, and no `rm` operand has that name. */
+const RESULT = '{| cmd; }'
+/** `PARAMETER`, and also the start of a `${| cmd; }` substitution. */
+const PARAMETER_OR_RESULT = new RegExp(String.raw`${PARAMETER.source}|\$\{\|`, 'g')
+
+/** The name of each variable, parameter and `${| cmd; }` result in `text`, also one in quotes. */
 const parametersIn = (text: string) =>
-  [...text.matchAll(PARAMETER)].map((match) => (match[1] ?? match[2]) as string)
+  [...text.matchAll(PARAMETER_OR_RESULT)].map((match) => match[1] ?? match[2] ?? RESULT)
 
 /** Adds each name of `from` to the end of `into`. A spread puts each name in one argument of one
  *  call, and more than about 100,000 arguments can throw a RangeError. */
@@ -67,13 +73,14 @@ function append(into: string[], from: readonly string[]): void {
  *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. It scans the inside of a substitution or a
  *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
  *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
- *  form as plain text at the same level. In a backtick pair, a comment ends at the
+ *  form as plain text at the same level. There, bash splits the result of `${| cmd; }`, so the
+ *  scan adds the name `{| cmd; }` for it. In a backtick pair, a comment ends at the
  *  closing backtick. A `#` starts a comment only at the start of a word, and not in a
  *  `${...}` expansion. As in `closingParen`, each parenthesis level has its own count of open `${`
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.
  *
- *  The scan stops and fails closed in three cases. Then each variable and parameter in the rest of
- *  the text counts, also one in quotes:
+ *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
+ *  result in the rest of the text counts, also one in quotes:
  *  - `closingParen` can stop at its depth limit, also in a `${ cmd; }` (`nestsTooDeep`). That
  *    limit counts only the levels in double quotes, `"$(` and `"${ cmd; }"`. So a chain of `$(`
  *    with no quotes does not get to it.
@@ -110,7 +117,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       const end = closingParen(text, i + 1)
       if (nesting >= MAX_NESTING || (end === text.length && nestsTooDeep(text, i + 1))) {
         // The scan cannot find the quotes past a limit. bash reads the deeper levels. So each
-        // variable and parameter in the rest counts as out of quotes, also one in quotes.
+        // variable, parameter and `${| cmd; }` result in the rest counts as out of quotes, also
+        // one in quotes.
         append(names, parametersIn(text.slice(i + 2)))
         break
       }
@@ -160,9 +168,12 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       i++
     } else if (char === '$') {
       PARAMETER_AT.lastIndex = i
+      // Out of quotes, bash splits the result of `${| cmd; }`, the value of REPLY.
+      const result = text.startsWith('{|', i + 1) ? RESULT : undefined
       const match = test ? null : PARAMETER_AT.exec(text)
-      if (match !== null && !ASSIGNMENT.test(text.slice(wordStart, i))) {
-        names.push((match[1] ?? match[2]) as string)
+      const found = match === null ? result : ((match[1] ?? match[2]) as string)
+      if (!test && found !== undefined && !ASSIGNMENT.test(text.slice(wordStart, i))) {
+        names.push(found)
       }
       if (/^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
         // The scan reads the expansion one character at a time, so a quote in it is a quote. A
