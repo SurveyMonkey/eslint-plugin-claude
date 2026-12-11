@@ -155,6 +155,7 @@ const BOOLEAN_KEYS = [
   'includeGitInstructions',
   'inputNeededNotifEnabled',
   'isolatePeerMachines',
+  'precomputeCompactionEnabled',
   'prefersReducedMotion',
   'promptSuggestionEnabled',
   'remoteControlAtStartup',

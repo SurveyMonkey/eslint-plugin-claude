@@ -72,4 +72,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 ## Sources
 
 [^webfetch]: [Configure permissions: WebFetch](https://code.claude.com/docs/en/permissions#webfetch)
-[^sandbox]: [Configure the sandboxed Bash tool: Network isolation](https://code.claude.com/docs/en/sandboxing#network-isolation)
+[^sandbox]: [Bash sandboxing reference: Permission rules that change sandbox access](https://code.claude.com/docs/en/sandbox-reference#permission-rules)

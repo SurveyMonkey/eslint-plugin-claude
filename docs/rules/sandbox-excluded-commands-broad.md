@@ -72,6 +72,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 ## Sources
 
 [^excluded]: [All settings: sandbox.excludedCommands](https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands)
-[^warning]: [Configure the sandboxed Bash tool: Run commands outside the sandbox with excludedCommands](https://code.claude.com/docs/en/sandboxing#run-commands-outside-the-sandbox-with-excludedcommands)
-[^docker]: [Configure the sandboxed Bash tool: docker commands fail](https://code.claude.com/docs/en/sandboxing#docker-commands-fail)
-[^go]: [Configure the sandboxed Bash tool: Go-based CLIs fail TLS verification on macOS](https://code.claude.com/docs/en/sandboxing#go-based-clis-fail-tls-verification-on-macos)
+[^warning]: [Set up Bash sandboxing: Run a program outside the sandbox](https://code.claude.com/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands)
+[^docker]: [Troubleshoot Bash sandboxing: docker commands fail](https://code.claude.com/docs/en/sandbox-troubleshooting#docker-commands-fail)
+[^go]: [Troubleshoot Bash sandboxing: gh, gcloud, or terraform fails TLS verification on macOS](https://code.claude.com/docs/en/sandbox-troubleshooting#go-based-clis-fail-tls-verification-on-macos)

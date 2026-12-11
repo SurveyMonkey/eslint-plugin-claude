@@ -113,4 +113,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^flags]: [CLI reference: CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
 [^exec]: [Hooks reference: Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form)
 [^sandbox]: [Error reference: --sandbox or --no-sandbox is not supported by claude remote-control](https://code.claude.com/docs/en/errors#sandbox-is-not-supported-by-claude-remote-control)
-[^enable]: [Configure the sandboxed Bash tool: What the sandbox restricts](https://code.claude.com/docs/en/sandboxing#what-the-sandbox-restricts)
+[^enable]: [Set up Bash sandboxing: Turn on sandboxing across projects](https://code.claude.com/docs/en/sandbox-setup#turn-on-across-projects)

@@ -88,4 +88,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^fields]: [All settings: Mask fields for files](https://code.claude.com/docs/en/settings-reference#mask-fields-for-files)
 [^invalid]: [All settings: Invalid credential entries in managed settings](https://code.claude.com/docs/en/settings-reference#invalid-credential-entries-in-managed-settings)
-[^mask-files]: [Configure the sandboxed Bash tool: Mask credential files](https://code.claude.com/docs/en/sandboxing#mask-credential-files)
+[^mask-files]: [All settings: sandbox.credentials.files](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files)

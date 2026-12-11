@@ -106,5 +106,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^files-scope]: [All settings: sandbox.credentials](https://code.claude.com/docs/en/settings-reference#sandbox-credentials)
 [^mask-files]: [All settings: Mask fields for files](https://code.claude.com/docs/en/settings-reference#mask-fields-for-files)
 [^mask-env]: [All settings: Mask fields for environment variables](https://code.claude.com/docs/en/settings-reference#mask-fields-for-environment-variables)
-[^mask]: [Configure the sandboxed Bash tool: Mask credentials](https://code.claude.com/docs/en/sandboxing#mask-credentials)
-[^ipv6]: [Configure the sandboxed Bash tool: Mask environment variables](https://code.claude.com/docs/en/sandboxing#mask-environment-variables)
+[^mask]: [Bash sandboxing reference: Permission rules that change sandbox access](https://code.claude.com/docs/en/sandbox-reference#permission-rules)
+[^ipv6]: [All settings: Mask fields for environment variables](https://code.claude.com/docs/en/settings-reference#mask-fields-for-environment-variables)

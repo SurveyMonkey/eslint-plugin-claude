@@ -63,6 +63,7 @@ export const SANDBOX_SHAPES: Readonly<Record<string, Shape>> = {
   'sandbox.enableWeakerNetworkIsolation': boolean,
   'sandbox.allowAppleEvents': boolean,
   'sandbox.allowNestedUserNamespaces': boolean,
+  'sandbox.allowNewRepositories': boolean,
   'sandbox.bwrapPath': { type: 'absolutePath' },
   'sandbox.socatPath': { type: 'absolutePath' },
   'sandbox.ignoreViolations': { type: 'violations' },

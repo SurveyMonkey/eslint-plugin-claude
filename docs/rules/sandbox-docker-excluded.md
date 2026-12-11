@@ -79,6 +79,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 ## Sources
 
-[^docker]: [Configure the sandboxed Bash tool: docker commands fail](https://code.claude.com/docs/en/sandboxing#docker-commands-fail)
-[^excluded]: [Configure the sandboxed Bash tool: Run commands outside the sandbox with excludedCommands](https://code.claude.com/docs/en/sandboxing#run-commands-outside-the-sandbox-with-excludedcommands)
-[^admin]: [Configure the sandboxed Bash tool: Repository settings under an admin-required sandbox](https://code.claude.com/docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox)
+[^docker]: [Troubleshoot Bash sandboxing: docker commands fail](https://code.claude.com/docs/en/sandbox-troubleshooting#docker-commands-fail)
+[^excluded]: [Set up Bash sandboxing: Run a program outside the sandbox](https://code.claude.com/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands)
+[^admin]: [Require Bash sandboxing for your organization: Limit how a repository can loosen Bash sandboxing](https://code.claude.com/docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox)
