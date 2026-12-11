@@ -47,6 +47,11 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       filename: inFolder('ship-local'),
       options: [{ allow: ['ship-local'] }],
     },
+    // Leave `.claude/skills/steward/SKILL.md` as it is: PR Steward and the watch read it as
+    // instructions (ship-command-troubleshooting). The rule makes no report for it.
+    { code: bare, filename: inFolder('steward') },
+    { code: named('steward'), filename: inFolder('steward') },
+    { code: named('clear'), filename: inFolder('steward') },
     // The match is exact, and a command in a subfolder has a name with `:`.
     { code: bare, filename: inFolder('Ship') },
     { code: bare, filename: inFolder('ship-it') },
@@ -188,7 +193,8 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       errors: [{ messageId: 'bundled', data: { name: 'loop' } }],
     },
     // Claude Code does not load a skill or command named `ship`, `ship-local` or `steward`.
-    ...['ship', 'ship-local', 'steward'].map((folder) => ({
+    // The skill folder `steward` is the exception, and it is in the valid cases.
+    ...['ship', 'ship-local'].map((folder) => ({
       code: bare,
       filename: inFolder(folder),
       errors: [{ messageId: 'notLoaded' as const, data: { name: folder }, line: 1, column: 1 }],

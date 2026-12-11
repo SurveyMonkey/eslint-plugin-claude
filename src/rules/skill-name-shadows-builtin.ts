@@ -82,6 +82,11 @@ const rule: MarkdownRuleDefinition<{
         // The folder of a skill invokes it, and so does the path of a command file below
         // `commands/`, with `:` between the parts. Both replace a name that Claude Code owns.
         const own = file.names.join(':')
+        // The docs tell the person to leave `.claude/skills/steward/SKILL.md` as it is, because
+        // PR Steward and the watch read it as instructions. The rule makes no report for it.
+        if (file.kind === 'skill' && own === 'steward') {
+          return
+        }
         const start = { line: 1, column: 1 }
         const ownLoc =
           named && given === own ? fm.at(field.valueStart, field.valueEnd) : { start, end: start }
@@ -92,8 +97,8 @@ const rule: MarkdownRuleDefinition<{
           context.report({ loc: ownLoc, messageId, data: { name: escapeName(own) } })
         }
         // A `name` field that is a name Claude Code owns does not take, and the folder still
-        // invokes the skill. Claude Code does not load a skill whose folder is in
-        // `NOT_LOADED_SKILLS`, so the folder does not invoke it, and the field gets no report.
+        // invokes the skill. Claude Code does not load a skill whose folder is `ship` or
+        // `ship-local`, so the folder does not invoke it, and the field gets no report.
         if (named && given !== own && !NOT_LOADED_SKILLS.includes(own) && ownerOf(given) !== null) {
           context.report({
             loc: fm.at(field.valueStart, field.valueEnd),
