@@ -74,7 +74,7 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 ## Sources
 
-[^limits]: [Configure the sandboxed Bash tool: Security limitations](https://code.claude.com/docs/en/sandboxing#security-limitations)
+[^limits]: [All settings: sandbox.filesystem.allowWrite](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowwrite)
 [^prefixes]: [All settings: Sandbox path prefixes](https://code.claude.com/docs/en/settings-reference#sandbox-path-prefixes)
-[^configure]: [Configure the sandboxed Bash tool: Configure sandboxing](https://code.claude.com/docs/en/sandboxing#configure-sandboxing)
-[^protected]: [Configure the sandboxed Bash tool: Protected paths](https://code.claude.com/docs/en/sandboxing#protected-paths)
+[^configure]: [All settings: sandbox.filesystem](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem)
+[^protected]: [Bash sandboxing reference: Configuration files that sandboxed writes can fail on](https://code.claude.com/docs/en/sandbox-reference#protected-paths)

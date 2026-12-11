@@ -80,9 +80,9 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 ## Sources
 
 [^retry]: [All settings: sandbox.allowUnsandboxedCommands](https://code.claude.com/docs/en/settings-reference#sandbox-allowunsandboxedcommands)
-[^hatch]: [Configure the sandboxed Bash tool: The unsandboxed retry escape hatch](https://code.claude.com/docs/en/sandboxing#the-unsandboxed-retry-escape-hatch)
-[^strict]: [Configure the sandboxed Bash tool: Turn off the retry with strict sandbox mode](https://code.claude.com/docs/en/sandboxing#turn-off-the-retry-with-strict-sandbox-mode)
+[^hatch]: [Set up Bash sandboxing: Turn off unsandboxed retries](https://code.claude.com/docs/en/sandbox-setup#the-unsandboxed-retry-escape-hatch)
+[^strict]: [All settings: sandbox.allowUnsandboxedCommands](https://code.claude.com/docs/en/settings-reference#sandbox-allowunsandboxedcommands)
 [^all-uses]: [Permissions: Match all uses of a tool](https://code.claude.com/docs/en/permissions#match-all-uses-of-a-tool)
 [^params]: [Permissions: Match by input parameter](https://code.claude.com/docs/en/permissions#match-by-input-parameter)
-[^enforce]: [Configure the sandboxed Bash tool: Enforce sandboxing with managed settings](https://code.claude.com/docs/en/sandboxing#enforce-sandboxing-with-managed-settings)
+[^enforce]: [Require Bash sandboxing for your organization: Deploy a Bash sandboxing policy](https://code.claude.com/docs/en/sandbox-admin-config#enforce-sandboxing-with-managed-settings)
 [^invalid]: [Managed settings: Invalid values inside sandbox](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)

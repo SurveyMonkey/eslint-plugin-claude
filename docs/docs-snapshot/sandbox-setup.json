@@ -1,0 +1,134 @@
+{
+  "url": "https://code.claude.com/docs/en/sandbox-setup",
+  "hash": "b77897b58f700c44137f9e3f4b2f39f5b77ecc9d7a6f6045edd819d9453c4bd9",
+  "text": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://code.claude.com/docs/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt\n> Use this file to discover all available pages before exploring further.\n\n# Set up Bash sandboxing\n\n> Choose a sandbox mode, turn on Bash sandboxing, check that it works, and change which folders, hosts, and credentials sandboxed commands can reach.\n\n[Bash sandboxing](/docs/en/sandboxing) limits where Claude's shell commands can write and which websites and servers they can connect to. Use this page to turn it on and change those limits. Bash sandboxing [isn't a security boundary](/docs/en/sandboxing#limitations).\n\n## Prerequisites\n\nThe packages you need for Bash sandboxing depend on your operating system.\n\n> [tab] macOS\n>\n> Bash sandboxing runs on macOS with nothing to install.\n\n> [tab] Linux and WSL2\n>\n> Install bubblewrap and socat, two programs the Linux sandbox uses. On Debian or Ubuntu, install both with this command, then restart Claude Code.\n>\n> ```bash theme={null}\n> sudo apt-get install bubblewrap socat\n> ```\n>\n> On Ubuntu, [AppArmor can stop bubblewrap from starting](/docs/en/sandbox-troubleshooting#apparmor-restriction-stops-bubblewrap).\n\n> [tab] Windows\n>\n> On Windows, run Claude Code in [WSL2](/docs/en/setup) to use Bash sandboxing, and install what the Linux and WSL2 tab lists.\n\n## Turn on Bash sandboxing\n\nTo turn sandboxing on, choose one of two sandbox modes. Then turn sandboxing on for [one project](#turn-on-for-one-project) or across projects, and run two test commands.\n\nIf you use [auto mode](/docs/en/permission-modes#eliminate-prompts-with-auto-mode), restart Claude Code after turning sandboxing on. After the restart, Claude can [list the websites and servers a command needs](/docs/en/sandbox-reference#per-command-allowed-domains-in-auto-mode).\n\n### Choose a sandbox mode\n\nA sandbox mode sets how often Claude Code asks you to approve sandboxed commands. Both sandbox modes apply the same limits.\n\nThe following table shows what each sandbox mode does and when to pick it:\n\n| Mode (label in `/sandbox`) | What happens | Pick it when |\n| - | - | - |\n| **Sandbox commands, with regular permissions** | Claude Code asks for approval as your permission rules and permission mode say. | You want to keep reviewing commands. |\n| **Sandbox commands, with auto-allow** | Claude Code approves most sandboxed Bash commands for you, so you see fewer prompts. | You want fewer prompts. |\n\nRegular permissions is [the default](/docs/en/settings-reference#sandbox-autoallowbashifsandboxed). With auto-allow, [some commands can still prompt](/docs/en/sandbox-reference#commands-auto-allow-can-still-ask-about), such as ones that match an [ask rule](/docs/en/permissions) like `Bash(git push *)`.\n\nAuto-allow is a sandbox mode. [Auto mode](/docs/en/permission-modes) is a permission mode in which a [classifier](/docs/en/permission-modes#how-the-classifier-evaluates-actions) reviews Claude's actions. In Claude Code v2.1.345 and later, auto-allow doesn't approve commands in auto mode. On earlier versions, commands that auto-allow approves can skip that classifier. If every command prompts you in auto mode, see [How permissions interact with sandboxing](/docs/en/permissions#how-permissions-interact-with-sandboxing).\n\n> [!WARNING]\n>\n> With auto-allow, Bash commands can change or delete files with no prompt, in folders that sandboxed commands can write to. A script a command writes there can later run outside the sandbox. For example, Claude can ask to rerun it unsandboxed, or you might run it yourself.\n\n### Turn on sandboxing for one project with `/sandbox`\n\nThe `/sandbox` command turns sandboxing on for one project. A project is the folder you started Claude Code in, or the git repository that contains that folder. Claude Code saves the sandbox mode you pick in the project's `.claude/settings.local.json` file.\n\n**1. Open the sandbox panel**\n\nType `/sandbox` in Claude Code and press Enter.\n\n**2. Pick a sandbox mode**\n\nOn the **Mode** tab, press the down arrow to move into the list. Use the arrow keys to reach a sandbox mode, then press Enter.\n\nThe check mark shows the sandbox mode in use.\n\n![The Sandbox panel with three tabs: Mode, Overrides, and Config. The Mode tab lists three options: Sandbox commands, with auto-allow; Sandbox commands, with regular permissions, which the cursor points to; and No sandbox, which has a check mark.](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-mode-tab-light.png?fit=max\\&auto=format\\&n=sOlfBQ4GetwJV4mg\\&q=85\\&s=9e66bdb7c00a71ae5b5d04e606b63136)\n\n**3. Read the confirmation**\n\nClaude Code prints a line such as `✓ Sandbox enabled with regular bash permissions`.\n\n![The /sandbox command in the conversation, followed by the line: Sandbox enabled with regular bash permissions.](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-enabled-light.png?fit=max\\&auto=format\\&n=sOlfBQ4GetwJV4mg\\&q=85\\&s=ca7f8786be04a66946d0bd3b8baf67e1)\n\n#### If `/sandbox` shows only the Dependencies tab\n\nWhen a program that the sandbox needs is missing, the `/sandbox` panel shows only the **Dependencies** tab. The tab lists each program and marks the missing ones. Install them, then restart Claude Code. If the tab reports Ubuntu's AppArmor restriction, [fix the restriction](/docs/en/sandbox-troubleshooting#apparmor-restriction-stops-bubblewrap).\n\nIn this picture from Linux, bubblewrap is missing.\n\n![The Sandbox panel with a single tab, Dependencies. It lists ripgrep as found, bubblewrap as not installed with the hint apt install bubblewrap, and socat and the seccomp filter as installed.](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-dependencies-tab-light.png?fit=max\\&auto=format\\&n=sOlfBQ4GetwJV4mg\\&q=85\\&s=ecbfc9c4dba32df93e5897d88574ee45)\n\n### Turn on sandboxing across projects\n\nTo turn sandboxing on across projects, add this setting to `~/.claude/settings.json`.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"enabled\": true\n  }\n}\n```\n\nTo use auto-allow, set both `sandbox.enabled` and `sandbox.autoAllowBashIfSandboxed` to `true`. The Bash sandboxing reference explains [which settings file applies](/docs/en/sandbox-reference#settings-files-for-sandbox-settings).\n\nYou can ask Claude to make these edits for you.\n\n### Check that sandboxing works\n\nTwo commands that the sandbox blocks show whether sandboxing works. Run this check in the Manual [permission mode](/docs/en/permission-modes). Other permission modes can approve Claude's request to rerun a command outside the sandbox, and the rerun can then succeed.\n\n**1. Start Claude Code in the Manual permission mode**\n\nStart Claude Code in a project where sandboxing is on, and switch to the Manual permission mode. Pick a project folder other than your home folder, which the first test command writes to.\n\n**2. Ask Claude to run two commands**\n\nAsk Claude to run these two commands, and approve each one if asked.\n\n```bash theme={null}\ntouch ~/sandbox-probe\ncurl --noproxy '*' https://example.com\n```\n\n**3. Decline any unsandboxed retry**\n\nIf Claude asks to rerun either command unsandboxed, choose the **No** option.\n\n**4. Read the errors**\n\nClaude receives the error text, so ask Claude what each error says. The first command fails with `Read-only file system` on Linux and WSL2, or `Operation not permitted` on macOS. The second fails with `Could not resolve host`.\n\nIf the file `~/sandbox-probe` appears, delete it. Then type `/sandbox` to check that sandboxing is on and [the programs it needs](#dependencies-tab) are installed.\n\n### Turn off sandboxing\n\nTo turn sandboxing off for the project you're in, run `/sandbox` and select the **No sandbox** option on the **Mode** tab.\n\n## Change what sandboxed commands can reach\n\nA sandboxed command can fail when the program it runs needs a folder or host outside the ones the sandbox allows by [default](/docs/en/sandbox-reference#filesystem-isolation). A host is a website or server.\n\n### Allow writes to another folder\n\nTo let sandboxed commands write to another folder, add the folder to the `sandbox.filesystem.allowWrite` setting in `~/.claude/settings.json`. A program that keeps a cache or build output outside the folder you started Claude Code in can fail when it first writes there.\n\n> [!WARNING]\n>\n> Keep any folder you allow off your `$PATH` and away from shell startup files such as `~/.bashrc`. A command could write a program there, and that program could later run outside the sandbox.\n\nOn Linux and WSL2, create each folder before you add it, or writes there fail with `Read-only file system`. This `allowWrite` setting allows two folders.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"filesystem\": {\n      \"allowWrite\": [\"~/.cache/my-tool\", \"/tmp/build\"]\n    }\n  }\n}\n```\n\n### Allow a website or server\n\nTo let sandboxed commands connect to a website or server, allow its host name, such as `example.com`. In the Manual permission mode, a command that tries to connect to a host you haven't allowed can bring up the **Network request outside of sandbox** prompt. The **Yes** option allows that host for the session.\n\n> [!WARNING]\n>\n> A command can send anything it reads to a host you allow, so avoid broad hosts such as `github.com`.\n\nTo allow hosts ahead of time, list them in `sandbox.network.allowedDomains` in `~/.claude/settings.json`. In this example, `example.com` matches only that host, and `*.example.com` matches subdomains such as `www.example.com`.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"network\": {\n      \"allowedDomains\": [\"example.com\", \"*.example.com\"]\n    }\n  }\n}\n```\n\n### Block hosts you haven't allowed\n\nBy default, your [permission mode decides on hosts you haven't allowed](/docs/en/sandbox-reference#hosts-outside-your-allowed-domains), so a command can reach the network even when you've allowed no hosts. To refuse those hosts with no prompt, set [`sandbox.network.strictAllowlist`](/docs/en/settings-reference#sandbox-network-strictallowlist) to `true` in `~/.claude/settings.json`.\n\n### Deny access to your credentials\n\nClaude Code v2.1.341 and later [hide common credential locations by default](/docs/en/sandbox-reference#credentials-hidden-by-default). Sandboxed commands can read your other credential files and see secrets you exported as environment variables. To limit that access, deny each file, folder, and variable in the [`sandbox.credentials`](/docs/en/settings-reference#sandbox-credentials) setting in `~/.claude/settings.json`.\n\nThis `sandbox.credentials` setting denies two credential locations and one variable.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        {\"path\": \"~/.npmrc\", \"mode\": \"deny\"},\n        {\"path\": \"~/.kube\", \"mode\": \"deny\"}\n      ],\n      \"envVars\": [{\"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\"}]\n    }\n  }\n}\n```\n\nAfter that, the sandbox hides the contents of a denied file or folder.\n\nTo block Claude's Read tool too, add a [`Read` deny rule](/docs/en/permissions#read-and-edit).\n\n## Control what runs outside the sandbox\n\nSome commands run outside the sandbox, with no sandbox limits, such as commands you exclude.\n\n### Run a program outside the sandbox\n\nTo run a program that fails inside the sandbox, add a pattern for its command to `sandbox.excludedCommands` in `~/.claude/settings.json`. First, try [allowing the folders](#allow-writes-to-another-folder) and [hosts](#network-isolation) that the program needs, because that keeps the command sandboxed.\n\n> [!WARNING]\n>\n> An excluded command runs with no sandbox limits and goes through your permission rules and permission mode, so it can skip the prompt. Claude can edit a script or Docker Compose file first, then run it unsandboxed. Keep each pattern as narrow as the program allows.\n\nThis `excludedCommands` pattern runs `docker compose` commands outside the sandbox. End a pattern with ` *` to match the command with or without arguments.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"excludedCommands\": [\"docker compose *\"]\n  }\n}\n```\n\nSome forms of a matching command [can stay sandboxed](/docs/en/settings-reference#sandbox-excludedcommands), such as one chained after another command with `&&`. On Linux and WSL2, Claude Code ignores the list while the [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](/docs/en/env-vars#variables) variable is set to `1`.\n\n### Turn off unsandboxed retries\n\nBy default, Claude can ask to retry a command outside the sandbox, such as after the command fails. In the Manual permission mode, you see a prompt. In a terminal, its title includes the word **unsandboxed**. A matching [allow rule](/docs/en/permissions), auto mode's classifier, or `bypassPermissions` mode can approve the request with no prompt.\n\nTo keep these retries inside the sandbox, turn on strict sandbox mode with the **Strict sandbox mode** option on the **Overrides** tab of `/sandbox`. Commands you [exclude](#run-commands-outside-the-sandbox-with-excludedcommands) and commands you type [after `!`](/docs/en/interactive-mode#shell-mode-with-prefix) can still run outside it. To set strict sandbox mode in a settings file, set [`sandbox.allowUnsandboxedCommands`](/docs/en/settings-reference#sandbox-allowunsandboxedcommands) to `false` in `~/.claude/settings.json`.\n\n### Require a working sandbox\n\nBy default, Claude's commands run outside the sandbox when sandboxing is unavailable, such as when bubblewrap isn't installed. Type `/status` to see a **Sandbox not running** line with the reason. That line requires Claude Code v2.1.327 or later.\n\nTo make Claude Code refuse to start in that case, set [`sandbox.failIfUnavailable`](/docs/en/settings-reference#sandbox-failifunavailable) to `true` in `~/.claude/settings.json`.\n\n## Related resources\n\nThese pages cover settings, fixes, and team setup.\n\n* [Bash sandboxing reference](/docs/en/sandbox-reference): default file and network access, what each permission mode does, and where sandbox settings live\n* [Troubleshoot Bash sandboxing](/docs/en/sandbox-troubleshooting): fixes for specific error messages\n* [Require Bash sandboxing for your organization](/docs/en/sandbox-admin-config): managed settings for teams\n",
+  "blocks": [
+    {
+      "id": "set-up-bash-sandboxing",
+      "hash": "a4b3ba9149a36ffa350565651c122bf601901678f12864d8f112af52c778eadd",
+      "bodyHash": "caa0a76ebc6df6163e2b07f5e66f6cb3b8a2435a3450793ee93d77cdd3db247b"
+    },
+    {
+      "id": "prerequisites",
+      "hash": "57dcef7c0c9791d89bfdfdb38a7ab863e80dda0e44d59fc532c8fbf211630572",
+      "bodyHash": "18d9efd74b8b9b1166d777d96a9262ec32541beb8ac5e1caa4e748fbf7fe4e9b"
+    },
+    {
+      "id": "turn-on-bash-sandboxing",
+      "hash": "ae26d6c96a23a0f99d27b433c370aca874091f797a8d4d0eec2d20a4f3e3ad83",
+      "bodyHash": "a729403dfcb47d44218a49bfd99b2381ff2b40278a90d30ddbcd5ecdc4d70c38"
+    },
+    {
+      "id": "choose-a-sandbox-mode",
+      "hash": "b8d36d087ef4f1b0caaff52f6689a5d00d6da424b1fd69e38f5aca8a9dea970e",
+      "bodyHash": "a9fca16664f1f9ab79b976868e9421d99e2972fe410bfb9fd144fc0fcbcf9a68"
+    },
+    {
+      "id": "turn-on-sandboxing-for-one-project-with-sandbox",
+      "hash": "ce2c10f42ac5c651e832d7e00f864afc619cf177bb90398cf25f96d600ed3268",
+      "bodyHash": "ee02b41e3c871b7876bd35e9632adcd72e580d94173ca051a215c01404b2fe82"
+    },
+    {
+      "id": "if-sandbox-shows-only-the-dependencies-tab",
+      "hash": "525b7e5d5c701ba90b80fc2cdc611b1638a4319720e596aa109d963222e1b4ae",
+      "bodyHash": "b30a22e11b2ebc48e4226813a2230af402ce9a82d0da94e317543e6c3daf7b08"
+    },
+    {
+      "id": "turn-on-sandboxing-across-projects",
+      "hash": "3736d1502f39ab26e7b6f4c0eb47d7daa8c0646379af6e98cc2997be531bd4f8",
+      "bodyHash": "6ab6f528ac36feaaeb560bd12520cc97042f80e8a5718628769b8e8a5c220cb3"
+    },
+    {
+      "id": "check-that-sandboxing-works",
+      "hash": "ef2f46c5a4c6a2945d129ddb0eddaba544b4b89062b37a77e39a30e2e49b6626",
+      "bodyHash": "360c6fecccae6022af4f472ad4562f026bd47128832d394d2bf74ff70acfbbc1"
+    },
+    {
+      "id": "turn-off-sandboxing",
+      "hash": "d3ca6e4df48aa3e48a7fe5748d73cb7028f5a12ecf1d49f7a6aaabf1f65f75a5",
+      "bodyHash": "a5e7cce4dede4ee8816c26a5043e16b2b9347d135d7b70861b1584d03ab9fd9f"
+    },
+    {
+      "id": "change-what-sandboxed-commands-can-reach",
+      "hash": "fb801b0ef4a0e0ac1e13aeaa9074a74fa0b6b4fcebd46c00ecbb02f455bb8af6",
+      "bodyHash": "afe680fe5c68df15653a9833af999915f7340bd4aa6b51e571537a7f51885e39"
+    },
+    {
+      "id": "allow-writes-to-another-folder",
+      "hash": "42a0b2a9d5d4d17985ae7a9b9485d39f91c1582c11b7796ef39359831caec9e5",
+      "bodyHash": "6a5aa63634854f3251ca1e01d89db83dbc44348914b327dddea3589f7afbdb16"
+    },
+    {
+      "id": "allow-a-website-or-server",
+      "hash": "ceb9b232da0d82858f900ab668ef88271a69510fde8a1033f32d921582d6da9b",
+      "bodyHash": "f1d3406831b1943b8079cbcfc66674a36b746d539b70fa1d830b85cd2f839cc3"
+    },
+    {
+      "id": "block-hosts-you-havent-allowed",
+      "hash": "b614861d9a36083df2f916adf0b920865bc971e320e03bc03e7933bfbfb1492b",
+      "bodyHash": "007fe8d489458cad4da1536c562c96ba51079d16ff6e084467f54fda937908f3"
+    },
+    {
+      "id": "deny-access-to-your-credentials",
+      "hash": "603ade6ac03207d673e25e10b6352ddf8dda897725b7931a38314eb37a5819c4",
+      "bodyHash": "ecfc7dc40574ac9ca6eb35d5d2d69db0ae2368aa39318a08ecc815409c2cbcfb"
+    },
+    {
+      "id": "control-what-runs-outside-the-sandbox",
+      "hash": "85d0b4f56cb49cb523919febabdbe9fe3ccc9b74931442720ea39c6e86f64d76",
+      "bodyHash": "6884f211d7991b83e29d6e0cd88bfbc9a650e74e59292cac8812d54d5deb5298"
+    },
+    {
+      "id": "run-a-program-outside-the-sandbox",
+      "hash": "0e01b407c512b1ca828b34b5cd0242a042489d245215cd53ebc04ee90c9ab2d5",
+      "bodyHash": "caf828c48b11b85b424a528c335e7c9f3281bb733b028f2efe2a72f2b04f16b1"
+    },
+    {
+      "id": "turn-off-unsandboxed-retries",
+      "hash": "75f00849d838b0d8d5aea0dd0693e5dc8064c8f74324455d3ffe5ed4593d2990",
+      "bodyHash": "94419181914723ce219eca1543df11d3fff2e090c67c93e39d42f06b0c67c2c8"
+    },
+    {
+      "id": "require-a-working-sandbox",
+      "hash": "6a4eac944e779687b258adf4d417185433dad0bf72b9cd0635772a0c30dadc1a",
+      "bodyHash": "8b7a827976ae9f9117bedb259e2a55f3e086700b013b1a65371e9dff42fdf23e"
+    },
+    {
+      "id": "related-resources",
+      "hash": "11c04ec863f40b638509a1a43ea4c4a5fccf83a7279d1ffd59e2980c617b8011",
+      "bodyHash": "27ddb7e6a0ca6812cbefe72b3e4ef9a5a8cd78a2eabc427043b571ba7d0422c3"
+    }
+  ],
+  "sources": [
+    {
+      "heading": "Turn on sandboxing across projects",
+      "id": "turn-on-sandboxing-across-projects",
+      "hash": "3736d1502f39ab26e7b6f4c0eb47d7daa8c0646379af6e98cc2997be531bd4f8",
+      "text": "### Turn on sandboxing across projects\n\nTo turn sandboxing on across projects, add this setting to `~/.claude/settings.json`.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"enabled\": true\n  }\n}\n```\n\nTo use auto-allow, set both `sandbox.enabled` and `sandbox.autoAllowBashIfSandboxed` to `true`. The Bash sandboxing reference explains [which settings file applies](/docs/en/sandbox-reference#settings-files-for-sandbox-settings).\n\nYou can ask Claude to make these edits for you."
+    },
+    {
+      "heading": "Deny access to your credentials",
+      "id": "deny-access-to-your-credentials",
+      "hash": "603ade6ac03207d673e25e10b6352ddf8dda897725b7931a38314eb37a5819c4",
+      "text": "### Deny access to your credentials\n\nClaude Code v2.1.341 and later [hide common credential locations by default](/docs/en/sandbox-reference#credentials-hidden-by-default). Sandboxed commands can read your other credential files and see secrets you exported as environment variables. To limit that access, deny each file, folder, and variable in the [`sandbox.credentials`](/docs/en/settings-reference#sandbox-credentials) setting in `~/.claude/settings.json`.\n\nThis `sandbox.credentials` setting denies two credential locations and one variable.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        {\"path\": \"~/.npmrc\", \"mode\": \"deny\"},\n        {\"path\": \"~/.kube\", \"mode\": \"deny\"}\n      ],\n      \"envVars\": [{\"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\"}]\n    }\n  }\n}\n```\n\nAfter that, the sandbox hides the contents of a denied file or folder.\n\nTo block Claude's Read tool too, add a [`Read` deny rule](/docs/en/permissions#read-and-edit)."
+    },
+    {
+      "heading": "Run a program outside the sandbox",
+      "id": "run-a-program-outside-the-sandbox",
+      "hash": "0e01b407c512b1ca828b34b5cd0242a042489d245215cd53ebc04ee90c9ab2d5",
+      "text": "### Run a program outside the sandbox\n\nTo run a program that fails inside the sandbox, add a pattern for its command to `sandbox.excludedCommands` in `~/.claude/settings.json`. First, try [allowing the folders](#allow-writes-to-another-folder) and [hosts](#network-isolation) that the program needs, because that keeps the command sandboxed.\n\n> [!WARNING]\n>\n> An excluded command runs with no sandbox limits and goes through your permission rules and permission mode, so it can skip the prompt. Claude can edit a script or Docker Compose file first, then run it unsandboxed. Keep each pattern as narrow as the program allows.\n\nThis `excludedCommands` pattern runs `docker compose` commands outside the sandbox. End a pattern with ` *` to match the command with or without arguments.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"excludedCommands\": [\"docker compose *\"]\n  }\n}\n```\n\nSome forms of a matching command [can stay sandboxed](/docs/en/settings-reference#sandbox-excludedcommands), such as one chained after another command with `&&`. On Linux and WSL2, Claude Code ignores the list while the [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](/docs/en/env-vars#variables) variable is set to `1`."
+    },
+    {
+      "heading": "Prerequisites",
+      "id": "prerequisites",
+      "hash": "57dcef7c0c9791d89bfdfdb38a7ab863e80dda0e44d59fc532c8fbf211630572",
+      "text": "## Prerequisites\n\nThe packages you need for Bash sandboxing depend on your operating system.\n\n> [tab] macOS\n>\n> Bash sandboxing runs on macOS with nothing to install.\n\n> [tab] Linux and WSL2\n>\n> Install bubblewrap and socat, two programs the Linux sandbox uses. On Debian or Ubuntu, install both with this command, then restart Claude Code.\n>\n> ```bash theme={null}\n> sudo apt-get install bubblewrap socat\n> ```\n>\n> On Ubuntu, [AppArmor can stop bubblewrap from starting](/docs/en/sandbox-troubleshooting#apparmor-restriction-stops-bubblewrap).\n\n> [tab] Windows\n>\n> On Windows, run Claude Code in [WSL2](/docs/en/setup) to use Bash sandboxing, and install what the Linux and WSL2 tab lists."
+    },
+    {
+      "heading": "Turn off unsandboxed retries",
+      "id": "turn-off-unsandboxed-retries",
+      "hash": "75f00849d838b0d8d5aea0dd0693e5dc8064c8f74324455d3ffe5ed4593d2990",
+      "text": "### Turn off unsandboxed retries\n\nBy default, Claude can ask to retry a command outside the sandbox, such as after the command fails. In the Manual permission mode, you see a prompt. In a terminal, its title includes the word **unsandboxed**. A matching [allow rule](/docs/en/permissions), auto mode's classifier, or `bypassPermissions` mode can approve the request with no prompt.\n\nTo keep these retries inside the sandbox, turn on strict sandbox mode with the **Strict sandbox mode** option on the **Overrides** tab of `/sandbox`. Commands you [exclude](#run-commands-outside-the-sandbox-with-excludedcommands) and commands you type [after `!`](/docs/en/interactive-mode#shell-mode-with-prefix) can still run outside it. To set strict sandbox mode in a settings file, set [`sandbox.allowUnsandboxedCommands`](/docs/en/settings-reference#sandbox-allowunsandboxedcommands) to `false` in `~/.claude/settings.json`."
+    }
+  ]
+}

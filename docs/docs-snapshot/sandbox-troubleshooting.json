@@ -1,0 +1,196 @@
+{
+  "url": "https://code.claude.com/docs/en/sandbox-troubleshooting",
+  "hash": "c9dd41f5f5f6edbf0ecbbaa807c89dd0ab49f2a9d4cd50fb97804d16da519228",
+  "text": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://code.claude.com/docs/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt\n> Use this file to discover all available pages before exploring further.\n\n# Troubleshoot Bash sandboxing\n\n> Fix sandboxed commands that fail in Claude Code, including blocked hosts, git errors, and Bash sandboxing startup errors.\n\nWith [Bash sandboxing](/docs/en/sandboxing) on, Claude's shell commands run in a sandbox, which limits where they can write and which websites or servers, called hosts, they can reach.\n\n> [!WARNING]\n>\n> Commands matching a pattern in the [`sandbox.excludedCommands` setting](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands) can run unsandboxed, with the same access to files and hosts that you have, so keep patterns narrow.\n\n## Find your error\n\nTo read a failed command's error, press `Ctrl+O` to open the [transcript viewer](/docs/en/interactive-mode#transcript-viewer).\n\nThe following table links each error or symptom to its fix:\n\n| What you see | Fix |\n| :- | :- |\n| `CONNECT tunnel failed, response 403`, `Connection blocked by network allowlist`, or a reason from the sandbox network proxy, such as `host is on the deny list` | [Allow the host](#connection-blocked-by-network-allowlist) |\n| A sandboxed Git command fails over SSH, or `Permission denied (publickey)` | [Check SSH access](#git-over-ssh-fails) |\n| `Network is unreachable`, `Could not resolve host`, or `Operation not permitted` from `ssh`, `dig`, or a database client | [Run the program unsandboxed](#tools-that-ignore-the-proxy) |\n| A sandboxed command can't reach a server on localhost | [Fix localhost access](#a-command-fails-to-reach-a-server-on-localhost) |\n| `resolved to a loopback address` | [Add the IP address](#hostnames-that-resolve-to-local-addresses) |\n| `gh`, `gcloud`, or `terraform` fails TLS verification on macOS | [Run the program unsandboxed](#go-based-clis-fail-tls-verification-on-macos) |\n| `aws`, `gcloud`, `az`, or `vault` reports missing credentials, or `No private key found` | [Open the credentials the command needs](#a-command-says-you-arent-logged-in) |\n| `gpg: signing failed: No secret key` | [Commit outside the sandbox](#gpg-no-secret-key) |\n| `jest` hangs or fails | `watchman` is incompatible with the sandbox. Run `jest --no-watchman` instead. |\n| `docker` commands fail | [Run `docker` unsandboxed](#docker-commands-fail) |\n| `No usable sandbox!`, `cannot clone: Operation not permitted`, or `unshare: unshare failed: Operation not permitted` | [Fix user namespace errors](#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux) |\n| `Read-only file system`, `Device or resource busy`, or `Operation not permitted` when writing a file | [Fix the write path](#read-only-file-system) |\n| `Sandboxed commands can't write through your symlinked home folder` | [Add real paths](#symlinked-home-directory) |\n| `unable to unlink old` | [Finish outside Claude Code](#a-git-command-fails-with-unable-to-unlink-old) |\n| `could not lock config file .git/config` | [Run the command outside Claude Code](#could-not-lock-config-file) |\n| `Unable to create '…/index.lock'` | [Restart at the repository root](#git-index-lock) |\n| Empty read-only files appear in your project | [Remove leftover files](#empty-read-only-files) |\n| `HEAD`, `objects`, or `refs` renamed or deleted after a sandboxed command ends | [Recreate or rename the entry](#a-folder-named-objects-or-refs-disappears-after-a-command) |\n| `/sandbox` shows only the **Dependencies** tab, or `/status` lists `Sandbox not running` | [Fix the reason, then restart](#commands-run-unsandboxed) |\n| `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`, `setting up uid map: Permission denied`, or `loopback: Failed RTM_NEWADDR: Operation not permitted` | [Fix the AppArmor restriction](#apparmor-restriction-stops-bubblewrap) |\n| `Can't mount proc on /newroot/proc` | [See the nested sandbox setting](#bubblewrap-fails-to-start-inside-a-container) |\n| `sandbox required but unavailable` | [Fix the reason, or use WSL2](#sandbox-required-but-unavailable) |\n| `Sandbox is required` | [Fix the reason, then restart](#commands-refused-with-sandbox-is-required) |\n| `Sandboxing is disabled for the rest of this session` | [Restart Claude Code](#sandbox-is-enabled-but-failed-to-initialize) |\n| `Sandbox settings can't be changed here` or `Sandbox settings are overridden by a higher-priority configuration` | [Find where the keys are set](#sandbox-settings-overridden) |\n| `Sandboxing needs WSL2` or `Sandboxing requires WSL2` | [Move to WSL2](#sandboxing-needs-wsl2) |\n| `Sandbox settings not changed` | [Fix the JSON or folder](#sandbox-settings-not-changed) |\n\n> [!NOTE]\n>\n> If your organization [requires Bash sandboxing](/docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox), save your fixes from this page in `~/.claude/settings.json`. When Bash sandboxing is required, Claude Code can ignore changes saved in a project's `.claude` settings files.\n>\n> An admin, who edits managed settings, needs to change any setting that [managed settings lock](/docs/en/sandbox-admin-config#keep-developers-from-widening-the-policy).\n\n## Network errors in sandboxed commands\n\nWhen a sandboxed command can't connect to a host, check whether you [allowed the host](/docs/en/sandbox-setup#network-isolation) and whether the program that the command runs uses the [sandbox network proxy](/docs/en/sandbox-reference#sandbox-network-proxy).\n\n### `response 403` or `Connection blocked by network allowlist`\n\nA sandboxed command's request fails with `CONNECT tunnel failed, response 403`.\n\n**What to do:**\n\n1. [Add the host](/docs/en/sandbox-setup#network-isolation) to the [`sandbox.network.allowedDomains` list](/docs/en/settings-reference#sandbox-network-alloweddomains).\n2. If the request still fails, ask Claude why the [sandbox network proxy](/docs/en/sandbox-reference#sandbox-network-proxy) refused the host.\n\nThis table shows fixes for reasons the proxy can give:\n\n| Reason | Fix |\n| :- | :- |\n| `host is on the deny list` | Remove the host from the [`sandbox.network.deniedDomains` list](/docs/en/settings-reference#sandbox-network-denieddomains) or remove the `WebFetch(domain:...)` deny rule for the host |\n| `not in this command's allowed_domains` | In the auto permission mode, ask Claude to [rerun the command with the host in the command's `allowed_domains` parameter](/docs/en/sandbox-reference#per-command-allowed-domains-in-auto-mode) |\n| `only managed settings can add it` | An admin needs to add the host to managed settings |\n\n### Sandboxed Git commands fail over SSH\n\n**What to do:** make the following checks:\n\n* **Git host**: add the host to the [`sandbox.network.allowedDomains` list](/docs/en/settings-reference#sandbox-network-alloweddomains) with no port. An entry such as `github.com:443` excludes port 22. If your Bitbucket Cloud remote uses `ssh.bitbucket.org`, add that host too, because an entry for `bitbucket.org` doesn't cover it.\n* **Corporate proxy**: confirm that your corporate proxy permits port 22.\n* **SSH key**: Claude Code v2.1.341 and later hide most of the `~/.ssh` folder by default, so add your key file and any `~/.ssh/config` file to the [`sandbox.filesystem.allowRead` list](/docs/en/settings-reference#sandbox-filesystem-allowread) in `~/.claude/settings.json`. Any sandboxed command can then read that key. Then check your [`sandbox.credentials`](/docs/en/sandbox-setup#protect-credentials) and [`sandbox.filesystem.denyRead`](/docs/en/settings-reference#sandbox-filesystem-denyread) entries to confirm that your SSH key file is readable.\n* **SSH agent**: use a key file, because the SSH agent's socket is blocked by default.\n\nIf Git still fails after these checks, remove those `allowRead` entries and use one of these fixes:\n\n* **HTTPS remote**: switch to an HTTPS remote in a terminal outside Claude Code.\n* **Unsandboxed Git commands**: add `git fetch *`, `git pull *`, and `git push *` to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands). Excluded Git commands can reach any host. Have Claude omit `cd` and `git -C` from these commands, because either one can keep them sandboxed.\n\n### A database client, `ssh`, or `dig` can't reach an allowed host\n\nPrograms such as plain `ssh`, `dig`, and most database drivers ignore the [sandbox network proxy](/docs/en/sandbox-reference#sandbox-network-proxy). Connections from these programs to allowed hosts fail with errors such as `Network is unreachable`, `Could not resolve host`, or `Operation not permitted`.\n\n**What to do:** add a pattern that matches the command to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands).\n\n### A sandboxed command can't reach a server on localhost\n\n**What to do:** macOS has one fix, and Linux and WSL2 have another:\n\n* **macOS**: set the [`sandbox.network.allowLocalBinding` setting](/docs/en/settings-reference#sandbox-network-allowlocalbinding) to `true`. This setting opens every localhost port to sandboxed commands.\n* **Linux and WSL2**: add a pattern for the command to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands). Each sandboxed command gets a localhost separate from your computer's.\n\n### `resolved to a loopback address`\n\nThe [sandbox network proxy](/docs/en/sandbox-reference#sandbox-network-proxy) refused an allowed hostname that points to your own computer.\n\n**What to do:** add the hostname's IP address and port beside the hostname in the [`sandbox.network.allowedDomains` list](/docs/en/settings-reference#sandbox-network-alloweddomains), such as `[\"myapp.test:3000\", \"127.0.0.1:3000\"]`.\n\n## Programs that fail in sandboxed commands\n\nSome programs, such as `gh`, `docker`, and Chromium, need access that Bash sandboxing blocks by default.\n\n### `gh`, `gcloud`, or `terraform` fails TLS verification on macOS\n\nOn macOS, programs such as `gh`, `gcloud`, and `terraform` can fail TLS verification. By default, Bash sandboxing blocks access to the macOS service that verifies TLS certificates.\n\n**What to do:** add a pattern such as `gh *` to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands), so the program runs unsandboxed. If you use a custom TLS proxy and certificate authority, see the [`sandbox.enableWeakerNetworkIsolation` setting](/docs/en/settings-reference#sandbox-enableweakernetworkisolation). That setting can let data leave through that service.\n\n### A command says you aren't logged in\n\nCommands such as `aws`, `gcloud`, `az`, and `vault` can report missing credentials inside the sandbox while you're logged in. The sandbox [hides their saved credentials by default](/docs/en/sandbox-reference#credentials-hidden-by-default), so logging in again doesn't help. On macOS, `gcloud` can fail with `gcloud failed to load` for the same reason.\n\n**What to do:** for commands such as `aws` and `vault`, add [the tool's location](/docs/en/sandbox-reference#credentials-hidden-by-default) to [`filesystem.allowRead`](/docs/en/settings-reference#sandbox-filesystem-allowread) in your user settings, which lets any sandboxed command read it. If your organization [restricts `allowRead` to managed settings](/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly), ask your administrator.\n\nThese cases need an extra step or a different one:\n\n* **`gcloud` and `az`**: add the commands you need, such as `gcloud projects list` or `az account show`, to [`excludedCommands`](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands), which runs them with your full access. Don't allow writes to `~/.config/gcloud` or `~/.azure`, because a sandboxed command could leave code there that the tool later runs outside the sandbox.\n* **AWS profiles that assume a role or use SSO**: also create `~/.aws/cli/cache` and add it to [`filesystem.allowWrite`](/docs/en/settings-reference#sandbox-filesystem-allowwrite). For SSO, add `~/.aws/sso/cache` too. Any sandboxed command can then replace the cached credentials, or leave a symlink there that later makes `aws` write a file outside the sandbox.\n* **Commits signed with an SSH key file**: these fail with the message `No private key found`. Add the private key file to `filesystem.allowRead`.\n\nYou can also add a command to [`excludedCommands`](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands) to run it outside the sandbox. An `aws` command with `--profile` or an `AWS_PROFILE=` prefix stays sandboxed under an `aws *` pattern, so use `allowRead` and `allowWrite` for it.\n\n> [!WARNING]\n>\n> On Linux and WSL2, a file that a sandboxed command writes into a [hidden folder](/docs/en/sandbox-reference#credentials-hidden-by-default) can be discarded without an error. Run login commands outside the sandbox. If a Git repository tracks files in that folder, sandboxed `git` shows them as deleted, and `git commit -a` commits the deletion.\n\n### A GPG-signed commit fails with `No secret key`\n\nGPG-signed commits can fail with `gpg: signing failed: No secret key` because `~/.gnupg` is [hidden by default](/docs/en/sandbox-reference#credentials-hidden-by-default).\n\n**What to do:** make the commit outside the sandbox: run `git commit` in your own terminal, or approve an [unsandboxed retry](/docs/en/sandbox-setup#the-unsandboxed-retry-escape-hatch) if Claude offers one.\n\n### `docker` commands fail\n\n**What to do:** add a pattern that matches only the `docker` commands you need, such as `docker compose *`, to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands), so they run unsandboxed. Have Claude omit `cd` from these commands, because `cd` [can keep the command sandboxed](/docs/en/settings-reference#sandbox-excludedcommands).\n\n### Chromium or rootless Podman fails on Linux\n\nOn Linux and WSL2, programs that create user namespaces, such as Chromium and rootless Podman, can fail in a sandboxed command.\n\n**What to do:** each of these errors has a different fix:\n\n| Error | Fix |\n| :- | :- |\n| Chromium: `No usable sandbox!` | Pass the `--no-sandbox` flag, which turns off Chromium's sandbox for web content |\n| Podman: `cannot clone: Operation not permitted` | Add a pattern that matches only the Podman commands you need, such as `podman build *`, to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands) |\n| `unshare: unshare failed: Operation not permitted` | See the [`sandbox.allowNestedUserNamespaces` setting](/docs/en/settings-reference#sandbox-allownestedusernamespaces). That setting can let code escape the sandbox |\n\n## Git and file errors in sandboxed commands\n\nWith Bash sandboxing on, a sandboxed command can fail when it writes outside the [writable folders](/docs/en/sandbox-reference#filesystem-isolation), or to a [protected path](/docs/en/sandbox-reference#protected-paths) such as `.git/config`.\n\n### `Read-only file system`, `Device or resource busy`, or `Operation not permitted` when writing a file\n\n**What to do:** find the path that the command tried to write to. These fixes cover a hidden credential folder, another folder outside the writable folders, and a protected path:\n\n* **A [hidden credential folder](/docs/en/sandbox-reference#credentials-hidden-by-default), such as `~/.aws`**: run the command outside Claude Code.\n* **Another folder outside the writable folders**: add the folder to the [`sandbox.filesystem.allowWrite` list](/docs/en/sandbox-setup#allow-writes-to-another-folder). On Linux and WSL2, make sure the folder exists.\n* **A [protected path](/docs/en/sandbox-reference#protected-paths)**: edit that file outside Claude Code.\n\n### Writes to an allowed path fail when your home directory is behind a symlink\n\nIf the path to your home directory goes through a symlink, sandboxed commands can't write to `~/` paths that you allow with [`allowWrite`](/docs/en/settings-reference#sandbox-filesystem-allowwrite), [`permissions.additionalDirectories`](/docs/en/settings-reference#permissions-additionaldirectories), or an [`Edit` rule](/docs/en/permissions#read-and-edit). On Claude Code v2.1.341 or later, the CLI warns `Sandboxed commands can't write through your symlinked home folder`. To list the affected paths, run `/status` in a CLI session.\n\nTo allow the writes, keep your `~/` allow and deny entries and add their real paths. If an administrator manages your sandbox settings, ask them to follow these steps. Update the deny entries before the allowed paths:\n\n1. In your shell, run `cd ~ && /bin/pwd -P` to find your home directory's real path, such as `/data/you`.\n2. For each deny entry that matches, contains, or is inside an allowed path, add that entry's real path beside it. Otherwise the sandbox may not enforce the entry. Check [`denyRead`](/docs/en/settings-reference#sandbox-filesystem-denyread), [`denyWrite`](/docs/en/settings-reference#sandbox-filesystem-denywrite), [`credentials.files`](/docs/en/settings-reference#sandbox-credentials-files), and the `Read` and `Edit` deny rules in each [settings file](/docs/en/settings). In a permission rule, start the real path with `//`, as in `Read(//data/you/work/secrets/**)`.\n3. Add the real path of each allowed `~/` path. For example, add `/data/you/work` beside `~/work` in `allowWrite`, or `Edit(//data/you/work/**)` beside `Edit(~/work/**)`. Do the same for [`allowRead`](/docs/en/settings-reference#sandbox-filesystem-allowread) entries inside those paths.\n\n### `unable to unlink old`\n\nDuring a merge or checkout, Bash sandboxing blocked Git from replacing a file, such as a file at a [protected path](/docs/en/sandbox-reference#protected-paths). Git can print `unable to unlink old`, switch branches, and leave the blocked file unchanged.\n\n**What to do:** open a terminal outside Claude Code and follow these steps:\n\n1. Check `git status` for partially updated files.\n2. Check `git stash list` for stashed changes.\n3. Finish the merge or checkout in the same terminal.\n\n### `could not lock config file .git/config`\n\nGit commands such as `git config` and `git remote add` write to `.git/config`, which is a [protected path](/docs/en/sandbox-reference#protected-paths).\n\n**What to do:** run these Git commands in a terminal outside Claude Code.\n\n### `Unable to create '…/index.lock'`\n\nIf you started Claude Code in a subfolder of a Git repository, the repository's `.git` folder can be outside the writable folders.\n\n**What to do:** restart Claude Code at the root of the repository or worktree.\n\n### Empty read-only files appear in your project\n\nOn Linux and WSL2, while a sandboxed command runs, you can see 0-byte read-only placeholder files at denied paths where no file existed yet, such as a [protected path](/docs/en/sandbox-reference#protected-paths).\n\nA placeholder can stay behind, such as when you [move the session to the background](/docs/en/agent-view#send-the-session-to-the-background) while a sandboxed background command is still running. Until you delete a leftover placeholder, creating a file or folder with the same name can fail, even in a later session.\n\n**What to do:** if placeholder files remain after the command ends, follow these steps:\n\n1. Run `claude doctor` in the folder where the session started.\n2. Follow the [steps to remove these sandbox mask files](/docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session).\n\n### `HEAD`, `objects`, or `refs` renamed or deleted after a sandboxed command ends\n\nAfter a sandboxed command ends, Claude Code can rename or delete a new `HEAD`, `objects`, or `refs` entry, including one you created. These entries can make a folder look like a bare git repository.\n\n**What to do:** these fixes cover each kind of entry:\n\n* **File, link, or empty folder**: close Claude Code sessions in the folder that held the entry, then recreate the deleted entry. Use the same fix for a new `.git` file or empty `.git` folder, which Claude Code can also delete.\n* **`objects` or `refs` folder with contents**: the folder can be renamed to `<name>.claude-sandbox-quarantine-<hex>`, contents intact. Close Claude Code sessions in the parent folder, move the `HEAD` file or symlink out of the parent folder, and rename the quarantined folder to `<name>`.\n\nTo keep a new `objects` or `refs` folder, start Claude Code sessions with no `HEAD` file or symlink beside the folder, and leave something in the folder.\n\n## Bash sandboxing startup and mid-session errors\n\nBash sandboxing can fail when Claude Code starts, or stop working later in a session. On Linux and WSL2, [install the `bubblewrap` and `socat` packages](/docs/en/sandbox-setup#set-up-linux-and-wsl2) before you try the fixes in this section.\n\n### Commands run unsandboxed with Bash sandboxing on\n\n`/sandbox` shows only the **Dependencies** tab, or `/status` lists `Sandbox not running`. Either means Bash sandboxing failed to start, and Claude's shell commands can run unsandboxed.\n\n**What to do:** fix the reason for the failure that `/sandbox` or `/status` shows, then restart Claude Code.\n\n### `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`\n\nUbuntu's AppArmor restriction on user namespaces is on if `sysctl kernel.apparmor_restrict_unprivileged_userns` returns `1`. With that restriction on, bubblewrap can also print `setting up uid map: Permission denied` or `loopback: Failed RTM_NEWADDR: Operation not permitted`. While the restriction stops bubblewrap, Claude's shell commands run unsandboxed unless the [`sandbox.failIfUnavailable` setting](/docs/en/settings-reference#sandbox-failifunavailable) is on.\n\n**What to do:**\n\n1. [Add an AppArmor profile](#add-an-apparmor-profile-for-bubblewrap). Skip this step if your managed settings set [`sandbox.bwrapPath`](/docs/en/settings-reference#sandbox-bwrappath) to a path other than `/usr/bin/bwrap`.\n2. If the restriction still stops bubblewrap, run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` and restart Claude Code. That command disables the restriction for every program until you restart your computer.\n\n#### Add an AppArmor profile for bubblewrap\n\nRun this command in a terminal to create an AppArmor profile that allows user namespaces for `/usr/bin/bwrap`:\n\n```bash theme={null}\nsudo tee /etc/apparmor.d/bwrap > /dev/null <<'EOF'\nabi <abi/4.0>,\ninclude <tunables/global>\n\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n  include if exists <local/bwrap>\n}\nEOF\n```\n\nThen run `sudo systemctl reload apparmor` and restart Claude Code. If the restriction still stops bubblewrap, [lift it with `sysctl`](#apparmor-restriction-stops-bubblewrap).\n\n### `Can't mount proc on /newroot/proc`\n\nWhen Claude Code runs in an unprivileged container, bubblewrap can print `Can't mount proc on /newroot/proc`.\n\n**What to do:** see the [`sandbox.enableWeakerNestedSandbox` setting](/docs/en/settings-reference#sandbox-enableweakernestedsandbox). That setting exposes process information that the sandbox would otherwise hide.\n\n### `sandbox required but unavailable`\n\nClaude Code exits at startup because Bash sandboxing is unavailable and the [`sandbox.failIfUnavailable` setting](/docs/en/settings-reference#sandbox-failifunavailable) is on.\n\n**What to do:** fix the reason that the error message gives, such as a missing `bubblewrap` or `socat` package. On native Windows or [WSL1](#sandboxing-needs-wsl2), [run Claude Code in WSL2](/docs/en/setup#install-in-wsl).\n\n### Commands refused with `Sandbox is required`\n\nBash sandboxing failed in a session that requires it, such as a session with the [`sandbox.failIfUnavailable` setting](/docs/en/settings-reference#sandbox-failifunavailable) on.\n\n**What to do:** fix the reason that follows `but failed to initialize:` or `stopped being available in this session:` in the error message. Then restart Claude Code.\n\n### `Sandboxing is disabled for the rest of this session`\n\nBash sandboxing failed to initialize, so Claude Code refused the command Claude tried to run and turned sandboxing off. Claude's later commands in this session run unsandboxed.\n\n**What to do:** restart Claude Code to retry Bash sandboxing. To have Claude Code refuse sandboxed commands instead of running them unsandboxed the next time Bash sandboxing fails, turn on the [`sandbox.failIfUnavailable` setting](/docs/en/settings-reference#sandbox-failifunavailable).\n\n## `/sandbox` command errors\n\nThe `/sandbox` command can fail to save a change to your Bash sandboxing settings.\n\n### `Sandbox settings can't be changed here`\n\nThe `/sandbox` command stops with `Sandbox settings can't be changed here` because one of these keys is set in managed settings or with the `--settings` flag:\n\n* `sandbox.enabled`\n* `sandbox.autoAllowBashIfSandboxed`\n* `sandbox.allowUnsandboxedCommands`\n\n**What to do:**\n\n1. Run `/status` and read the **Setting sources** line.\n2. Fix the source that the line lists:\n   * **`Command line arguments`**: remove those keys from the `--settings` flag, then restart Claude Code.\n   * **`Enterprise managed settings`**: an admin needs to change those keys.\n\n### `Sandboxing needs WSL2`\n\n**What to do:** to move your Linux distribution from WSL1 to WSL2, follow these steps:\n\n1. In PowerShell, run `wsl -l -v` to find your distribution's name.\n2. Run `wsl --set-version <distribution> 2`.\n\n### `Sandbox settings not changed`\n\nClaude Code failed to save the change you made in `/sandbox` to `.claude/settings.local.json`.\n\n**What to do:** these fixes cover invalid JSON and other reasons that the error message gives:\n\n* **Starts with `Invalid JSON syntax in settings file`**: fix the JSON in that file.\n* **Another reason**: restart Claude Code in a folder you can write to, or set the [`sandbox` keys](/docs/en/settings-reference#sandbox-settings) in `~/.claude/settings.json`.\n\n## Next steps\n\nTo change your sandbox settings, see these pages:\n\n* [Set up Bash sandboxing](/docs/en/sandbox-setup)\n* [Look up sandbox settings](/docs/en/settings-reference#sandbox-settings)\n",
+  "blocks": [
+    {
+      "id": "troubleshoot-bash-sandboxing",
+      "hash": "5bfa7445880c90334ff5f0a654aae8e9b33126447117b8bdf5e82fdd9ff08f30",
+      "bodyHash": "7fe100f6bf4b8b65b119fee620edacf299ca20a49a92cf05a0e6b2e5e2b58003"
+    },
+    {
+      "id": "find-your-error",
+      "hash": "4c790fb6f27de0089c12788399caf181e759b18d1a55880871b6af56dd74bf86",
+      "bodyHash": "221debc106702e6cc21efa2c20baeab8231cb45abf743ab0761f88e8ccca5aed"
+    },
+    {
+      "id": "network-errors-in-sandboxed-commands",
+      "hash": "51db421478a752117ca07c35b454164fae9f94c219e43543de83b4e6464f3caa",
+      "bodyHash": "eab67c04933c481a9e66d671b7c3014cc744241ae35dcfefc88de5fe214a24f1"
+    },
+    {
+      "id": "response-403-or-connection-blocked-by-network-allowlist",
+      "hash": "f709c70ffdd5877fde147e1881314d898a31d87fcd1fc46978cb5fdd821ea95e",
+      "bodyHash": "01b4a794052d54d2e3bc7075efb867baeaa0ddb53942c351239f05fca5a821d3"
+    },
+    {
+      "id": "sandboxed-git-commands-fail-over-ssh",
+      "hash": "12bde2e0822b75eae699416159e5dcddf09bea9a90fdede73537769eaa2c0f9a",
+      "bodyHash": "13e2763fde5e993fa5e1c1b51aa86b440474cbfa8b26816b1c1ddcd9af204052"
+    },
+    {
+      "id": "a-database-client-ssh-or-dig-cant-reach-an-allowed-host",
+      "hash": "25ceabd35c16df82b6b8078e258d32fa3bd441842c39e24b2cb816c0e20e811f",
+      "bodyHash": "e8e7ea21c4e3575806844248ca7602360bcb139ecdc290b9be7127ae3978b8c4"
+    },
+    {
+      "id": "a-sandboxed-command-cant-reach-a-server-on-localhost",
+      "hash": "300dee4f8000cf66000c0c5e3fba301c27ea28113718f7d91d6956de28a3bd3d",
+      "bodyHash": "e5ed18821934012e086ca75a844337b6c2ffd6565da72dd8fc09aec0226b43ea"
+    },
+    {
+      "id": "resolved-to-a-loopback-address",
+      "hash": "d78e610a9079a48504f2c90d22d7651be31c7ec2abeb2033096c2ceabff06e23",
+      "bodyHash": "938e38a3fe17a755d507a2d5e0e5a067d4027778d0fde7760486fb14ca622619"
+    },
+    {
+      "id": "programs-that-fail-in-sandboxed-commands",
+      "hash": "3853af804c646ac8ed8f8a599a7f2866a80527c42d91986ca7d7b87b20db684f",
+      "bodyHash": "627160e32d9f064d81066a692d3d58d32d576649e09b45f1da05eb8bd37b04ab"
+    },
+    {
+      "id": "gh-gcloud-or-terraform-fails-tls-verification-on-macos",
+      "hash": "9c2f11f54f2d06f661458becfac78661402fda259750936697674e5d4edd13a0",
+      "bodyHash": "d0d55932fd73bc84d985c90b0e434bc618f409226acacf673d127e251c805160"
+    },
+    {
+      "id": "a-command-says-you-arent-logged-in",
+      "hash": "b9aad0a00a6f70ebe4512c97cc53e15d39ca0268d9ee0efec71eb25813f1e49f",
+      "bodyHash": "d07033b1dd8177ec1058c0dabd453e25db39b9e2c64b02ee85ae3b71c527badc"
+    },
+    {
+      "id": "a-gpg-signed-commit-fails-with-no-secret-key",
+      "hash": "0bfe201ba1a2526e0f77ece836263ec43f57b3db4df42136322801219b64c351",
+      "bodyHash": "da29387244ef068259220a86805c81ca21ce763db911c25566ea03ab698933d2"
+    },
+    {
+      "id": "docker-commands-fail",
+      "hash": "5bbe00a3a8f7e791988c358be4a10d39c86e9e13167b427aa8db27becfc4a129",
+      "bodyHash": "bdd1451437d7bd91d28473cc2199173fb315667994f82df3cfa1fe92676d33de"
+    },
+    {
+      "id": "chromium-or-rootless-podman-fails-on-linux",
+      "hash": "7ceeb2f8d0fc193562ae80f89cfa2a1d0361f328dec3f8636cd178d3f6c51b18",
+      "bodyHash": "7e8fcd9bd27d2a0b09a32cb05c8752d7f6eca933541015fd49861d3fde5e8133"
+    },
+    {
+      "id": "git-and-file-errors-in-sandboxed-commands",
+      "hash": "a7a4c248f0b1cf20371254e31dace6e3e6b2bef35292af2c69d4f34412404cd5",
+      "bodyHash": "56ef0b9969c3aea45b6905d7cfb211cebc49e10144b6341b601671833ffb021c"
+    },
+    {
+      "id": "read-only-file-system-device-or-resource-busy-or-operation-not-permitted-when-writing-a-file",
+      "hash": "0fbc3faead40d85bc13db612ebab20bb81a8e10e04bb02ca3b8ff81c8792081e",
+      "bodyHash": "ad5914208644db60252098271c01f27f38fbac6feef8d8aedd46dfc0c2d5e2a2"
+    },
+    {
+      "id": "writes-to-an-allowed-path-fail-when-your-home-directory-is-behind-a-symlink",
+      "hash": "bd4301ad73293f1469090d0e14e92074e869058b9bd0f60b4889c09473024e8e",
+      "bodyHash": "b029fb840d05d95b95957a6b19002136a63230e927d012acfb0ae890deaf7ee5"
+    },
+    {
+      "id": "unable-to-unlink-old",
+      "hash": "c1bffdbb79da6c31dfe2838be606d6d3d7acf4ac9bd3b84ea698501aad0b5156",
+      "bodyHash": "e46bd9e004aa84324b928ef2ee776a44da4e4c4a83d704242b0182009a456e43"
+    },
+    {
+      "id": "could-not-lock-config-file--gitconfig",
+      "hash": "24726302a6c40daed7ac0a47aec81cd836e98bc9b8ec1ee43b665a89b4339945",
+      "bodyHash": "f3be2f18e8fcc5fa10219914496b977d1d19fed3a7e980f5b2d62660d34beb69"
+    },
+    {
+      "id": "unable-to-create-index-lock",
+      "hash": "1bcda253e1992dec9e6dd5015aacef5f06a21d7b0836d1bb82ce7788a2109c67",
+      "bodyHash": "6163344c3705e41df0d0900603c65bfca093c1d1b73e5a4bcacf35d40f9c10e8"
+    },
+    {
+      "id": "empty-read-only-files-appear-in-your-project",
+      "hash": "96d11fbaaef991767ec0607f0604ac1148b781bc469b3b8dc7a137ff258778c9",
+      "bodyHash": "6abb26d99fa0d7edfc1c2b0863f94285f55aec5739bd4ab35bba094d7ba0a985"
+    },
+    {
+      "id": "head-objects-or-refs-renamed-or-deleted-after-a-sandboxed-command-ends",
+      "hash": "7f8ff82abcf147317f4d7d219f991ecc55414907155eedf0ca40e48fd80b2ee9",
+      "bodyHash": "454280c56afb0a2aa6dab93d3ecde67da16e263c1fa27eac253a447d5f671b93"
+    },
+    {
+      "id": "bash-sandboxing-startup-and-mid-session-errors",
+      "hash": "400fa26873e1a623e2963049afca2d11300d003b6a50f926ac9d7666f59f730c",
+      "bodyHash": "bd95c1c408785cd2b16cb0d5c74a656b9982261220799bb0b7c7f893b67cb7bf"
+    },
+    {
+      "id": "commands-run-unsandboxed-with-bash-sandboxing-on",
+      "hash": "902ab39b7c5f12447f4d5d87ac78dc62d490f27226ab1419e4270bcb24c0af7b",
+      "bodyHash": "90f89ab06dc9d3f1eeea8b5340323831dacf6761d3366e560d864ee636c52588"
+    },
+    {
+      "id": "ubuntus-apparmor-restriction-on-user-namespaces-stops-bubblewrap-here",
+      "hash": "1d499f0cef57af8ac0c9df93bd009b2e4a9c1a288f9232d9e4271f495d54d5fb",
+      "bodyHash": "a3dc0ef090ffb6316f8cec51b5facf5ffb0dfbe1e36d1320d08ae72c7fc89c4e"
+    },
+    {
+      "id": "add-an-apparmor-profile-for-bubblewrap",
+      "hash": "1f468ca1c5972cc8a723c0ffc0609d20d13c207d9c3627aea442590ebbb3ee37",
+      "bodyHash": "6bc8c039ddd501ae7e89e5ee1727d6b54230e65cc9d3bfe7039621c640fcd174"
+    },
+    {
+      "id": "cant-mount-proc-on-newrootproc",
+      "hash": "ee8184525272fc9555bc6c895faad5b46300ce6106de25f2c64bc15127393090",
+      "bodyHash": "fa9d6f804a04578ab9804d9fd6df1c9d41a3df10b63e5052cc7620c999ad1846"
+    },
+    {
+      "id": "sandbox-required-but-unavailable",
+      "hash": "d45c1bce88d6d3d57c6f2b2cf6da1b7a5f13cdd96efa9dcaf0758acf31d29a1e",
+      "bodyHash": "bf4d53e74a790983aa13c29bd28164193b22cf3afc5c9ba6597ea6a74577d2f2"
+    },
+    {
+      "id": "commands-refused-with-sandbox-is-required",
+      "hash": "de72562c36345ee2058b27a83a129b6b39d379c2e96fef22c6273a7da60d568c",
+      "bodyHash": "246211b0904b7e143f0a472ce9a1a19716d4d5d3705cccbb6c9f40abd68366aa"
+    },
+    {
+      "id": "sandboxing-is-disabled-for-the-rest-of-this-session",
+      "hash": "62712de502f36a1d6eb8f627406ed306b0036ef22304fa0da5ad7adec311377b",
+      "bodyHash": "368ca6fd6fb10e74d6e4851db0c745dad34ae0e418d3083d3b9ac30dd9732b46"
+    },
+    {
+      "id": "sandbox-command-errors",
+      "hash": "f5aa81e153399c856c1e7dbe95e783e3672305ca45ddafc44a5e23029122f76f",
+      "bodyHash": "eefd8d9eaf7f25ac40e98accb21bc84afb911ed951b61ba3db2cbc5186bffaab"
+    },
+    {
+      "id": "sandbox-settings-cant-be-changed-here",
+      "hash": "f5b8f68984cd98a6e10553c35642cd0b7073d97a327bd62656d9e42cf4abfe65",
+      "bodyHash": "5f5d38cdb270987a042512fef98bd15b5d0fead0a52a721a7c5f895767e0be7b"
+    },
+    {
+      "id": "sandboxing-needs-wsl2",
+      "hash": "2ec3e3e376b8847a47a91309a0a1a53bcb24857e89e9fea2c30710496ce4c367",
+      "bodyHash": "19f0d459062c85054d32c5ac1ce9f54389f8c07abe0d2d41b5ce13f2d48beaea"
+    },
+    {
+      "id": "sandbox-settings-not-changed",
+      "hash": "3fd6a945b00d7dc9713b38a8280da3d105263ac0c35f3bafb74130ae661965b6",
+      "bodyHash": "15deec3267c8fdf869472ada582651d6c1bca5da3793dfb8ef10fd3aeb640132"
+    },
+    {
+      "id": "next-steps",
+      "hash": "3b5fffcaa6b8be3f76b0cb8fcb6f7f9e43f80b826e4e38320e0a7736a893592e",
+      "bodyHash": "38c6402a45e4c15ed382bea9dce3e29d103a7f8acef5e22b2e6e53d7fd1378b1"
+    }
+  ],
+  "sources": [
+    {
+      "heading": "docker commands fail",
+      "id": "docker-commands-fail",
+      "hash": "5bbe00a3a8f7e791988c358be4a10d39c86e9e13167b427aa8db27becfc4a129",
+      "text": "### `docker` commands fail\n\n**What to do:** add a pattern that matches only the `docker` commands you need, such as `docker compose *`, to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands), so they run unsandboxed. Have Claude omit `cd` from these commands, because `cd` [can keep the command sandboxed](/docs/en/settings-reference#sandbox-excludedcommands)."
+    },
+    {
+      "heading": "gh, gcloud, or terraform fails TLS verification on macOS",
+      "id": "gh-gcloud-or-terraform-fails-tls-verification-on-macos",
+      "hash": "9c2f11f54f2d06f661458becfac78661402fda259750936697674e5d4edd13a0",
+      "text": "### `gh`, `gcloud`, or `terraform` fails TLS verification on macOS\n\nOn macOS, programs such as `gh`, `gcloud`, and `terraform` can fail TLS verification. By default, Bash sandboxing blocks access to the macOS service that verifies TLS certificates.\n\n**What to do:** add a pattern such as `gh *` to the [`sandbox.excludedCommands` list](/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands), so the program runs unsandboxed. If you use a custom TLS proxy and certificate authority, see the [`sandbox.enableWeakerNetworkIsolation` setting](/docs/en/settings-reference#sandbox-enableweakernetworkisolation). That setting can let data leave through that service."
+    }
+  ]
+}
