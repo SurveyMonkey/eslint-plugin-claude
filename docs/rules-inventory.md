@@ -23,14 +23,14 @@ with fixtures that show it reports and stays silent when it must. Its ID in a co
 
 ## Summary
 
-- **458 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
-  and not-built rows. 341 rules go in `recommended`: 204 at `error` and 137 at
+- **459 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
+  and not-built rows. 342 rules go in `recommended`: 204 at `error` and 138 at
   `warn`. 117 rules ship `off`, and `strict` turns them on at `warn`.
 - **Silent failure is the largest category.** 143 rules have the category `no-op`. The file loads,
   but Claude Code ignores a key, a hook or a whole file with no error. 77 more rules catch a
   file that fails to load. A lint rule is the only feedback for most of these.
 - **`claude plugin validate` covers little of this.** 16 rules are `partial`: validate reports
-  some of their cases. The other 442 it does not report at all. Validate runs only on plugin and
+  some of their cases. The other 443 it does not report at all. Validate runs only on plugin and
   marketplace directories. It does not read `.claude/` in a project, settings, `.mcp.json`,
   `.lsp.json` or CLAUDE.md.
 - **Every rule cites the docs.** Each row links to the page and heading that source it.
@@ -124,7 +124,7 @@ It is in the Subagents and output styles group.
 | `security` | `problem` | Committed config that grants access, runs a command or leaks a secret. | 46 |
 | `consistency` | `problem` | Two files or entries disagree, collide or shadow each other. | 32 |
 | `portability` | `problem` | The config fails on one OS, one version range or with one other setting. | 41 |
-| `limit` | `problem` | A size, count or length limit, or a truncation. | 23 |
+| `limit` | `problem` | A size, count or length limit, or a truncation. | 24 |
 | `deprecated` | `suggestion` | A legacy or renamed form that still works. | 12 |
 | `practice` | `suggestion` | A documented recommendation. Nothing breaks. | 84 |
 
@@ -138,7 +138,7 @@ A `limit` rule with a number takes it as an optional rule option, with the docs 
   [Claude Code docs](https://code.claude.com/docs), for any team. A rule goes here only when the
   Claude Code docs are its source.
 - `strict` extends `recommended`, then turns on at `warn` each rule that is still off. So every
-  one of the 458 rules is on. A rule keeps its `recommended` severity where one is set. Use
+  one of the 459 rules is on. A rule keeps its `recommended` severity where one is set. Use
   `strict` to test the full set, not as a CI gate.
 
 A rule outside `recommended` ships `off`, and only `strict` turns it on. The Preset column in
@@ -173,13 +173,13 @@ A few rules differ from the table on purpose. Each one says why in its group's n
 | Hooks | 20 | 17 | 21 | 58 |
 | Plugin manifest and layout | 24 | 18 | 9 | 51 |
 | Marketplace manifest | 25 | 13 | 3 | 41 |
-| CLAUDE.md, rules and memory | 12 | 10 | 16 | 38 |
+| CLAUDE.md, rules and memory | 12 | 11 | 16 | 39 |
 | Settings | 18 | 19 | 15 | 52 |
 | Permissions and sandbox | 38 | 20 | 22 | 80 |
 | MCP and LSP servers | 34 | 11 | 11 | 56 |
-| **Total** | **204** | **137** | **117** | **458** |
+| **Total** | **204** | **138** | **117** | **459** |
 
-By severity, 204 rules are `error` and 254 are `warn`: the 137 `recommended` `warn` rules and
+By severity, 204 rules are `error` and 255 are `warn`: the 138 `recommended` `warn` rules and
 the 117 `off` rules that `strict` turns on at `warn`.
 
 The `Validate` column in each table says whether `claude plugin validate` already reports part
