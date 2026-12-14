@@ -42,7 +42,8 @@ export const SKILL_BOOLEAN_FIELDS: readonly string[] = [
  *  (https://code.claude.com/docs/en/commands#all-commands), checked on Claude Code 2.1.296 on
  *  2026-10-10. The rows of `ship` and `steward` come from the docs snapshot of 0b1afbd
  *  (2026-11-23). The rows of `claude-approvals`, `motion` and `whiteboard` come from the docs
- *  snapshot of eb4b47d (2026-12-07). A session can lack some of them, such as `claude-in-chrome` and `workflow-authoring`, so the
+ *  snapshot of eb4b47d (2026-12-07). The row of `eval-builder` comes from the live table, checked on
+ *  2026-12-14. `verify` is here and not in `BUNDLED_SKILLS` of `command-names.ts`. A session can lack some of them, such as `claude-in-chrome` and `workflow-authoring`, so the
  *  list is a set of valid names, not of available ones.
  *  A bundled skill has no file on disk, so `agent-skills-exist` cannot find it there.
  *  A project can define a skill of the same name, and then the rule finds that file.
@@ -61,6 +62,7 @@ export const BUNDLED_SKILLS: readonly string[] = [
   'design',
   'design-sync',
   'doctor',
+  'eval-builder',
   'fewer-permission-prompts',
   'loop',
   'motion',

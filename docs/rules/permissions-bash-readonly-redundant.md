@@ -28,42 +28,41 @@ It reads no hidden drop-in, because Claude Code ignores it.
 
 ## Rule details
 
-Claude Code treats a built-in set of Bash commands as read-only. It runs them without a prompt in every mode, with the limits below. The set includes
-`ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du` and `cd`.[^read-only] The set is not
-configurable. To require a prompt for one of these commands, add an `ask` or a `deny` rule.[^read-only]
+Claude Code has a built-in set of read-only Bash commands. They can run without a prompt on paths in your working directories, with the limits below. The set includes
+`ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du` and `cd`.[^read-only]
+To require a prompt for one of these commands, add an `ask` rule.[^read-only]
 
-The rule reports an `allow` entry for `Bash` or `Monitor`. The entry names one of these commands alone (`Bash(ls)`), or with a
-final `*` (`Bash(ls *)`, `Bash(ls:*)`). The rule leaves out `git`: the docs say that some forms are read-only and list none.
+The rule reports an `allow` entry for `Bash` or `Monitor`. The entry names one of these commands alone (`Bash(ls)`), or, for `echo` and `pwd`, with a
+final `*` (`Bash(echo *)`, `Bash(pwd:*)`). The rule leaves out `git`: the docs say that some forms are read-only and list none.
 
-The docs say that some arguments still prompt. So the rule checks less than issue 15 asks for:
+The docs say that some calls still prompt. So the rule checks less than issue 15 asks for:
 
-- `find`, `cd` and `which` get a report for the bare command only. In Manual mode, `find` with an unquoted glob prompts.[^read-only]
-  `find` with an action such as `-exec`, `-delete` or `-fprint`, or with `-files0-from`, prompts even under `Bash(find *)`.[^find-actions]
-  `cd` to a path out of the working directories prompts. `which` with a flag such as `-i`, `--read-alias` or `--read-functions` prompts.[^read-only]
-  The docs do not say how a prefix rule acts on a call that prompts,
-  so the rule reports only the bare command.[^read-only]
+- A command that takes a path gets a report for the bare command only. In Manual mode, most of these commands prompt for a path outside
+  your working directories.[^read-only] So `Bash(cat *)` and `Bash(ls *)` get no report. The docs do not say how a prefix rule acts on a call that prompts.[^read-only]
+  `find` with an unquoted glob prompts. `find` with an action such as `-exec`, `-delete` or `-fprint`, or with `-files0-from`, prompts even under `Bash(find *)`.[^find-actions]
+  `which` with a flag such as `-i`, `--read-alias` or `--read-functions` prompts.[^read-only]
+- `echo` and `pwd` take no path. They keep the report for a final `*`. The docs list no path prompt for them, but they also do not name these two commands.
 - A rule with more words than the command, as `Bash(cat /etc/hosts)`, is silent. The rule does not judge the arguments.
 
 The rule is silent for a `deny` or `ask` rule, which asks for a prompt on purpose. It is silent for an allow rule with the same
 text as a deny or ask rule, or a deny or ask rule for the bare tool. [`permissions-dead-allow`](permissions-dead-allow.md)
 reports that rule. A deny rule with a wider pattern, as `Bash(ls *)` against `Bash(ls)`, gives a report from both rules.
 
-The docs give three limits on "without a prompt". `permissions.blockReadsOutsideWorkingDirectories` changes the paths outside
-the working directories. In auto mode, the classifier can review these commands. In Manual mode, some cases still prompt, and a
-redirect adds a check on its target. The rule does not read these cases.[^read-only]
+The docs give two more limits on "without a prompt". In auto mode, the classifier can review these commands. In Manual mode,
+some cases still prompt, and a redirect adds a check on its target. The rule does not read these cases.[^read-only]
 
 The list is in `src/data/bash-commands.ts`, and `tests/bash-commands.test.ts` pins it to the sentence of the docs.
 
 Fail:
 
 ```json
-{ "permissions": { "allow": ["Bash(ls)", "Bash(cat *)"] } }
+{ "permissions": { "allow": ["Bash(ls)", "Bash(echo *)"] } }
 ```
 
 Pass:
 
 ```json
-{ "permissions": { "allow": ["Bash(npm test)"] } }
+{ "permissions": { "allow": ["Bash(npm test)", "Bash(cat *)"] } }
 ```
 
 ## Usage

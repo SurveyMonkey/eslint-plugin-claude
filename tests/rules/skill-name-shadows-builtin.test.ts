@@ -19,9 +19,10 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
     { code: bare, filename: inFolder('cost') },
     { code: bare, filename: inFolder('stats') },
     { code: bare, filename: inFolder('update') },
-    // The docs describe a project skill named `verify` or `simplify` as a supported setup.
+    // The docs describe a project skill named `verify` as a supported setup.
     { code: bare, filename: inFolder('verify') },
-    { code: named('simplify'), filename: inFolder('s') },
+    // `/release-notes` is an alias of `/changelog` from v2.1.345, and an alias is not in a list.
+    { code: bare, filename: inFolder('release-notes') },
     // A workflow is neither a built-in command nor a bundled skill.
     { code: bare, filename: inFolder('deep-research') },
     // The match is exact.
@@ -174,6 +175,23 @@ markdownTester.run('skill-name-shadows-builtin', ruleOf('skill-name-shadows-buil
       code: bare,
       filename: inFolder('access'),
       errors: [{ messageId: 'builtIn', data: { name: 'access' } }],
+    },
+    // The commands table of 2026-12-14: `/changelog` and `/tags` (v2.1.345), and the bundled
+    // skills `/eval-builder` and `/simplify`.
+    ...['changelog', 'tags'].map((folder) => ({
+      code: bare,
+      filename: inFolder(folder),
+      errors: [{ messageId: 'builtIn' as const, data: { name: folder } }],
+    })),
+    ...['eval-builder', 'simplify'].map((folder) => ({
+      code: bare,
+      filename: inFolder(folder),
+      errors: [{ messageId: 'bundled' as const, data: { name: folder } }],
+    })),
+    {
+      code: named('simplify'),
+      filename: inFolder('s'),
+      errors: [{ messageId: 'notTaken', data: { name: 'simplify', folder: 's' } }],
     },
     // An empty `name` gives no second name.
     {

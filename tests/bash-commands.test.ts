@@ -6,7 +6,7 @@ import {
   ABSOLUTE_ROOTS,
   FETCH_COMMANDS,
   READ_ONLY_COMMANDS,
-  READ_ONLY_WITH_PROMPTS,
+  READ_ONLY_WITHOUT_PATH,
   STRIPPED_WRAPPERS,
 } from '../src/data/bash-commands.ts'
 
@@ -30,9 +30,9 @@ it('pins the fetch commands to the sentence of the docs', () => {
   expect(FETCH_COMMANDS).toEqual(names(FETCH_SENTENCE))
 })
 
-it('lists only read-only commands that the docs say prompt for some arguments', () => {
-  expect(READ_ONLY_WITH_PROMPTS.filter((name) => !READ_ONLY_COMMANDS.includes(name))).toEqual([])
-  expect(READ_ONLY_WITH_PROMPTS).toEqual(['find', 'cd', 'which'])
+it('lists only read-only commands that take no path', () => {
+  expect(READ_ONLY_WITHOUT_PATH.filter((name) => !READ_ONLY_COMMANDS.includes(name))).toEqual([])
+  expect(READ_ONLY_WITHOUT_PATH).toEqual(['echo', 'pwd'])
 })
 
 it('has no project directory in the absolute roots', () => {

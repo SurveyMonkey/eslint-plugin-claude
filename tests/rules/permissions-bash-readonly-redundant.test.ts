@@ -22,7 +22,7 @@ describe(`${name}: the reports`, () => {
     }
   })
 
-  it('reports each command of the docs, as the bare command and as the prefix rule', () => {
+  it('reports the bare form of each command of the docs', () => {
     for (const command of [
       'ls',
       'cat',
@@ -31,24 +31,25 @@ describe(`${name}: the reports`, () => {
       'head',
       'tail',
       'grep',
+      'find',
       'wc',
+      'which',
       'diff',
       'stat',
       'du',
+      'cd',
     ]) {
-      expect(
-        ids(allow(`Bash(${command})`, `Bash(${command} *)`, `Bash(${command}:*)`)),
-        command,
-      ).toEqual(['redundant', 'redundant', 'redundant'])
+      expect(ids(allow(`Bash(${command})`)), command).toEqual(['redundant'])
     }
   })
 
-  it('reports the bare find, the bare cd and the bare which', () => {
-    expect(ids(allow('Bash(find)', 'Bash(cd)', 'Bash(which)'))).toEqual([
-      'redundant',
-      'redundant',
-      'redundant',
-    ])
+  it('reports the prefix rule of echo and pwd, which take no path', () => {
+    for (const command of ['echo', 'pwd']) {
+      expect(ids(allow(`Bash(${command} *)`, `Bash(${command}:*)`)), command).toEqual([
+        'redundant',
+        'redundant',
+      ])
+    }
   })
 
   it('reports a Monitor rule, which has the rules of Bash', () => {
@@ -56,9 +57,9 @@ describe(`${name}: the reports`, () => {
   })
 
   it('names the rule and the command', () => {
-    const [message] = lint(allow('Bash(ls *)'))
-    expect(message?.message).toContain('`Bash(ls *)`')
-    expect(message?.message).toContain('`ls`')
+    const [message] = lint(allow('Bash(echo *)'))
+    expect(message?.message).toContain('`Bash(echo *)`')
+    expect(message?.message).toContain('`echo`')
     expect(message?.message).toContain('without a prompt')
   })
 
@@ -71,6 +72,12 @@ describe(`${name}: the reports`, () => {
 describe(`${name}: the rules that it leaves alone`, () => {
   it('is silent for a command that is not read-only', () => {
     expect(ids(allow('Bash(npm test)', 'Bash(rm)', 'Bash(git status)', 'Bash(git *)'))).toEqual([])
+  })
+
+  it('is silent for the prefix rule of a command that takes a path: a path outside the working directories prompts', () => {
+    for (const command of ['ls', 'cat', 'head', 'tail', 'grep', 'wc', 'diff', 'stat', 'du']) {
+      expect(ids(allow(`Bash(${command} *)`, `Bash(${command}:*)`)), command).toEqual([])
+    }
   })
 
   it('is silent for find with an argument: an action or a glob still prompts', () => {
