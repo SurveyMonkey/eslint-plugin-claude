@@ -2,7 +2,9 @@
 // events and `PreSkillShellCommand` only (docs/rules/hooks-if-condition.md). The rule uses the parser
 // of `src/permission-rule.ts`, the one parser of the permission rule grammar. The tool of the rule must
 // be one that the matcher of the group selects, and on `PreSkillShellCommand` one that runs an
-// injected command. `hooks-config-schema` reports an `if` that is not a string.
+// injected command. The rule reports a pattern in parentheses on a known tool that the hooks guide
+// does not list for a pattern.
+// `hooks-config-schema` reports an `if` that is not a string.
 import type { Rule } from 'eslint'
 import { HOOK_EVENTS, IF_EVENTS, MATCHER_VALUES } from '../data/hook-events.ts'
 import { isFullMcpName, MCP_PREFIX, TOOL_NAMES } from '../data/tool-names.ts'
@@ -19,13 +21,27 @@ import { type ParseFailureReason, parsePermissionRule } from '../permission-rule
 
 const name = 'hooks-if-condition' as const
 
-/** The tools that one rule format covers, from the "Applies to" column of the rule format table in the
- *  tools reference. A tool that is in no family stands alone. */
-const FAMILIES: readonly (readonly string[])[] = [
-  ['Bash', 'Monitor'],
-  ['Read', 'Grep', 'Glob', 'LSP'],
-  ['Edit', 'Write', 'NotebookEdit'],
+/** The tools that take a pattern in parentheses in `if`, from the list of the hooks guide, "Filter by
+ *  tool name and arguments with the `if` field". A pattern names one tool. "For other tools, use the
+ *  tool's full name alone and check the input in your script." */
+const PATTERN_TOOLS: readonly string[] = [
+  'Bash',
+  'PowerShell',
+  'Monitor',
+  'Read',
+  'Edit',
+  'Write',
+  'NotebookEdit',
+  'Grep',
+  'Glob',
 ]
+
+/** The tools whose call a `Bash` rule matches on a tool event. A matcher that includes Monitor gives
+ *  the hook the Monitor call, and an `if` that names Bash still runs. A `Bash` matcher gives the hook a
+ *  Bash call, so an `if` that names Monitor does not run (hooks reference, "Match Monitor commands").
+ *  The docs state the case of a matcher that includes Monitor for `PreToolUse` and `PermissionRequest`
+ *  only. The rule reads a `Bash` rule this way on every tool event. */
+const BASH_RULE_TOOLS: readonly string[] = ['Bash', 'Monitor']
 
 /** What follows the end of the first rule: `&&`, `||` or a comma, then what looks like another rule. That
  *  is a name, then a parenthesis, the end of the text or another operator. */
@@ -95,6 +111,8 @@ const rule: Rule.RuleModule = {
         'The "if" field holds one permission rule. Use one handler for each rule, not "{{operator}}".',
       toolNotMatched:
         'The matcher "{{matcher}}" never selects the tool "{{tool}}" of this "if" rule, so the hook never runs.',
+      patternTool:
+        'The hooks guide does not list "{{tool}}" among the tools that take a pattern in "if". It says: "For other tools, use the tool\'s full name alone and check the input in your script."',
       eventTool:
         'Claude Code sends only {{tools}} on {{event}}. The "if" rule for "{{tool}}" never matches, so the hook never runs.',
       ...parseMessages,
@@ -142,13 +160,19 @@ const rule: Rule.RuleModule = {
           })
           continue
         }
-        if (matcher !== undefined && known) {
-          // On `PreSkillShellCommand`, a `Bash` matcher does not select `Monitor`, so no family applies.
-          const family =
-            sent === undefined ? (FAMILIES.find((tools) => tools.includes(tool)) ?? [tool]) : [tool]
-          if (!selects(matcher, family)) {
+        if (!known) {
+          continue
+        }
+        if (matcher !== undefined) {
+          // No Monitor call reaches a `PreSkillShellCommand` hook, so a `Bash` rule there covers Bash only.
+          const tools = sent === undefined && tool === 'Bash' ? BASH_RULE_TOOLS : [tool]
+          if (!selects(matcher, tools)) {
             context.report({ loc, messageId: 'toolNotMatched', data: { matcher, tool } })
+            continue
           }
+        }
+        if (parsed.specifier !== null && !PATTERN_TOOLS.includes(tool)) {
+          context.report({ loc, messageId: 'patternTool', data: { tool } })
         }
       }
     })
