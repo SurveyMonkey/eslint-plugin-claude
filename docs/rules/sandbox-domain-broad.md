@@ -86,6 +86,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 ## Sources
 
-[^limits]: [Configure the sandboxed Bash tool: Security limitations](https://code.claude.com/docs/en/sandboxing#security-limitations)
+[^limits]: [Bash sandboxing reference: Sandbox network proxy](https://code.claude.com/docs/en/sandbox-reference#sandbox-network-proxy)
 [^allowed]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
 [^sandbox]: [All settings: sandbox](https://code.claude.com/docs/en/settings-reference#sandbox)

@@ -107,5 +107,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^apple]: [All settings: sandbox.allowAppleEvents](https://code.claude.com/docs/en/settings-reference#sandbox-allowappleevents)
 [^userns]: [All settings: sandbox.allowNestedUserNamespaces](https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces)
 [^plaintext]: [All settings: sandbox.credentials.allowPlaintextInject](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-allowplaintextinject)
-[^disable]: [Configure the sandboxed Bash tool: Disable filesystem isolation](https://code.claude.com/docs/en/sandboxing#disable-filesystem-isolation)
-[^limits]: [Configure the sandboxed Bash tool: Security limitations](https://code.claude.com/docs/en/sandboxing#security-limitations)
+[^disable]: [All settings: sandbox.filesystem.disabled](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled)
+[^limits]: [All settings: sandbox.enableWeakerNestedSandbox](https://code.claude.com/docs/en/settings-reference#sandbox-enableweakernestedsandbox)

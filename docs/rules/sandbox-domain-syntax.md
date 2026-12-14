@@ -96,5 +96,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^allowed]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
 [^denied]: [All settings: sandbox.network.deniedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-denieddomains)
-[^ipv6]: [Configure the sandboxed Bash tool: IPv6 addresses in domain lists](https://code.claude.com/docs/en/sandboxing#ipv6-addresses-in-domain-lists)
+[^ipv6]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
 [^managed]: [Deploy managed settings: Invalid values inside sandbox](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)

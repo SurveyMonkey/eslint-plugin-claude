@@ -943,10 +943,16 @@ function packed(
 }
 
 // Runs a command and returns its stdout. Tests pass a fake runner instead.
+// The bodies of all open issues can be more than the 1 MiB default buffer.
 export const execRunner =
   (command: string): Run =>
   (args, input) =>
-    execFileSync(command, args, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] })
+    execFileSync(command, args, {
+      input,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'inherit'],
+      maxBuffer: 256 * 1024 * 1024,
+    })
 
 export const ghRunner: Run = execRunner('gh')
 

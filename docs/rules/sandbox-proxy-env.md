@@ -86,6 +86,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 ## Sources
 
-[^network]: [Configure the sandboxed Bash tool: Network isolation](https://code.claude.com/docs/en/sandboxing#network-isolation)
+[^network]: [Require Bash sandboxing for your organization: Send sandboxed traffic through a corporate proxy](https://code.claude.com/docs/en/sandbox-admin-config#use-a-corporate-proxy)
 [^background]: [Enterprise network configuration: Set network variables in settings, not the shell](https://code.claude.com/docs/en/network-config#set-network-variables-in-settings-not-the-shell)
 [^network-config]: [Enterprise network configuration: Environment variables](https://code.claude.com/docs/en/network-config#environment-variables)

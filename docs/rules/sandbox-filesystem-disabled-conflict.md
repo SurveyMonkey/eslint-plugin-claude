@@ -97,6 +97,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 ## Sources
 
 [^disabled]: [All settings: sandbox.filesystem.disabled](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled)
-[^changes]: [Configure the sandboxed Bash tool: What changes when filesystem isolation is off](https://code.claude.com/docs/en/sandboxing#what-changes-when-filesystem-isolation-is-off)
-[^which]: [Configure the sandboxed Bash tool: Which settings can disable it](https://code.claude.com/docs/en/sandboxing#which-settings-can-disable-it)
+[^changes]: [All settings: sandbox.filesystem.disabled](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled)
+[^which]: [All settings: sandbox.filesystem.disabled](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled)
 [^managed]: [Deploy managed settings: Invalid values inside sandbox](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)

@@ -109,5 +109,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^pairs]: [All settings: sandbox.credentials.awsPairs](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-awspairs)
 [^envvars]: [All settings: sandbox.credentials.envVars](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-envvars)
 [^files-fields]: [All settings: Mask fields for files](https://code.claude.com/docs/en/settings-reference#mask-fields-for-files)
-[^resign]: [Configure the sandboxed Bash tool: Re-sign AWS requests](https://code.claude.com/docs/en/sandboxing#re-sign-aws-requests)
-[^mask-files]: [Configure the sandboxed Bash tool: Mask credential files](https://code.claude.com/docs/en/sandboxing#mask-credential-files)
+[^resign]: [All settings: sandbox.credentials.awsPairs](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-awspairs)
+[^mask-files]: [All settings: Mask fields for files](https://code.claude.com/docs/en/settings-reference#mask-fields-for-files)
