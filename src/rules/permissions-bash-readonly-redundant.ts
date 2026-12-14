@@ -1,7 +1,7 @@
 // Claude Code runs the built-in read-only commands without a prompt, so an allow rule for one adds
 // nothing (docs/rules/permissions-bash-readonly-redundant.md).
 import type { JSONRuleDefinition } from '@eslint/json'
-import { READ_ONLY_COMMANDS, READ_ONLY_WITH_PROMPTS } from '../data/bash-commands.ts'
+import { READ_ONLY_COMMANDS, READ_ONLY_WITHOUT_PATH } from '../data/bash-commands.ts'
 import { BASH_RULE_TOOLS } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
 import { commandWords } from '../permission-command.ts'
@@ -12,16 +12,17 @@ import { MANAGED_SETTINGS_FILES } from '../settings-files.ts'
 const name = 'permissions-bash-readonly-redundant' as const
 
 /** The read-only command that the pattern `words` names with no other argument, or undefined. The
- *  bare command is `ls`, and the plain prefix rule is `ls *`. A command that prompts for some
- *  arguments has the bare form only. The docs do not say how a prefix rule acts on the forms that
- *  prompt. */
+ *  bare command is `ls`, and the plain prefix rule is `ls *`. A command that takes a path has the
+ *  bare form only, because it prompts for a path outside the working directories. The docs do not
+ *  say how a prefix rule acts on a call that prompts. `echo` and `pwd` take no path, so they keep
+ *  the report for the prefix rule. */
 function redundantCommand(words: readonly string[]): string | undefined {
   const [command] = words
   if (command === undefined || !READ_ONLY_COMMANDS.includes(command)) {
     return undefined
   }
   const prefix = words.length === 2 && words[1] === '*'
-  return words.length === 1 || (prefix && !READ_ONLY_WITH_PROMPTS.includes(command))
+  return words.length === 1 || (prefix && READ_ONLY_WITHOUT_PATH.includes(command))
     ? command
     : undefined
 }

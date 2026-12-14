@@ -4,9 +4,12 @@
 // `stale_after` date of docs/rules/skill-name-shadows-builtin.md. The rows of `ship` and
 // `steward` come from the docs snapshot of 0b1afbd (2026-11-23). The rows of `access`,
 // `claude-approvals`, `motion` and `whiteboard` come from the docs snapshot of eb4b47d (2026-12-07).
+// The rows of `changelog`, `tags` and `eval-builder` come from the docs snapshot of 96cee1a
+// (2026-12-14). `changelog` and `tags` need Claude Code v2.1.345 or later.
 //
 // An alias is not in any list of this module. The skills page says that a skill replaces
-// the command with its name, but not its aliases (`/review`, `/cost`, `/stats`).
+// the command with its name, but not its aliases (`/review`, `/cost`, `/stats`). `/release-notes`
+// is an alias of `/changelog` from v2.1.345, so a client before v2.1.345 is not covered for that name.
 
 /** The built-in commands: each row of the table that is not a skill, a workflow
  *  or an alias. */
@@ -24,6 +27,7 @@ export const BUILT_IN_COMMANDS: readonly string[] = [
   'btw',
   'bug',
   'cd',
+  'changelog',
   'chrome',
   'clear',
   'color',
@@ -71,7 +75,6 @@ export const BUILT_IN_COMMANDS: readonly string[] = [
   'radio',
   'rate-limit-options',
   'recap',
-  'release-notes',
   'reload-plugins',
   'reload-skills',
   'remote-control',
@@ -93,6 +96,7 @@ export const BUILT_IN_COMMANDS: readonly string[] = [
   'stickers',
   'stop',
   'subtask',
+  'tags',
   'tasks',
   'team-onboarding',
   'teleport',
@@ -112,10 +116,12 @@ export const BUILT_IN_COMMANDS: readonly string[] = [
 
 /** The bundled skills: each row of the table that the table marks as a Skill.
  *  Two names are left out on purpose. The skills page describes a project skill
- *  named `verify` or `simplify` as a supported setup: `/verify` records its
- *  recipe in `.claude/skills/verify/SKILL.md`, and Claude Code runs a skill
- *  with either name before each commit. The workflow `deep-research` is not a
- *  skill, and the docs do not say what a skill of that name does. */
+ *  named `verify` as a supported setup: `/verify` records its recipe in
+ *  `.claude/skills/verify/SKILL.md`, and Claude Code runs a skill with that
+ *  name before each commit. `BUNDLED_SKILLS` of `skill-fields.ts` keeps `verify`,
+ *  because it is a valid name for `agent-skills-exist`. The workflow
+ *  `deep-research` is not a skill, and the docs do not say what a skill of that
+ *  name does. `simplify` is in the list: the table marks it as a Skill. */
 export const BUNDLED_SKILLS: readonly string[] = [
   'artifact-capabilities',
   'artifact-diagramming',
@@ -129,12 +135,14 @@ export const BUNDLED_SKILLS: readonly string[] = [
   'design',
   'design-sync',
   'doctor',
+  'eval-builder',
   'fewer-permission-prompts',
   'loop',
   'motion',
   'run',
   'run-skill-generator',
   'ship',
+  'simplify',
   'slides',
   'steward',
   'update-config',

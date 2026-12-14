@@ -5395,7 +5395,7 @@ const STRICT_ONLY = [
   'plugins/nsr/.claude-plugin/plugin.json: claude/plugin-no-state-in-plugin-root@1',
   // The reports of the off rules of #15. They appear in `strict` only, at `warn`. The trees of the
   // other rules report too, where their content fits an off rule: the deny rules of the Bash and path
-  // trees for `permissions-bash-deny-not-boundary`, and `Bash(ls:*)` of `wcs` for
+  // trees for `permissions-bash-deny-not-boundary`, and `Bash(ls)` of `oro` for
   // `permissions-bash-readonly-redundant`. The `opa` trees report twice in a project file: once for
   // the `Read` rule and once for the sandbox path.
   '.claude/settings.json: claude/permissions-bash-deny-not-boundary@1',
@@ -5439,10 +5439,6 @@ const STRICT_ONLY = [
   'packages/pne/.claude/settings.local.json: claude/permissions-bash-deny-not-boundary@1',
   'packages/pne/managed-settings.d/10-a.json: claude/permissions-bash-deny-not-boundary@1',
   'packages/pne/managed-settings.json: claude/permissions-bash-deny-not-boundary@1',
-  'packages/wcs/.claude/settings.json: claude/permissions-bash-readonly-redundant@1',
-  'packages/wcs/.claude/settings.local.json: claude/permissions-bash-readonly-redundant@1',
-  'packages/wcs/managed-settings.d/10-a.json: claude/permissions-bash-readonly-redundant@1',
-  'packages/wcs/managed-settings.json: claude/permissions-bash-readonly-redundant@1',
   'packages/wdr/.claude/settings.json: claude/permissions-bash-deny-not-boundary@1',
   'packages/wdr/.claude/settings.local.json: claude/permissions-bash-deny-not-boundary@1',
   'packages/wdr/managed-settings.d/10-a.json: claude/permissions-bash-deny-not-boundary@1',

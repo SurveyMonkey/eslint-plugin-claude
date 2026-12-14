@@ -41,12 +41,13 @@ The lists of names are in `src/data/command-names.ts`. They come from the All co
 The table marks a bundled skill as a Skill. The rule compares the exact name, with the same letter
 case. The lists leave out these names:
 
-- The aliases `review`, `cost`, `stats` and `update`. The skill keeps its name and the alias keeps the command.
+- The aliases `review`, `cost`, `stats`, `update` and `release-notes`. The skill keeps its name and the alias keeps the command.
+  `/release-notes` is an alias of `/changelog` from v2.1.345. A client before v2.1.345 has `/release-notes` as a command, and the rule does not cover it.
 - The workflow `deep-research`. It is not a skill, and the docs do not say what a skill of that
   name does.
-- `verify` and `simplify`. The skills page describes a project skill with either name as a
+- `verify`. The skills page describes a project skill with this name as a
   supported setup. `/verify` records its recipe in `.claude/skills/verify/SKILL.md`. From v2.1.286,
-  Claude Code runs a skill with either name before a commit, except for changes to docs or tests.
+  Claude Code runs a skill with this name before a commit, except for changes to docs or tests.
 
 A skill folder or a command file with the name `ship`, `ship-local` or `steward` gets the message
 `notLoaded`. The skill folder `steward` is the exception, as the next paragraph shows. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
