@@ -27,7 +27,7 @@ generated:
 The docs set a target of 200 lines for an instruction file. A longer file uses more context and
 can reduce adherence.[^large] Claude Code does not act at 200 lines. Its startup warning counts
 characters: with a 200K context window, it starts at 40,000 characters per file.[^large]
-`claude-md-startup-max-chars` checks that size for a rule file with no `paths`, and
+`claude-md-startup-max-chars` checks that size for a rule file with no `paths`.
 `claude-md-on-demand-max-chars` checks the size limit of a rule file that loads on demand.
 
 The rule counts the lines of each Markdown file below `.claude/rules/`, at any depth. It reports a

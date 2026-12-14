@@ -1,10 +1,10 @@
 // The combined length of the files that load at launch (docs/rules/claude-md-combined-size.md).
-// Claude Code warns when instruction files that are each under the size of the per-file startup
-// warning add up past a combined limit. The docs give no number and no unit, so the rule has the
-// option `max` in lines, and no default. It makes no report when `max` is not set. The set is the
-// CLAUDE.md files of the folder of the linted file and of each folder above it, up to the
-// repository root, the rule files with no `paths`, and the files that their imports load. The
-// per-file size is the check of `claude-md-startup-max-chars`. A file counts once. A part
+// Claude Code warns when small instruction files add up past a combined limit. Each of these files
+// is under the size of the per-file startup warning. The docs give no number and no unit, so the
+// rule has the option `max` in lines, and no default. It makes no report when `max` is not set.
+// The set is the CLAUDE.md files of the folder of the linted file and of each folder above it, up
+// to the repository root. The set also holds the rule files with no `paths`, and the files that
+// their imports load. The per-file size is the check of `claude-md-startup-max-chars`. A file counts once. A part
 // that the rule cannot read adds nothing. A sum can only grow, so the rule reports when the lines
 // that it did read pass `max`, and stays silent when they do not (ADR 001, Decision 14).
 import path from 'node:path'

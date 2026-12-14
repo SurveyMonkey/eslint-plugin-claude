@@ -371,7 +371,8 @@ function hasOwnSizeCheck(file: string): boolean {
 
 /** The files that the imports of `file`, whose text is `text`, load to four hops, with more than
  *  `max` characters. Each one comes with the import of `file` that leads to it. The result leaves
- *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. */
+ *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. It reads no file out
+ *  of the folder `bound`. */
 export function longImports(file: string, text: string, bound: string, max: number): LongImport[] {
   const { imported } = followImports(file, text, bound, IMPORT_DEPTH)
   const imports = parseImports(text)

@@ -55,8 +55,8 @@ export function lineCount(text: string): number {
 // A code point above U+FFFF, which a JavaScript string holds as two code units.
 const PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g
 
-/** The number of characters in `text`, as `wc -m` counts them in a UTF-8 locale: one for each
- *  code point. The docs tell you to count the size of an instruction file with `wc -m`. */
+/** The number of characters in `text`, as `wc -m` counts them in a UTF-8 locale. It counts one
+ *  for each code point. The docs tell you to count the size of an instruction file with `wc -m`. */
 export function charCount(text: string): number {
   return text.length - (text.match(PAIR)?.length ?? 0)
 }

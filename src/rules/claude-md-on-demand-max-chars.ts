@@ -9,7 +9,7 @@
 // the git top above the home, else the home, as in `claude-md-combined-size`. The docs check the
 // size with `wc -m`, so the rule counts one character for each code point. It makes no report
 // for a path that it cannot read. It reads no file in `~/.claude/rules/` (ADR 001, Decision 14).
-// `claude-md-startup-max-chars` checks the files that load at launch.
+// `claude-md-startup-max-chars` checks the files of the start folder that load at launch.
 import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
