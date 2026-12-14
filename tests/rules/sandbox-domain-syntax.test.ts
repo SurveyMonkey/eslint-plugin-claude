@@ -67,6 +67,27 @@ describe(`${name}: the faults`, () => {
     }
   })
 
+  it('reports a * that is not a leading *. or the whole host', () => {
+    // https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains
+    for (const entry of ['example.*', 'a.*.com', 'ex*.com', '*.example.*', '**', 'example.*:443']) {
+      expect(fault(entry), entry).toEqual(['wildcard'])
+    }
+  })
+
+  it('reports the wildcard after the host check and before the port check', () => {
+    expect(fault('a*@b.com')).toEqual(['notHost'])
+    expect(fault('example.*:0')).toEqual(['wildcard'])
+  })
+
+  it('reports a wildcard in every file, with no withheld note', () => {
+    for (const file of EVERY_FILE) {
+      expect(fault('example.*', file), file).toEqual(['wildcard'])
+    }
+    const [message] = lint(network('deniedDomains', 'example.*'), MANAGED)
+    expect(message?.message).toContain('`example.*`')
+    expect(message?.message).not.toContain('withholds')
+  })
+
   it('reports a port that is zero, out of range, or not a number', () => {
     for (const entry of [
       'a.com:0',

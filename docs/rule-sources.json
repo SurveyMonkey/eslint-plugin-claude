@@ -5791,6 +5791,11 @@
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.allowNewRepositories",
+      "hash": "33abe5a7881d96122ec394c9728cfd08e0aa8f65380fbc7c98677ecd56e0aff0"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.allowNestedUserNamespaces",
       "hash": "fae27010c0f6a71bd654c912ed0f3dabfdbb41121cfe70adc5d7092df5f61e82"
     },

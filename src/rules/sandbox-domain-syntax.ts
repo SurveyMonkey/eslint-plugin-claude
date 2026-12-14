@@ -4,6 +4,7 @@
 // `src/permission-host.ts`, which the `WebFetch` rule shares.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'
+import { hasInertWildcard } from '../domain-wildcard.ts'
 import { isIpv6Literal, isPlainHost, leadingFault } from '../permission-host.ts'
 import { SETTINGS_FILES } from '../permission-listener.ts'
 import { stringEntries, valueAt, withheldNote } from '../permission-sandbox.ts'
@@ -11,7 +12,7 @@ import { isHiddenDropIn, kindOf, MANAGED_SETTINGS_FILES } from '../settings-file
 
 const name = 'sandbox-domain-syntax' as const
 
-type MessageId = 'scheme' | 'path' | 'port' | 'unbracketedIpv6' | 'notHost'
+type MessageId = 'scheme' | 'path' | 'port' | 'unbracketedIpv6' | 'notHost' | 'wildcard'
 
 const LISTS = ['allowedDomains', 'deniedDomains']
 const BRACKETED = /^(\[[^\]]*\])(?::(.*))?$/
@@ -23,8 +24,8 @@ const PORT = /^[0-9]{1,5}$/
 const isPort = (text: string) => PORT.test(text) && Number(text) >= 1 && Number(text) <= 65535
 
 /** The fault of `entry`, or null. The first fault in the order of the checks is the one that the
- *  rule reports. The host part is read before the port. A wildcard is valid in any position. This
- *  rule does not read where it stands. */
+ *  rule reports. The host part is read before the port. A `*` that is not a leading `*.` or the
+ *  whole host matches nothing, so it comes after the host check and before the port check. */
 function fault(entry: string): MessageId | null {
   const leading = leadingFault(entry)
   if (leading !== null) {
@@ -51,6 +52,9 @@ function fault(entry: string): MessageId | null {
     if (!isPlainHost(host)) {
       return 'notHost'
     }
+    if (hasInertWildcard(host)) {
+      return 'wildcard'
+    }
   }
   return port === undefined || isPort(port) ? null : 'port'
 }
@@ -71,6 +75,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
       port: '`{{entry}}` has a port that is not valid. A port is a whole number from 1 to 65535.{{note}}',
       unbracketedIpv6:
         '`{{entry}}` is an IPv6 address with no brackets, and Claude Code cannot tell it from a host and a port. Write `[::1]` for every port or `[::1]:443` for one port.{{note}}',
+      wildcard:
+        '`{{entry}}` has a `*` that matches nothing. A wildcard works only as a leading `*.`, as in `*.example.com`, or as the whole host. List the host in full.',
       notHost:
         '`{{entry}}` is not a hostname, a wildcard pattern or an IP literal. An IPv6 address holds hex digits in brackets, with no wildcard inside.{{note}}',
     },

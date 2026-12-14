@@ -121,6 +121,7 @@ describe(`${name}: the options that any file can set`, () => {
 describe(`${name}: the options for user and managed settings`, () => {
   const CASES: [string, string][] = [
     ['appleEvents', sandbox({ allowAppleEvents: true })],
+    ['newRepositories', sandbox({ allowNewRepositories: true })],
     ['nestedUserNamespaces', sandbox({ allowNestedUserNamespaces: true })],
     ['plaintextInject', sandbox({ credentials: { allowPlaintextInject: true } })],
   ]
@@ -153,6 +154,7 @@ describe(`${name}: the options for user and managed settings`, () => {
       ids(
         sandbox({
           allowAppleEvents: false,
+          allowNewRepositories: false,
           allowNestedUserNamespaces: false,
           credentials: { allowPlaintextInject: false },
         }),
@@ -163,6 +165,8 @@ describe(`${name}: the options for user and managed settings`, () => {
 
   it('counts a quoted true in a managed file', () => {
     expect(ids(sandbox({ allowAppleEvents: 'true' }), MANAGED)).toEqual(['appleEvents'])
+    expect(ids(sandbox({ allowNewRepositories: 'true' }), MANAGED)).toEqual(['newRepositories'])
+    expect(ids(sandbox({ allowNewRepositories: 'true' }), PROJECT)).toEqual([])
     expect(ids(sandbox({ allowNestedUserNamespaces: 'true' }), MANAGED)).toEqual([
       'nestedUserNamespaces',
     ])
