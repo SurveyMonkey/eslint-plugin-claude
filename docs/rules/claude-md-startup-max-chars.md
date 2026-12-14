@@ -78,7 +78,10 @@ Fail, for a root `CLAUDE.md` of more than 40,000 characters:
 <!-- 40,001 characters of instructions -->
 ```
 
-Pass: the same file with 40,000 characters or fewer, or the same text in a rule file with `paths`.
+Pass: the same file with 40,000 characters or fewer.
+
+No report from this rule: the same text in a rule file with `paths`. That file loads on demand,
+and `claude-md-on-demand-max-chars` reports it.
 
 ## Usage
 

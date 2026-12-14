@@ -87,8 +87,8 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 'claude/claude-md-max-lines': ['warn', { max: 300 }]
 ```
 
-The default is the target in the docs.[^size] The docs show no setting that moves the target. So the schema sets
-no maximum. A team can set a higher or a lower value. A config that sets only the severity keeps the
+The default is the target in the docs.[^size] Claude Code does not act at the target, so the
+schema sets no maximum. A team can set a higher or a lower value. A config that sets only the severity keeps the
 default. At another value, the message gives the configured limit and does not say what the docs
 recommend.
 

@@ -86,9 +86,8 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 ```
 
 The default is the target in the docs.[^large] Claude Code does not act at the target, so the
-schema sets no maximum. A config that sets only the severity keeps the
-default. At another value, the message gives the configured limit and does not say what the docs
-recommend.
+schema sets no maximum. A config that sets only the severity keeps the default. At another value,
+the message gives the configured limit and does not say what the docs recommend.
 
 ## Sources
 
