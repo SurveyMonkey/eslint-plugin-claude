@@ -227,4 +227,11 @@ describe(`${RULE}: imports`, () => {
   it('makes no report for an import that it cannot find', () => {
     expect(lint('CLAUDE.md', '@missing.md\n')).toEqual([])
   })
+
+  it('reads no import out of the repository', () => {
+    // The repository is `repo/`. The long file is next to it, out of the repository.
+    const dir = tree({ 'repo/.git/HEAD': 'ref\n', 'outside.md': big, 'repo/in.md': big }, false)
+    expect(ids(lintMemory(RULE, dir, 'repo/CLAUDE.md', '@in.md\n'))).toEqual(['importTooLong'])
+    expect(lintMemory(RULE, dir, 'repo/CLAUDE.md', '@../outside.md\n')).toEqual([])
+  })
 })
