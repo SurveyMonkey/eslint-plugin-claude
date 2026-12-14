@@ -341,17 +341,17 @@ export function gitTop(dir: string): string | null {
   }
 }
 
-/** True when the folder `home` is the start folder of a session, to a rule. A lint run cannot
- *  know where a session starts, so the start is the git top above `home`. With no `.git`, the
- *  start is `home`. The files of the start folder load at launch, and the files of a subfolder
+/** True when the folder `home` is the start folder of a session, as a rule sees it. A lint run
+ *  cannot know where a session starts, so the start is the git top above `home`. With no `.git`,
+ *  the start is `home`. The files of the start folder load at launch, and the files of a subfolder
  *  load on demand. */
 export function isStartFolder(home: string): boolean {
   return path.resolve(home) === (gitTop(home) ?? path.resolve(home))
 }
 
-/** An import of a root file that loads a file of more than a number of characters. */
+/** An import of the linted file that loads a file of more than a number of characters. */
 export interface LongImport {
-  /** The import of the root file that starts the chain. */
+  /** The import of the linted file that starts the chain. */
   token: MemoryImport
   /** The path of the long file, relative to the bound, with `/` between the parts. */
   file: string
@@ -362,8 +362,8 @@ export interface LongImport {
 // The depth to which Claude Code loads imports.
 const IMPORT_DEPTH = 4
 
-/** True for a file that a size rule lints on its own, or that loads at launch. A size rule
- *  leaves it when an import loads it, so that it does not report a file twice. */
+/** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A size
+ *  rule leaves it when an import loads it, so that it does not report a file twice. */
 function hasOwnSizeCheck(file: string): boolean {
   const kind = classifyMemoryFile(file)
   return kind === 'claude-md' || kind === 'claude-local' || kind === 'rule'

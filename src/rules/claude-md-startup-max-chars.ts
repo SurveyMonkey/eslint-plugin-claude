@@ -63,7 +63,7 @@ const rule: MarkdownRuleDefinition<{
       return {}
     }
     const file = path.resolve(context.filename)
-    const home = memoryHome(file, kind === 'rule')
+    const home = memoryHome(file)
     // The files of a subfolder load on demand.
     if (!isStartFolder(home)) {
       return {}

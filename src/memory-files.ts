@@ -61,13 +61,12 @@ export function charCount(text: string): number {
   return text.length - (text.match(PAIR)?.length ?? 0)
 }
 
-/** The folder that the memory file `file` belongs to. For a rule file (`rule` is true), it is the
- *  folder that holds the nearest `.claude/rules/` above the file. For a CLAUDE.md file in
- *  `.claude/`, it is the folder that holds `.claude/`. For another CLAUDE.md file, it is the
- *  folder of the file. Give `rule` as true only when `classifyMemoryFile` gives `rule`. */
-export function memoryHome(file: string, rule: boolean): string {
+/** The folder that the memory file `file` belongs to. For a rule file, it is the folder that
+ *  holds the nearest `.claude/rules/` above the file. For a CLAUDE.md file in `.claude/`, it is
+ *  the folder that holds `.claude/`. For another CLAUDE.md file, it is the folder of the file. */
+export function memoryHome(file: string): string {
   let dir = path.dirname(path.resolve(file))
-  if (rule) {
+  if (classifyMemoryFile(file) === 'rule') {
     // `classifyMemoryFile` found a `.claude/rules/` above the file, so the loop ends.
     while (path.basename(dir) !== 'rules' || path.basename(path.dirname(dir)) !== '.claude') {
       dir = path.dirname(dir)
