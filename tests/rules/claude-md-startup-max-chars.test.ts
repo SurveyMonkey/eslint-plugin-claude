@@ -135,6 +135,11 @@ describe(`${RULE}: the files that load at session start`, () => {
     }
   })
 
+  it('leaves a .claude/CLAUDE.local.md, which does not load, to claude-md-location', () => {
+    expect(lint('.claude/CLAUDE.local.md', chars(40001))).toEqual([])
+    expect(lint('.claude/CLAUDE.local.md', '@big.md\n', { 'big.md': chars(40001) })).toEqual([])
+  })
+
   it('does not check a file that is not a CLAUDE.md or rule file', () => {
     for (const file of ['AGENTS.md', 'AGENTS.local.md', 'docs/notes.md', 'claude.md']) {
       expect(lint(file, chars(40001)), file).toEqual([])

@@ -24,8 +24,8 @@ generated:
 
 ## Rule details
 
-Claude Code shows a warning at startup and in `/status` when an instruction file that loads at
-session start is too large. This applies to a CLAUDE.md, a rules file and an `@path` import.
+Claude Code shows a warning at startup and in `/status` for a large file that loads at session
+start. This applies to a CLAUDE.md, a rules file and an `@path` import.
 With a 200K context window, the warning starts at 40,000 characters per file.[^large]
 
 The rule checks these files, which load at launch:
@@ -43,14 +43,14 @@ characters passes, and a file of 40,001 reports. The report is at the start of t
 imported file, the report is at the import of the linted file that leads to it. The report names
 the imported file.
 
-The start folder is where you start Claude Code. A lint run cannot know it, so the rule takes the
-git top above the file as the start, as `claude-md-on-demand-max-chars` does. Without a `.git`,
-the start is the folder that holds the file, or that holds its `.claude/` folder. The two rules
-split the instruction files between them:
+The start folder is where you start Claude Code. A lint run cannot know it. The home of a file is
+the folder that holds the file, or that holds its `.claude/` folder. The rule takes the git top
+above the home as the start, as `claude-md-on-demand-max-chars` does. Without a `.git`, the start
+is the home. The two rules split the instruction files between them:
 
 - This rule checks the files of the start folder that load at launch.
-- `claude-md-on-demand-max-chars` checks a `CLAUDE.md` file in a subfolder, a rule file in the
-  `.claude/rules/` of a subfolder, and a project rule file with `paths`. These load on demand.
+- `claude-md-on-demand-max-chars` checks a `CLAUDE.md` file or a `.claude/rules/` file in a
+  subfolder. It also checks a project rule file with `paths`. These files load on demand.
 
 A session that starts in a subfolder of the repository loads the files of that subfolder at
 launch. This rule does not report them, and `claude-md-on-demand-max-chars` does, at the same
@@ -63,6 +63,8 @@ Not checked:
   file only.[^import]
 - An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. A rule lints it
   on its own.
+- A `CLAUDE.local.md` in a `.claude/` folder. Claude Code does not load it, and
+  `claude-md-location` reports it.
 - An `AGENTS.md`. Claude Code reads it only when no `CLAUDE.md` file counts, and the docs of the
   warning do not name it.[^large]
 - An imported file that the rule cannot read, or that is out of the repository.

@@ -6,7 +6,7 @@
 // - the files that they import, to four hops;
 // - a project rule file with no `paths`.
 // The start folder is the git top above the home of the file, else the home, as in
-// `claude-md-on-demand-max-chars`. That rule checks the other files. The rule counts one
+// `claude-md-on-demand-max-chars`. That rule checks the files that load on demand. The rule counts one
 // character for each code point, as `wc -m` does. It makes no report for a path that it cannot
 // read, and reads no file out of the repository (ADR 001, Decision 14).
 import path from 'node:path'
@@ -63,6 +63,11 @@ const rule: MarkdownRuleDefinition<{
       return {}
     }
     const file = path.resolve(context.filename)
+    // Claude Code does not load a `CLAUDE.local.md` in `.claude/`, and `claude-md-location`
+    // reports it.
+    if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
+      return {}
+    }
     const home = memoryHome(file)
     // The files of a subfolder load on demand.
     if (!isStartFolder(home)) {
