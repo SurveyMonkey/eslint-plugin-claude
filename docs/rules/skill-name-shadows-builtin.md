@@ -49,11 +49,17 @@ case. The lists leave out these names:
   Claude Code runs a skill with either name before a commit, except for changes to docs or tests.
 
 A skill folder or a command file with the name `ship`, `ship-local` or `steward` gets the message
-`notLoaded`. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
+`notLoaded`. The skill folder `steward` is the exception, as the next paragraph shows. Where `/ship` is available, Claude Code does not load the skill or command. The bundled `/ship` or
 `/steward` runs instead.[^resolve] The table of that section is about a folder or a file name.
 A `name` field with one of these names gets the message `notTaken`, as a later paragraph shows.
 The set `NOT_LOADED_SKILLS` in `src/data/command-names.ts` holds these names. The option `allow`
 only silences the report. It does not make Claude Code load the skill.
+
+The rule makes no report for the skill file `.claude/skills/steward/SKILL.md`. The docs say: "Leave a
+repository's `.claude/skills/steward/SKILL.md` as it is, because PR Steward and the watch read it as
+instructions."[^troubleshoot] A `steward` command file, and a skill folder `ship` or `ship-local`, still get
+`notLoaded`. The rule cannot tell the PR Steward file from another skill in the same folder, so it
+makes no report for any skill in that folder.
 
 The rule checks skills and commands outside a plugin. A plugin skill has the namespace
 `/plugin-name:skill-name`, so it cannot replace a built-in command.[^resolve] The rule skips plugin
@@ -63,8 +69,9 @@ A `name` field does not take a name that another command already uses.[^name] Th
 still invokes the skill. So a `name` field of a skill that holds the name of a built-in command or a bundled skill gets its
 own report. That report says that the field does not take the name. A command file has no
 `name` field that the rule reads. A skill in the folder `shadow` with `name: clear` stays
-`/shadow`, and `/clear` stays the built-in command. A skill in the folder `ship`, `ship-local` or
-`steward` does not load, so its folder does not invoke it. Its `name` field gets no report.
+`/shadow`, and `/clear` stays the built-in command. A skill in the folder `ship` or `ship-local`
+does not load, so its folder does not invoke it. Its `name` field gets no report. A skill in the
+folder `steward` gets no report at all.
 
 In a non-interactive session, `help` and `feedback` are not reserved. The rule still reports them,
 because a local terminal session reserves them.[^name]
@@ -119,3 +126,4 @@ The `recommended` and `strict` configs set no option.
 [^resolve]: [Extend Claude with skills: Resolve skills that share a name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
 [^name]: [Extend Claude with skills: How a skill gets its command name](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name)
 [^commands]: [Commands: All commands](https://code.claude.com/docs/en/commands#all-commands)
+[^troubleshoot]: [Troubleshoot /ship and /steward: A custom /ship or /steward command stopped loading](https://code.claude.com/docs/en/ship-command-troubleshooting#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading)

@@ -7724,6 +7724,11 @@
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
       "hash": "12ce2840a2ad1cde4476617af20263bcb4227f210afa71d0be991c41c259803d"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/ship-command-troubleshooting",
+      "heading": "A custom /ship or /steward command stopped loading",
+      "hash": "0f8d32ed24a49c520d3cd12039a8cee4718fb5017a4522c209de895e3e807514"
     }
   ],
   "skill-name-unique": [
