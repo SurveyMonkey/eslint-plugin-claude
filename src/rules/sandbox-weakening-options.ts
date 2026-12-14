@@ -6,7 +6,7 @@
 // (https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed). So a
 // `minVersion` older than 2.1.324 counts an unset key as true. The rule reads the source there,
 // and makes no report when it cannot read a file. A project or local file cannot set
-// `allowAppleEvents`, `allowNestedUserNamespaces`, `allowPlaintextInject` or
+// `allowAppleEvents`, `allowNewRepositories`, `allowNestedUserNamespaces`, `allowPlaintextInject` or
 // `filesystem.disabled`. `settings-key-scope` reports the key there, so the rule leaves those keys
 // alone in those files.
 import type { JSONRuleDefinition } from '@eslint/json'
@@ -33,6 +33,7 @@ type MessageId =
   | 'dockerSocket'
   | 'machLookupAll'
   | 'appleEvents'
+  | 'newRepositories'
   | 'nestedUserNamespaces'
   | 'plaintextInject'
   | 'filesystemDisabled'
@@ -43,6 +44,7 @@ const FLAGS: readonly (readonly [readonly string[], MessageId])[] = [
   [['sandbox', 'enableWeakerNetworkIsolation'], 'weakerNetwork'],
   [['sandbox', 'network', 'allowAllUnixSockets'], 'allUnixSockets'],
   [['sandbox', 'allowAppleEvents'], 'appleEvents'],
+  [['sandbox', 'allowNewRepositories'], 'newRepositories'],
   [['sandbox', 'allowNestedUserNamespaces'], 'nestedUserNamespaces'],
   [['sandbox', 'credentials', 'allowPlaintextInject'], 'plaintextInject'],
 ]
@@ -69,6 +71,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: MessageId }> 
         '"*" in "allowMachLookup" allows every XPC and Mach service. List the services that a tool needs, or a prefix such as `com.apple.CoreSimulator.*`.',
       appleEvents:
         '"allowAppleEvents" removes code-execution isolation: sandboxed commands can launch other applications unsandboxed with no user prompt. Add the one tool to "excludedCommands" instead.',
+      newRepositories:
+        '"allowNewRepositories" weakens the sandbox: sandboxed commands on macOS can clone or create a Git repository in a new folder up to two levels inside the working directory. Leave it off unless a tool needs it.',
       nestedUserNamespaces:
         '"allowNestedUserNamespaces" turns off a security boundary: code from a sandboxed command can then run outside the sandbox. Do not rely on the sandbox restrictions while it is on.',
       plaintextInject:

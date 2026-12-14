@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/sandbox-weakening-options, which reports a sandbox option that the docs say reduces security or removes isolation, such as enableWeakerNestedSandbox, allowAllUnixSockets, a docker.sock entry, allowMachLookup with *, allowAppleEvents, allowNestedUserNamespaces, allowPlaintextInject, or filesystem.disabled while autoAllowBashIfSandboxed is true.
+description: The ESLint rule claude/sandbox-weakening-options, which reports a sandbox option that the docs say reduces security or removes isolation, such as enableWeakerNestedSandbox, allowAllUnixSockets, a docker.sock entry, allowMachLookup with *, allowAppleEvents, allowNewRepositories, allowNestedUserNamespaces, allowPlaintextInject, or filesystem.disabled while autoAllowBashIfSandboxed is true.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [15]
@@ -36,6 +36,7 @@ The rule reports each of these in a settings file. A quoted `"true"` counts as `
 | `network.allowUnixSockets` with a `docker.sock` entry              | Access to the Docker socket gives control of the host.[^unix] [^limits] The rule matches an entry whose last path part is `docker.sock`.                                                                                                                                         |
 | `network.allowMachLookup` with the entry `"*"`                     | A lone `*` matches every XPC and Mach service.[^mach]                                                                                                                                                                                                                            |
 | `allowAppleEvents: true`                                           | It removes code-execution isolation.[^apple]                                                                                                                                                                                                                                     |
+| `allowNewRepositories: true`                                       | Sandboxed commands on macOS can clone or create a Git repository in a new folder up to two levels inside the working directory. The docs say that it weakens the sandbox.[^newrepos]                                                                                             |
 | `allowNestedUserNamespaces: true`                                  | It turns off a security boundary. Code from a sandboxed command can then run outside the sandbox.[^userns] [^limits]                                                                                                                                                             |
 | `credentials.allowPlaintextInject: true`                           | The credential travels in cleartext on plain HTTP.[^plaintext]                                                                                                                                                                                                                   |
 | `filesystem.disabled: true` with `autoAllowBashIfSandboxed` `true` | Commands get unrestricted read and write access, and run with no prompt.[^disable]                                                                                                                                                                                               |
@@ -49,7 +50,7 @@ The rule reports each of these in a settings file. A quoted `"true"` counts as `
 - The default of `autoAllowBashIfSandboxed` is `false`. The docs say: "Before v2.1.324, the default was `true`". The
   docs link is in [`permissions-sandbox-bash-ask`](permissions-sandbox-bash-ask.md#options). With the option `minVersion`
   older than 2.1.324, an unset key counts as `true`.
-- Claude Code honors `allowAppleEvents`, `allowNestedUserNamespaces`, `credentials.allowPlaintextInject` and
+- Claude Code honors `allowAppleEvents`, `allowNewRepositories`, `allowNestedUserNamespaces`, `credentials.allowPlaintextInject` and
   `filesystem.disabled` from user and managed settings only. `settings-key-scope` reports each in a project or local file, so this rule does not read them there. In
   practice, `filesystem.disabled` is a managed file check.
 - `sandbox-filesystem-disabled-conflict` reports `filesystem.disabled` with `denyRead` or `deny` entries that it switches off.
@@ -105,6 +106,7 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^unix]: [All settings: sandbox.network.allowUnixSockets](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowunixsockets)
 [^mach]: [All settings: sandbox.network.allowMachLookup](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmachlookup)
 [^apple]: [All settings: sandbox.allowAppleEvents](https://code.claude.com/docs/en/settings-reference#sandbox-allowappleevents)
+[^newrepos]: [All settings: sandbox.allowNewRepositories](https://code.claude.com/docs/en/settings-reference#sandbox-allownewrepositories)
 [^userns]: [All settings: sandbox.allowNestedUserNamespaces](https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces)
 [^plaintext]: [All settings: sandbox.credentials.allowPlaintextInject](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-allowplaintextinject)
 [^disable]: [All settings: sandbox.filesystem.disabled](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled)

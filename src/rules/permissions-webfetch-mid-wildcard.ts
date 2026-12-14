@@ -4,6 +4,7 @@
 // `sandbox.enabled` in the file that it lints, and in no other file.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'
+import { hasInertWildcard } from '../domain-wildcard.ts'
 import { fetchHost } from '../permission-host.ts'
 import { SETTINGS_FILES, settingsListener } from '../permission-listener.ts'
 import { valueAt } from '../permission-sandbox.ts'
@@ -11,12 +12,6 @@ import { isDeadAllow, sourceOf } from '../permission-source.ts'
 import { MANAGED_SETTINGS_FILES } from '../settings-files.ts'
 
 const name = 'permissions-webfetch-mid-wildcard' as const
-
-/** True when `host` has a `*` that the sandbox does not honor: any `*` after a leading `*.`, and
- *  any `*` in a host that does not start with `*.` unless the host is `*`. */
-function hasInertWildcard(host: string): boolean {
-  return host !== '*' && (host.startsWith('*.') ? host.slice(2) : host).includes('*')
-}
 
 const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'inert' }> = {
   meta: {
