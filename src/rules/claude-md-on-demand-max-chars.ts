@@ -9,11 +9,12 @@
 // the git top above the home, else the home, as in `claude-md-combined-size`. The docs check the
 // size with `wc -m`, so the rule counts one character for each code point. It makes no report
 // for a path that it cannot read. It reads no file in `~/.claude/rules/` (ADR 001, Decision 14).
+// `claude-md-startup-max-chars` checks the files of the start folder that load at launch.
 import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
-import { classifyMemoryFile, isScopedRule } from '../memory-files.ts'
-import { followImports, gitTop, parseImports } from '../memory-imports.ts'
+import { charCount, classifyMemoryFile, isScopedRule, memoryHome } from '../memory-files.ts'
+import { isStartFolder, longImports } from '../memory-imports.ts'
 import { readFrontmatter } from '../skill-frontmatter.ts'
 import { repositoryRoot } from '../skill-tree.ts'
 
@@ -23,40 +24,7 @@ const name = 'claude-md-on-demand-max-chars' as const
 // is larger, and the model setting picks the window. So the schema sets no maximum.
 const LIMIT = 40000
 
-// The depth to which Claude Code loads imports.
-const DEPTH = 4
-
-// A code point above U+FFFF, which a JavaScript string holds as two code units.
-const PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g
-
 type Options = [{ max: number }]
-
-/** The number of characters in `text`, as `wc -m` counts them in a UTF-8 locale. */
-function charCount(text: string): number {
-  return text.length - (text.match(PAIR)?.length ?? 0)
-}
-
-/** The folder that a memory file belongs to. For a rule file, it is the folder that holds the
- *  nearest `.claude/rules/` above the file. For a CLAUDE.md file in `.claude/`, it is the folder
- *  that holds `.claude/`. For another CLAUDE.md file, it is the folder of the file. */
-function homeOf(file: string, rule: boolean): string {
-  let dir = path.dirname(file)
-  if (rule) {
-    // `classifyMemoryFile` found a `.claude/rules/` above the file, so the loop ends.
-    while (path.basename(dir) !== 'rules' || path.basename(path.dirname(dir)) !== '.claude') {
-      dir = path.dirname(dir)
-    }
-    return path.dirname(path.dirname(dir))
-  }
-  return path.basename(dir) === '.claude' ? path.dirname(dir) : dir
-}
-
-/** True for an imported file that this rule lints on its own, or that loads at launch. The rule
- *  leaves it, so that it does not report a file twice. */
-function isMemoryFile(file: string): boolean {
-  const kind = classifyMemoryFile(file)
-  return kind === 'claude-md' || kind === 'claude-local' || kind === 'rule'
-}
 
 const rule: MarkdownRuleDefinition<{
   RuleOptions: Options
@@ -97,8 +65,8 @@ const rule: MarkdownRuleDefinition<{
     const [{ max }] = context.options
     const { sourceCode } = context
     const file = path.resolve(context.filename)
-    const home = homeOf(file, kind === 'rule')
-    const nested = home !== (gitTop(home) ?? home)
+    const home = memoryHome(file)
+    const nested = !isStartFolder(home)
     let scoped = false
     return {
       yaml(node) {
@@ -124,26 +92,14 @@ const rule: MarkdownRuleDefinition<{
         if (kind === 'rule') {
           return
         }
-        const bound = repositoryRoot(home)
-        const { imported } = followImports(file, sourceCode.text, bound, DEPTH)
-        const imports = parseImports(sourceCode.text)
-        for (const [real, { text, via }] of imported) {
-          const chars = charCount(text)
-          if (chars <= max || isMemoryFile(real)) {
-            continue
-          }
-          const token = imports[via] as (typeof imports)[number]
+        for (const long of longImports(file, sourceCode.text, repositoryRoot(home), max)) {
           context.report({
             loc: {
-              start: sourceCode.getLocFromIndex(token.index),
-              end: sourceCode.getLocFromIndex(token.index + token.length),
+              start: sourceCode.getLocFromIndex(long.token.index),
+              end: sourceCode.getLocFromIndex(long.token.index + long.token.length),
             },
             messageId: max === LIMIT ? 'importTooLong' : 'importOverConfiguredLimit',
-            data: {
-              file: path.relative(bound, real).split(path.sep).join('/'),
-              size: String(chars),
-              max: String(max),
-            },
+            data: { file: long.file, size: String(long.size), max: String(max) },
           })
         }
       },

@@ -1,7 +1,7 @@
-// Claude Code warns when instruction files that are each within the recommended length add up
-// past a combined limit at session start. Each CLAUDE.md, rules file and `@path` import counts
-// as a separate file (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The
-// docs give no number, so the rule has the option `max` and no default. The rule reads the
+// Claude Code warns when instruction files that are each under the per-file size of the startup
+// warning add up past a combined limit
+// (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The docs give no number
+// and no unit, so the rule has the option `max` and no default. The rule reads the
 // repository around the file, so each case builds a tree on disk. A part that the rule
 // cannot read adds nothing. The rule reports when the lines that it read pass max. The globs
 // are in tests/configs.test.ts.
@@ -44,7 +44,7 @@ describe(RULE, () => {
       column: 1,
     })
     expect(messages[0]?.message).toBe(
-      'The files that load at launch with this file have 60 lines. The configured limit is 50 lines. Claude Code warns when instruction files add up past a combined limit. Move instructions into path-scoped rules.',
+      'The files that load at launch with this file have 60 lines. The configured limit is 50 lines. Claude Code warns when files under the per-file size add up past a combined limit. Move instructions into path-scoped rules.',
     )
   })
 

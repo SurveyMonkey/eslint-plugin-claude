@@ -1,7 +1,7 @@
 // The length of an instruction file (docs/rules/claude-md-max-lines.md). The docs set a target of
-// 200 lines for a CLAUDE.md file. Claude Code shows a warning at startup and in `/status` for a
-// file that is over the recommended length. Each CLAUDE.md, rule file and `@path` import counts
-// as a separate file. The rule counts the lines of the linted file, and of each file that its
+// 200 lines for a CLAUDE.md file: a longer file uses more context and can reduce adherence. The
+// startup warning of Claude Code counts characters, and `claude-md-startup-max-chars` checks it.
+// The rule counts the lines of the linted file, and of each file that its
 // imports load, to the depth of four hops. It reads the imports on disk. It makes no report for
 // a path that it cannot read (ADR 001, Decision 14).
 import path from 'node:path'
@@ -13,8 +13,8 @@ import { repositoryRoot } from '../skill-tree.ts'
 
 const name = 'claude-md-max-lines' as const
 
-// The target in the docs, and the default of `max`. The docs show no setting that moves the
-// threshold of the warning, so the schema sets no maximum.
+// The target in the docs, and the default of `max`. Claude Code does not act at the target, so
+// the schema sets no maximum.
 const TARGET = 200
 
 // The depth to which Claude Code loads imports.
@@ -51,10 +51,10 @@ const rule: MarkdownRuleDefinition<{
     defaultOptions: [{ max: TARGET }],
     messages: {
       tooLong:
-        'This file has {{size}} lines. Claude Code warns about an instruction file of more than {{max}} lines, and a long file reduces adherence. Move instructions into path-scoped rules.',
+        'This file has {{size}} lines. The docs say that a file of more than {{max}} lines uses more context and can reduce adherence. Move instructions into path-scoped rules.',
       overConfiguredLimit: 'This file has {{size}} lines. The configured limit is {{max}} lines.',
       importTooLong:
-        'The file `{{file}}` that this import loads has {{size}} lines. Claude Code warns about an instruction file of more than {{max}} lines. An import does not reduce the context cost.',
+        'The file `{{file}}` that this import loads has {{size}} lines. The docs say that a file of more than {{max}} lines uses more context and can reduce adherence. An import does not reduce the context cost.',
       importOverConfiguredLimit:
         'The file `{{file}}` that this import loads has {{size}} lines. The configured limit is {{max}} lines.',
     },

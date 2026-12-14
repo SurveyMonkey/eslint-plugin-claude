@@ -26,10 +26,12 @@ The rule is `off` in `recommended`.
 
 ## Rule details
 
-Claude Code shows a warning at session start when instruction files that are each within the
-recommended length add up past a combined limit. Each CLAUDE.md, rules file and `@path` import
-counts as a separate file.[^large] The docs do not give the limit. So the rule has the option `max`
-and no default. **The rule makes no report when `max` is not set.**
+Claude Code shows a warning at startup when a file that loads at session start is too large.
+With a 200K context window, that warning starts at 40,000 characters per file. It also shows a
+warning when files under that size add up past a combined limit.[^large] The docs give neither
+the combined limit nor its unit. So the rule has the option `max`, in lines, and no default.
+**The rule makes no report when `max` is not set.** `claude-md-startup-max-chars` checks the
+size of each file.
 
 The rule adds the lines of this set. A line end ends a line and does not start one:
 

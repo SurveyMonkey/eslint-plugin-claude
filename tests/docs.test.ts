@@ -80,6 +80,7 @@ it('gives each rule a doc and a URL that names it', () => {
     'claude-md-max-lines',
     'claude-md-on-demand-max-chars',
     'claude-md-procedure-to-skill',
+    'claude-md-startup-max-chars',
     'claude-md-symlink',
     'command-legacy-format',
     'frontmatter-yaml-portable',

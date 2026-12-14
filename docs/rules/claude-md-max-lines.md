@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/claude-md-max-lines, which reports a CLAUDE.md, CLAUDE.local.md or AGENTS.md file, or a file that one of them imports, of more than 200 lines, the length over which Claude Code shows a warning, with a max option.
+description: The ESLint rule claude/claude-md-max-lines, which reports a CLAUDE.md, CLAUDE.local.md or AGENTS.md file, or a file that one of them imports, of more than 200 lines, the docs target for adherence, with a max option.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [13]
@@ -25,9 +25,9 @@ generated:
 ## Rule details
 
 The docs set a target of 200 lines for each CLAUDE.md file. A longer file uses more context and
-reduces adherence.[^size] Claude Code shows a warning at startup and in `/status` for an
-instruction file that is over the recommended length. Each CLAUDE.md, rule file and `@path` import
-counts as a separate file.[^large]
+can reduce adherence.[^size] [^large] Claude Code does not act at 200 lines. Its startup warning
+counts characters: with a 200K context window, it starts at 40,000 characters per file.[^large]
+`claude-md-startup-max-chars` checks that size.
 
 The rule counts the lines of the linted file. It reports a file of more than `max` lines, once, at
 the start of the file. A file of exactly 200 lines passes. The count includes the frontmatter and
@@ -87,10 +87,10 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 'claude/claude-md-max-lines': ['warn', { max: 300 }]
 ```
 
-The default is the target in the docs.[^size] The docs show no setting that moves the target. So the schema sets
-no maximum. A team can set a higher or a lower value. A config that sets only the severity keeps the
-default. At another value, the message gives the configured limit and does not say what the docs
-recommend.
+The default is the target in the docs.[^size] Claude Code does not act at the target, so the
+schema sets no maximum. A team can set a higher or a lower value. A config that sets only the
+severity keeps the default. At another value, the message gives the configured limit and does not
+say what the docs recommend.
 
 ## Sources
 

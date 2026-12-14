@@ -52,6 +52,30 @@ export function lineCount(text: string): number {
   return lines[lines.length - 1] === '' ? lines.length - 1 : lines.length
 }
 
+// A code point above U+FFFF, which a JavaScript string holds as two code units.
+const PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g
+
+/** The number of characters in `text`, as `wc -m` counts them in a UTF-8 locale. It counts one
+ *  for each code point. The docs tell you to count the size of an instruction file with `wc -m`. */
+export function charCount(text: string): number {
+  return text.length - (text.match(PAIR)?.length ?? 0)
+}
+
+/** The folder that the memory file `file` belongs to. For a rule file, it is the folder that
+ *  holds the nearest `.claude/rules/` above the file. For a CLAUDE.md file in `.claude/`, it is
+ *  the folder that holds `.claude/`. For another CLAUDE.md file, it is the folder of the file. */
+export function memoryHome(file: string): string {
+  let dir = path.dirname(path.resolve(file))
+  if (classifyMemoryFile(file) === 'rule') {
+    // `classifyMemoryFile` found a `.claude/rules/` above the file, so the loop ends.
+    while (path.basename(dir) !== 'rules' || path.basename(path.dirname(dir)) !== '.claude') {
+      dir = path.dirname(dir)
+    }
+    return path.dirname(path.dirname(dir))
+  }
+  return path.basename(dir) === '.claude' ? path.dirname(dir) : dir
+}
+
 // A UNC share: two backslashes and a host. The hosts `\\wsl$` and `\\wsl.localhost` lead to a
 // Linux distribution on the same machine. The docs say that `\\wsl$` paths are not network
 // paths. A long path (`\\?\C:\`) and a device path (`\\.\pipe\`) are local. A long UNC path

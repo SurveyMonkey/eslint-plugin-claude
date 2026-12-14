@@ -1719,7 +1719,8 @@ const TREE: Record<string, string> = {
   'packages/rm/docs/long.md': LONG,
   // `claude-md-on-demand-max-chars`: files of 40,001 characters. The tree has no `.git`, so the
   // start folder is the folder of each file. A rule file with `paths` loads on demand and reports.
-  // A rule file with no `paths` and a CLAUDE.md file load at launch.
+  // A rule file with no `paths` and a CLAUDE.md file load at launch, and
+  // `claude-md-startup-max-chars` reports them.
   'packages/od/.claude/rules/api.md': `${SCOPED_RULE}${'x'.repeat(40001)}`,
   'packages/od/.claude/rules/all.md': 'x'.repeat(40001),
   'packages/od/sub/CLAUDE.md': 'x'.repeat(40001),
@@ -3248,6 +3249,7 @@ const MEMORY_WARN_RULES = [
   'claude-md-import-external',
   'claude-md-max-lines',
   'claude-md-on-demand-max-chars',
+  'claude-md-startup-max-chars',
   'claude-md-symlink',
   'memory-auto-memory-directory-committed',
   'memory-index-max-size',
@@ -4564,6 +4566,10 @@ const EXPECTED = [
   'packages/rm/.claude/rules/long.md: claude/rules-max-lines@1',
   // `claude-md-on-demand-max-chars` reads a scoped rule file with no `.git` above it.
   'packages/od/.claude/rules/api.md: claude/claude-md-on-demand-max-chars@1',
+  // `claude-md-startup-max-chars` reads the files that load at launch: with no `.git` above, the
+  // folder of each file is its start folder.
+  'packages/od/.claude/rules/all.md: claude/claude-md-startup-max-chars@1',
+  'packages/od/sub/CLAUDE.md: claude/claude-md-startup-max-chars@1',
   // `memory-index-max-size` reads the `MEMORY.md` of a subagent, and no other file.
   'packages/mi/.claude/agent-memory/rev/MEMORY.md: claude/memory-index-max-size@1',
   // `claude-md-import-external` reads CLAUDE.md files, and no other file.
@@ -6685,9 +6691,11 @@ describe('configs', () => {
     expect(blocks('claude-md-max-lines')).toEqual([
       ['markdown/gfm', ['**/CLAUDE.md', '**/CLAUDE.local.md', '**/AGENTS.md']],
     ])
-    expect(blocks('claude-md-on-demand-max-chars')).toEqual([
-      ['markdown/gfm', ['**/CLAUDE.md', '**/CLAUDE.local.md', '**/.claude/rules/**/*.md']],
-    ])
+    for (const rule of ['claude-md-on-demand-max-chars', 'claude-md-startup-max-chars']) {
+      expect(blocks(rule)).toEqual([
+        ['markdown/gfm', ['**/CLAUDE.md', '**/CLAUDE.local.md', '**/.claude/rules/**/*.md']],
+      ])
+    }
     expect(blocks('claude-md-symlink')).toEqual([['markdown/gfm', ['**/CLAUDE.md']]])
     expect(blocks('memory-auto-memory-directory-committed')).toEqual([['json/json', PROJECT_FILES]])
     expect(blocks('memory-index-max-size')).toEqual([

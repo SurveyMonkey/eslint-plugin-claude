@@ -769,6 +769,38 @@
       "hash": "06566c0d4316d723c30e526170d1eb6e6e33abb3d8f69c129b96cd42f2b7ccc1"
     }
   ],
+  "claude-md-startup-max-chars": [
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "My CLAUDE.md is too large",
+      "hash": "7af9d6bc859a1308ba3ebb9ecd74aa1448ec95d63c76def0470cf0eb46443b81"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "Claude ignores the end of my subdirectory CLAUDE.md",
+      "hash": "302335a04d518738b65f54bbbb440030d1ec7e15013ccb0cad641df5bccbb015"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "How CLAUDE.md files load",
+      "hash": "fd2f6f81dab4631de827e583603558e1b56919f83d0d4c5b3ddd04ad8370f642"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "Import additional files",
+      "hash": "d10c0d87610412e1da9017f771ca3e5b0e75a124d9ac466479504efbfa77825b"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "Set up rules",
+      "hash": "43b8dddc9f72f403e315a709875365c8f7e677bbdf40a184bdca078b6eea15dc"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "heading": "Rule frontmatter reference",
+      "hash": "192f4f6c21dd9ebf78af85a47f6641298021ae259f3d45b20411498c8789168d"
+    }
+  ],
   "claude-md-symlink": [
     {
       "url": "https://code.claude.com/docs/en/memory",

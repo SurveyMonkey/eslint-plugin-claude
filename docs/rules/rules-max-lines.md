@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/rules-max-lines, which reports a rule file below .claude/rules of more than 200 lines, the length over which Claude Code shows a warning, with a max option.
+description: The ESLint rule claude/rules-max-lines, which reports a rule file below .claude/rules of more than 200 lines, the docs target for adherence, with a max option.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [13]
@@ -24,7 +24,11 @@ generated:
 
 ## Rule details
 
-Claude Code shows a warning for an instruction file that is over the recommended length of 200 lines. It shows the warning at startup and in `/status`. Each rules file counts as a separate file for this warning.[^large]
+The docs set a target of 200 lines for an instruction file. A longer file uses more context and
+can reduce adherence.[^large] Claude Code does not act at 200 lines. Its startup warning counts
+characters: with a 200K context window, it starts at 40,000 characters per file.[^large]
+`claude-md-startup-max-chars` checks that size for a rule file with no `paths`.
+`claude-md-on-demand-max-chars` checks the size limit of a rule file that loads on demand.
 
 The rule counts the lines of each Markdown file below `.claude/rules/`, at any depth. It reports a
 file of more than `max` lines, once, at the start of the file. A file of exactly 200 lines passes.
@@ -81,10 +85,9 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 'claude/rules-max-lines': ['warn', { max: 300 }]
 ```
 
-The default is the target in the docs.[^large] The docs show no setting that moves the threshold
-of the warning, so the schema sets no maximum. A config that sets only the severity keeps the
-default. At another value, the message gives the configured limit and does not say what the docs
-recommend.
+The default is the target in the docs.[^large] Claude Code does not act at the target, so the
+schema sets no maximum. A config that sets only the severity keeps the default. At another value,
+the message gives the configured limit and does not say what the docs recommend.
 
 ## Sources
 

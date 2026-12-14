@@ -18,6 +18,7 @@
 //   comment before it injects the file.
 import { existsSync, Stats } from 'node:fs'
 import path from 'node:path'
+import { charCount, classifyMemoryFile } from './memory-files.ts'
 import {
   danglingOf,
   isInside,
@@ -338,4 +339,53 @@ export function gitTop(dir: string): string | null {
       return null
     }
   }
+}
+
+/** True when the folder `home` is the start folder of a session, as a rule sees it. A lint run
+ *  cannot know where a session starts, so the start is the git top above `home`. With no `.git`,
+ *  the start is `home`. The files of the start folder load at launch, and the files of a subfolder
+ *  load on demand. */
+export function isStartFolder(home: string): boolean {
+  return path.resolve(home) === (gitTop(home) ?? path.resolve(home))
+}
+
+/** An import of the linted file that loads a file of more than a number of characters. */
+export interface LongImport {
+  /** The import of the linted file that starts the chain. */
+  token: MemoryImport
+  /** The path of the long file, relative to the bound, with `/` between the parts. */
+  file: string
+  /** The characters of the long file, as `wc -m` counts them. */
+  size: number
+}
+
+// The depth to which Claude Code loads imports.
+const IMPORT_DEPTH = 4
+
+/** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A size
+ *  rule leaves it when an import loads it, so that it does not report a file twice. */
+function hasOwnSizeCheck(file: string): boolean {
+  const kind = classifyMemoryFile(file)
+  return kind === 'claude-md' || kind === 'claude-local' || kind === 'rule'
+}
+
+/** The files that the imports of `file`, whose text is `text`, load to four hops, with more than
+ *  `max` characters. Each one comes with the import of `file` that leads to it. The result leaves
+ *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. It reads no file out
+ *  of the folder `bound`. */
+export function longImports(file: string, text: string, bound: string, max: number): LongImport[] {
+  const { imported } = followImports(file, text, bound, IMPORT_DEPTH)
+  const imports = parseImports(text)
+  const result: LongImport[] = []
+  for (const [real, loaded] of imported) {
+    const size = charCount(loaded.text)
+    if (size > max && !hasOwnSizeCheck(real)) {
+      result.push({
+        token: imports[loaded.via] as MemoryImport,
+        file: path.relative(bound, real).split(path.sep).join('/'),
+        size,
+      })
+    }
+  }
+  return result
 }
