@@ -41,7 +41,7 @@ The docs say that some calls still prompt. So the rule checks less than issue 15
   your working directories.[^read-only] So `Bash(cat *)` and `Bash(ls *)` get no report. The docs do not say how a prefix rule acts on a call that prompts.[^read-only]
   `find` with an unquoted glob prompts. `find` with an action such as `-exec`, `-delete` or `-fprint`, or with `-files0-from`, prompts even under `Bash(find *)`.[^find-actions]
   `which` with a flag such as `-i`, `--read-alias` or `--read-functions` prompts.[^read-only]
-- `echo` and `pwd` take no path. They keep the report for a final `*`. The docs list no path prompt for them, but they also do not name these two commands.
+- `echo` and `pwd` take no path. They keep the report for a final `*`. The docs say that most of these commands prompt for such a path. They do not say which. The rule treats `echo` and `pwd` as exempt because they take no path.
 - A rule with more words than the command, as `Bash(cat /etc/hosts)`, is silent. The rule does not judge the arguments.
 
 The rule is silent for a `deny` or `ask` rule, which asks for a prompt on purpose. It is silent for an allow rule with the same
@@ -51,7 +51,7 @@ reports that rule. A deny rule with a wider pattern, as `Bash(ls *)` against `Ba
 The docs give two more limits on "without a prompt". In auto mode, the classifier can review these commands. In Manual mode,
 some cases still prompt, and a redirect adds a check on its target. The rule does not read these cases.[^read-only]
 
-The list is in `src/data/bash-commands.ts`, and `tests/bash-commands.test.ts` pins it to the sentence of the docs.
+The list is in `src/data/bash-commands.ts`, and `tests/bash-commands.test.ts` pins it to the sentence of the docs. The test pins `READ_ONLY_WITHOUT_PATH` to the two names `echo` and `pwd` only.
 
 Fail:
 

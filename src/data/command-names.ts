@@ -4,12 +4,12 @@
 // `stale_after` date of docs/rules/skill-name-shadows-builtin.md. The rows of `ship` and
 // `steward` come from the docs snapshot of 0b1afbd (2026-11-23). The rows of `access`,
 // `claude-approvals`, `motion` and `whiteboard` come from the docs snapshot of eb4b47d (2026-12-07).
-// The rows of `changelog`, `tags` and `eval-builder` come from the live table, checked on
-// 2026-12-14. `changelog` and `tags` need Claude Code v2.1.345 or later.
+// The rows of `changelog`, `tags` and `eval-builder` come from the docs snapshot of 96cee1a
+// (2026-12-14). `changelog` and `tags` need Claude Code v2.1.345 or later.
 //
 // An alias is not in any list of this module. The skills page says that a skill replaces
 // the command with its name, but not its aliases (`/review`, `/cost`, `/stats`). `/release-notes`
-// is now an alias of `/changelog`, so a client before v2.1.345 is not covered for that name.
+// is an alias of `/changelog` from v2.1.345, so a client before v2.1.345 is not covered for that name.
 
 /** The built-in commands: each row of the table that is not a skill, a workflow
  *  or an alias. */

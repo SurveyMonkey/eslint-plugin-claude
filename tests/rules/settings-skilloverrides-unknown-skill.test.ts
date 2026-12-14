@@ -87,6 +87,7 @@ describe(RULE, () => {
       'design',
       'design-sync',
       'doctor',
+      'eval-builder',
       'fewer-permission-prompts',
       'loop',
       'motion',

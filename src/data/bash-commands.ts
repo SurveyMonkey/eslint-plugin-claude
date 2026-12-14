@@ -41,14 +41,15 @@ export const READ_ONLY_COMMANDS: readonly string[] = [
   'cd',
 ]
 
-/** The read-only commands that take no path. The docs say that the set runs without a prompt "on
- *  paths in your working directories", and that in Manual mode "most of these commands prompt" for
- *  "Paths outside your working directories" (https://code.claude.com/docs/en/permissions#read-only-commands).
+/** The read-only commands that take no path. This is an inference: the docs do not name them.
+ *  The docs say that the set runs without a prompt "on paths in your working directories". They say
+ *  that in Manual mode "most of these commands prompt" for "Paths outside your working directories"
+ *  (https://code.claude.com/docs/en/permissions#read-only-commands).
  *  A command that takes a path can prompt, and the docs do not say how a prefix rule acts on a call
  *  that prompts. So a prefix rule such as `Bash(cat *)` is redundant only for a command in this
- *  list, and the bare command is redundant for every command of `READ_ONLY_COMMANDS`. This list
- *  is short and closed: a new command of the set takes a path unless the docs say otherwise. A
- *  list of the commands that prompt would grow with each command of the set. */
+ *  list. The bare command is redundant for every command of `READ_ONLY_COMMANDS`. Add a command
+ *  here only when it takes no path. A list of the commands that prompt would grow with each
+ *  command of the set. */
 export const READ_ONLY_WITHOUT_PATH: readonly string[] = ['echo', 'pwd']
 
 /** The commands that fetch a URL: "use deny rules to stop `curl`, `wget`, and similar commands"
