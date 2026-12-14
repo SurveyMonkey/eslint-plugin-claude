@@ -1,6 +1,6 @@
-// The wildcard check of a host that two places share. The sandbox honors two wildcard forms: a
-// leading `*.` and a bare `*`. A `*` inside or at the end of a name, as in `example.*`, matches
-// nothing (https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains).
+// The wildcard check of a host that two places share. It accepts two forms: a leading `*.` and a
+// bare `*`. A `*` inside or at the end of a name, as in `example.*`, matches nothing
+// (https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains).
 // A `WebFetch(domain:<host>)` rule and an entry of `sandbox.network.allowedDomains` or
 // `deniedDomains` use the same check.
 

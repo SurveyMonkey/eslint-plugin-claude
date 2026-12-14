@@ -95,7 +95,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
             const messageId = fault(entry.value)
             if (messageId !== null) {
               // The sandboxing docs do not call an unbracketed address invalid, so the note would
-              // claim too much.
+              // claim too much. The `wildcard` message has no `{{note}}` for the same reason.
               const withheld = messageId === 'unbracketedIpv6' ? '' : note
               context.report({
                 node: entry,

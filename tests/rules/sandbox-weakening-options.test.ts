@@ -163,6 +163,12 @@ describe(`${name}: the options for user and managed settings`, () => {
     ).toEqual([])
   })
 
+  it('names allowNewRepositories and the depth limit in its message', () => {
+    const [message] = lintJson(name, sandbox({ allowNewRepositories: true }), MANAGED)
+    expect(message?.message).toContain('"allowNewRepositories"')
+    expect(message?.message).toContain('up to two levels')
+  })
+
   it('counts a quoted true in a managed file', () => {
     expect(ids(sandbox({ allowAppleEvents: 'true' }), MANAGED)).toEqual(['appleEvents'])
     expect(ids(sandbox({ allowNewRepositories: 'true' }), MANAGED)).toEqual(['newRepositories'])

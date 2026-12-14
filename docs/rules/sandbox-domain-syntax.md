@@ -56,7 +56,7 @@ The rule is silent in these cases:
 
 Claude Code drops an invalid entry of a managed list and keeps the rest. While `deniedDomains`, or an entry of it, is invalid,
 Claude Code also withholds `sandbox.network.allowedDomains`, so the managed allow list grants nothing.[^managed] The message for
-an entry of `deniedDomains` in a managed file says so, except for an address with no brackets. The docs do not call such an address invalid. This repair needs Claude Code v2.1.283 or later.
+an entry of `deniedDomains` in a managed file says so, except for an address with no brackets and a `*` that matches nothing. The docs do not call such an entry invalid. This repair needs Claude Code v2.1.283 or later.
 
 The rule reads the last of two keys of one name, as `JSON.parse` does.
 

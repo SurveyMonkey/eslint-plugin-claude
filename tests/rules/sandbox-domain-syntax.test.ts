@@ -49,6 +49,7 @@ describe(`${name}: an entry in the syntax of the docs`, () => {
         '[::1]:080',
         'a.com:65535',
         '*.a.com:9',
+        '*:443',
       ]) {
         expect(fault(entry, file), `${file} ${entry}`).toEqual([])
       }
@@ -77,6 +78,10 @@ describe(`${name}: the faults`, () => {
   it('reports the wildcard after the host check and before the port check', () => {
     expect(fault('a*@b.com')).toEqual(['notHost'])
     expect(fault('example.*:0')).toEqual(['wildcard'])
+    expect(fault('a.*/x')).toEqual(['path'])
+    expect(fault('https://a.*')).toEqual(['scheme'])
+    expect(fault('a*:b:c')).toEqual(['notHost'])
+    expect(fault('*:0')).toEqual(['port'])
   })
 
   it('reports a wildcard in every file, with no withheld note', () => {

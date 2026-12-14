@@ -72,7 +72,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: MessageId }> 
       appleEvents:
         '"allowAppleEvents" removes code-execution isolation: sandboxed commands can launch other applications unsandboxed with no user prompt. Add the one tool to "excludedCommands" instead.',
       newRepositories:
-        '"allowNewRepositories" weakens the sandbox: sandboxed commands on macOS can clone or create a Git repository in a new folder of the working directory. Leave it off unless a tool needs it.',
+        '"allowNewRepositories" weakens the sandbox: sandboxed commands on macOS can clone or create a Git repository in a new folder up to two levels inside the working directory. Leave it off unless a tool needs it.',
       nestedUserNamespaces:
         '"allowNestedUserNamespaces" turns off a security boundary: code from a sandboxed command can then run outside the sandbox. Do not rely on the sandbox restrictions while it is on.',
       plaintextInject:
