@@ -382,7 +382,7 @@
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "34c5fa1338556dccbd2fac4c603540abd896a9fc5a4781d28f2ef920f47eb9e3"
+      "hash": "12ce2840a2ad1cde4476617af20263bcb4227f210afa71d0be991c41c259803d"
     }
   ],
   "agent-skills-preload-limit": [
@@ -790,7 +790,7 @@
     {
       "url": "https://code.claude.com/docs/en/skills",
       "heading": "Extend Claude with skills",
-      "hash": "69ffd74466b35b6af7900ef755789f7fde18be23e6948b181d0a6190095e5060"
+      "hash": "901b8ddeccb20d56496462321a4a71be0aab8a928fde07b22f649e65868e1c57"
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/components",
@@ -3530,7 +3530,7 @@
     {
       "url": "https://code.claude.com/docs/en/permission-modes",
       "heading": "How auto mode evaluates actions",
-      "hash": "af27de3fbb2a06a0649417661e58c4f79440783eb3ff49476dbacd7b44eacd69"
+      "hash": "3d271f78422f889e4120046a8bfe00ca29347364f132e096e0a060607cc9907b"
     },
     {
       "url": "https://code.claude.com/docs/en/auto-mode-config",
@@ -4288,7 +4288,7 @@
     {
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "How permissions interact with sandboxing",
-      "hash": "6ecda53a661bf2497dce543ce70f88724d8acc4808de52e28bdfe9b1f4eb3187"
+      "hash": "1688c7980941d791a30579b8a27241d9c1808d06ef3f74ebb699d8dd759f868a"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5407,7 +5407,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandbox-admin-config",
       "heading": "Deploy a Bash sandboxing policy",
-      "hash": "77470e971c83a210cca4a360f8b19e845780ca779f69c90746ba6b3175ad4bf9"
+      "hash": "eb3c95e93f48dc9643858c9dab23e59fe8aaca4f55872595f258af69c23b6a31"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5703,7 +5703,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.enabled",
-      "hash": "5d3e97282769d66119426559902834995d211ec808c9681b7c6045c615a4ff74"
+      "hash": "44b1911fcb19205740a4fa40046d559a6432f1da926fc930a411d2685f571a78"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -5745,7 +5745,7 @@
     {
       "url": "https://code.claude.com/docs/en/sandbox-admin-config",
       "heading": "Deploy a Bash sandboxing policy",
-      "hash": "77470e971c83a210cca4a360f8b19e845780ca779f69c90746ba6b3175ad4bf9"
+      "hash": "eb3c95e93f48dc9643858c9dab23e59fe8aaca4f55872595f258af69c23b6a31"
     },
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
@@ -6425,7 +6425,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Settings index",
-      "hash": "5e47f220777035eb612b448a04945835c6fd5ae15c95da0c937705126bf75d38"
+      "hash": "80d2a4f8b4a80a065c5acff7afd4d15fc31b467f0890cdca8e501a810e82edc8"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6440,7 +6440,7 @@
     {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Keys only a managed source can set",
-      "hash": "353f38b345041563de4042eb17aa57833e01b7787ca9f2b3a5dd2cdeb95f44ce"
+      "hash": "eb61152e14ef76fe77e3ac0b7e7ca7ca481a97a2241e17634e8776c6e15c78b5"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
@@ -6480,7 +6480,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "disableDirectMcpSkills",
-      "hash": "aa4bedb52f87fa93571dd0721d991946568c957c2952c04694ea1277fca8fbd4"
+      "hash": "b21358f9723713b650b3886e17205ac629eaab7cdfe680ccc4f7480ab36ac877"
     }
   ],
   "settings-known-marketplaces-pattern-anchored": [
@@ -7107,7 +7107,7 @@
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Settings index",
-      "hash": "5e47f220777035eb612b448a04945835c6fd5ae15c95da0c937705126bf75d38"
+      "hash": "80d2a4f8b4a80a065c5acff7afd4d15fc31b467f0890cdca8e501a810e82edc8"
     },
     {
       "url": "https://code.claude.com/docs/en/settings",
@@ -7253,7 +7253,7 @@
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "34c5fa1338556dccbd2fac4c603540abd896a9fc5a4781d28f2ef920f47eb9e3"
+      "hash": "12ce2840a2ad1cde4476617af20263bcb4227f210afa71d0be991c41c259803d"
     }
   ],
   "settings-strict-known-marketplaces-skills-dir": [
@@ -7723,7 +7723,7 @@
     {
       "url": "https://code.claude.com/docs/en/commands",
       "heading": "All commands",
-      "hash": "34c5fa1338556dccbd2fac4c603540abd896a9fc5a4781d28f2ef920f47eb9e3"
+      "hash": "12ce2840a2ad1cde4476617af20263bcb4227f210afa71d0be991c41c259803d"
     }
   ],
   "skill-name-unique": [

@@ -55,6 +55,7 @@ const MANAGED_ONLY: readonly string[] = [
   'enforceAnthropicSignIn',
   'forceRemoteSettingsRefresh',
   'gatewayInternalNetworks',
+  'inferenceIdpOidc',
   'managedMcpServers',
   'managedSourcesBehavior',
   'modelPricing',
