@@ -2567,6 +2567,13 @@ describe('execRunner', () => {
     expect(run(['-e', echo, 'x', 'y'], '<input>')).toBe('x|y<input>')
   })
 
+  // The open issue bodies were more than the 1 MiB default buffer of execFileSync (#1433).
+  it('returns stdout that is larger than 1 MiB', () => {
+    const run = api.execRunner(process.execPath)
+    const size = 4 * 1024 * 1024
+    expect(run(['-e', `process.stdout.write("x".repeat(${size}))`])).toHaveLength(size)
+  })
+
   it('throws when the command fails', () => {
     const run = api.execRunner(process.execPath)
     expect(() => run(['-e', 'process.exit(3)'])).toThrow(/Command failed/)
