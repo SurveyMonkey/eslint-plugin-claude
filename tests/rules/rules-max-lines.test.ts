@@ -1,7 +1,7 @@
-// Claude Code shows a warning for an instruction file that is over the recommended length of
-// 200 lines. Each rules file counts as a separate file
-// (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The rule counts the lines
-// of each file below `.claude/rules/`. The globs are in tests/configs.test.ts.
+// The docs set a target of 200 lines: "Files over 200 lines consume more context and may reduce
+// adherence" (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The startup
+// warning counts characters, so the message does not say that Claude Code warns here. The rule
+// counts the lines of each file below `.claude/rules/`. The globs are in tests/configs.test.ts.
 import { describe, expect, it } from 'vitest'
 import { lintMemory, tree } from '../memory-tree.test-support.ts'
 
@@ -26,8 +26,9 @@ describe(RULE, () => {
       line: 1,
       column: 1,
     })
-    expect(messages[0]?.message).toContain('201 lines')
-    expect(messages[0]?.message).toContain('200 lines')
+    expect(messages[0]?.message).toBe(
+      'This rule file has 201 lines. The docs say that a file of more than 200 lines uses more context and can reduce adherence. Split the rule into more files.',
+    )
   })
 
   it('stays silent on a rule file of 200 lines', () => {

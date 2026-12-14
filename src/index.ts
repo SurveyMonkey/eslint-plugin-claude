@@ -62,6 +62,7 @@ import * as claudeMdMaxBytes from './rules/claude-md-max-bytes.ts'
 import * as claudeMdMaxLines from './rules/claude-md-max-lines.ts'
 import * as claudeMdOnDemandMaxChars from './rules/claude-md-on-demand-max-chars.ts'
 import * as claudeMdProcedureToSkill from './rules/claude-md-procedure-to-skill.ts'
+import * as claudeMdStartupMaxChars from './rules/claude-md-startup-max-chars.ts'
 import * as claudeMdSymlink from './rules/claude-md-symlink.ts'
 import * as commandLegacyFormat from './rules/command-legacy-format.ts'
 import * as frontmatterYamlPortable from './rules/frontmatter-yaml-portable.ts'
@@ -951,6 +952,7 @@ const modules = [
   { target: claudeMdImportExternal.target, default: claudeMdImportExternal.default },
   { target: claudeMdMaxLines.target, default: claudeMdMaxLines.default },
   { target: claudeMdOnDemandMaxChars.target, default: claudeMdOnDemandMaxChars.default },
+  { target: claudeMdStartupMaxChars.target, default: claudeMdStartupMaxChars.default },
   { target: claudeMdSymlink.target, default: claudeMdSymlink.default },
   {
     target: memoryAutoMemoryDirectoryCommitted.target,
@@ -1472,6 +1474,7 @@ const recommended: Record<RuleName, Severity> = {
   'claude-md-import-external': 'warn',
   'claude-md-max-lines': 'warn',
   'claude-md-on-demand-max-chars': 'warn',
+  'claude-md-startup-max-chars': 'warn',
   'claude-md-symlink': 'warn',
   'memory-auto-memory-directory-committed': 'warn',
   'memory-index-max-size': 'warn',

@@ -1,6 +1,6 @@
-// Claude Code shows a warning at startup and in `/status` for an instruction file that is over
-// the recommended length of 200 lines. Each CLAUDE.md, rule file and `@path` import counts as a
-// separate file (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The rule
+// The docs set a target of 200 lines: "Files over 200 lines consume more context and may reduce
+// adherence" (https://code.claude.com/docs/en/memory#my-claude-md-is-too-large). The startup
+// warning counts characters, so the messages do not say that Claude Code warns here. The rule
 // counts the lines of the linted file. It follows the imports on disk and counts the lines of
 // each file that loads. A file that another rule of the group lints on its own is left to that
 // rule. The globs are in tests/configs.test.ts.
@@ -30,8 +30,9 @@ describe(RULE, () => {
       line: 1,
       column: 1,
     })
-    expect(messages[0]?.message).toContain('201 lines')
-    expect(messages[0]?.message).toContain('200 lines')
+    expect(messages[0]?.message).toBe(
+      'This file has 201 lines. The docs say that a file of more than 200 lines uses more context and can reduce adherence. Move instructions into path-scoped rules.',
+    )
   })
 
   it('stays silent on a file of 200 lines', () => {
@@ -120,8 +121,9 @@ describe(`${RULE}: the imported files`, () => {
       endLine: 3,
       endColumn: 18,
     })
-    expect(messages[0]?.message).toContain('`docs/long.md`')
-    expect(messages[0]?.message).toContain('201 lines')
+    expect(messages[0]?.message).toBe(
+      'The file `docs/long.md` that this import loads has 201 lines. The docs say that a file of more than 200 lines uses more context and can reduce adherence. An import does not reduce the context cost.',
+    )
   })
 
   it('stays silent on a file at the limit, and on a folder or a missing file', () => {

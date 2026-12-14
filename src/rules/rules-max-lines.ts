@@ -1,15 +1,15 @@
 // The length of a rule file (docs/rules/rules-max-lines.md). The docs set a target of 200 lines
-// for an instruction file. Claude Code shows a warning for a file that is over the recommended
-// length, and each rules file counts as a separate file. The rule counts the lines of each file
-// below `.claude/rules/`.
+// for an instruction file: a longer file uses more context and can reduce adherence. The startup
+// warning of Claude Code counts characters, and `claude-md-startup-max-chars` checks it. The rule
+// counts the lines of each file below `.claude/rules/`.
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
 import { classifyMemoryFile, lineCount } from '../memory-files.ts'
 
 const name = 'rules-max-lines' as const
 
-// The target in the docs, and the default of `max`. The docs show no setting that moves the
-// threshold of the warning, so the schema sets no maximum.
+// The target in the docs, and the default of `max`. Claude Code does not act at the target, so
+// the schema sets no maximum.
 const TARGET = 200
 
 type Options = [{ max: number }]
@@ -36,7 +36,7 @@ const rule: MarkdownRuleDefinition<{
     defaultOptions: [{ max: TARGET }],
     messages: {
       tooLong:
-        'This rule file has {{size}} lines. Claude Code warns about an instruction file of more than {{max}} lines, and a long file reduces adherence. Split the rule into more files.',
+        'This rule file has {{size}} lines. The docs say that a file of more than {{max}} lines uses more context and can reduce adherence. Split the rule into more files.',
       overConfiguredLimit: 'This file has {{size}} lines. The configured limit is {{max}} lines.',
     },
   },

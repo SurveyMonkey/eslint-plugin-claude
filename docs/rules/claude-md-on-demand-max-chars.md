@@ -44,7 +44,8 @@ The limit applies to these files, which load on demand:[^end]
 
 The rule stays silent on the files of the start folder that load at launch. These are its
 `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md`, and the files that they import. A project
-rule file with no `paths` also loads at launch.
+rule file with no `paths` also loads at launch. `claude-md-startup-max-chars` checks these files
+against the size of the startup warning.
 
 The docs tell you to count the characters with `wc -m`.[^end] The rule counts as `wc -m` does in
 a UTF-8 locale: one for each code point. So `é` counts one, not two bytes, and an emoji counts
@@ -91,7 +92,8 @@ Fail, for a file at `packages/api/CLAUDE.md` of more than 40,000 characters:
 <!-- 40,001 characters of instructions -->
 ```
 
-Pass: the same text in the root `CLAUDE.md`, or in `.claude/rules/api.md` with no `paths`.
+No report from this rule: the same text in the root `CLAUDE.md`, or in `.claude/rules/api.md`
+with no `paths`. These files load at launch, and `claude-md-startup-max-chars` reports them.
 
 ## Usage
 
