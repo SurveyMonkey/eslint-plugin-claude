@@ -4,9 +4,10 @@
 // rule has the option `max` in lines, and no default. It makes no report when `max` is not set.
 // The set is the CLAUDE.md files of the folder of the linted file and of each folder above it, up
 // to the repository root. The set also holds the rule files with no `paths`, and the files that
-// their imports load. The per-file size is the check of `claude-md-startup-max-chars`. A file counts once. A part
-// that the rule cannot read adds nothing. A sum can only grow, so the rule reports when the lines
-// that it did read pass `max`, and stays silent when they do not (ADR 001, Decision 14).
+// their imports load. The per-file size is the check of `claude-md-startup-max-chars`. A file
+// counts once. A part that the rule cannot read adds nothing. A sum can only grow, so the rule
+// reports when the lines that it did read pass `max`, and stays silent when they do not (ADR 001,
+// Decision 14).
 import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'

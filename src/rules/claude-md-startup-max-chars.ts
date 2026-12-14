@@ -6,9 +6,9 @@
 // - the files that they import, to four hops;
 // - a project rule file with no `paths`.
 // The start folder is the git top above the home of the file, else the home, as in
-// `claude-md-on-demand-max-chars`. That rule checks the files that load on demand. The rule counts one
-// character for each code point, as `wc -m` does. It makes no report for a path that it cannot
-// read, and reads no file out of the repository (ADR 001, Decision 14).
+// `claude-md-on-demand-max-chars`. That rule checks the files that load on demand. The rule
+// counts one character for each code point, as `wc -m` does. It makes no report for a path that
+// it cannot read, and reads no file out of the repository (ADR 001, Decision 14).
 import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
