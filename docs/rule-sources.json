@@ -2280,11 +2280,6 @@
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Marketplace source types",
       "hash": "363fb1066a33cc332460d5ed0860bb5833bf9e2560dfbfc5d293b9c7d5d89cdb"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/settings-reference",
-      "heading": "Allowed source types",
-      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
     }
   ],
   "marketplace-location": [
@@ -3910,11 +3905,6 @@
       "url": "https://code.claude.com/docs/en/settings",
       "heading": "A value you set is ignored",
       "hash": "946650199ac3fb5711cb544d59f8b4a1e3606eff5bb9551fd531e5a0f1f78906"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/permission-modes",
-      "heading": "Which mode a session starts in",
-      "hash": "035096915350e4a887f9f789e183cc9c9b2883775d8658fd66237baf57dbfc51"
     }
   ],
   "permissions-default-mode-surface": [

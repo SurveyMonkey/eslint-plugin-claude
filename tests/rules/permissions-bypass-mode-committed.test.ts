@@ -39,7 +39,7 @@ describe(`${name}: the value`, () => {
   it('says that a current client ignores the value and an older client honors it', () => {
     const [message] = lint(mode(BYPASS))
     expect(message?.message).toContain('v2.1.257')
-    expect(message?.message).toContain('Manual')
+    expect(message?.message).toContain('Manual mode when no other settings file sets defaultMode')
   })
 
   it('says that the value skips the usual prompts, and that deny rules still apply', () => {

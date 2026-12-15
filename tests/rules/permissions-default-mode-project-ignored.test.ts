@@ -29,10 +29,10 @@ describe(`${name}: auto`, () => {
     }
   })
 
-  it('says that the user defaultMode goes unread', () => {
+  it('tells the author to set the value in user or managed settings', () => {
     const [message] = lint(mode('auto'))
-    expect(message?.message).toContain('built-in default')
-    expect(message?.message).toContain('~/.claude/settings.json')
+    expect(message?.message).toContain('Set it in user or managed settings.')
+    expect(message?.message).not.toContain('built-in default')
   })
 
   it('reports the value, at its line and column', () => {

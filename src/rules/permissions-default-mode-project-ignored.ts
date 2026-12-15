@@ -21,7 +21,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'ignored' }> = {
     schema: [],
     messages: {
       ignored:
-        '"defaultMode": "auto" has no effect in a project or local settings file. Claude Code also skips the "defaultMode" of ~/.claude/settings.json and uses its built-in default. Set it in user or managed settings.',
+        '"defaultMode": "auto" has no effect in a project or local settings file. Set it in user or managed settings.',
     },
   },
   create(context) {
