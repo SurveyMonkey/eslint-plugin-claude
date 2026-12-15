@@ -77,8 +77,9 @@ Four more checks apply to one field each:
   reserved-name cases of that page, such as a name that impersonates an official marketplace.
 - **`plugins` of a `settings` source.** Each item must be an object with an object `source`. A
   relative path has no repository to resolve against, so a string `source` gives a report. An item
-  can set `name`, `description`, `version`, `strict`, `headers` and `headersHelper`. The rule checks
-  the type of each one that is set.[^fields][^entries] An item does not need `"strict": false`.[^inline]
+  can set `name`, `description`, `version`, `strict`, `engines`, `headers` and `headersHelper`.
+  The rule checks the type of each one that is set. The rule does not check the keys of `engines`
+  or the range that it holds.[^fields][^entries] An item does not need `"strict": false`.[^inline]
 
 Each report is on the value that has the fault. A missing field is on the `source` object. When a
 file has two members with one name, the rule reads the last, as `JSON.parse` does. It does the same
