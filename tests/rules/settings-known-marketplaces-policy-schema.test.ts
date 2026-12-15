@@ -32,6 +32,7 @@ describe(`${name} (silent)`, () => {
     ['skills-dir', strict({ source: 'skills-dir' })],
     ['settings', strict({ source: 'settings', name: 'x', plugins: [] })],
     ['an owner wildcard', strict({ source: 'github', repo: 'acme-corp/*' })],
+    ['headers that are not an object', strict({ source: 'url', url: 'u', headers: 'x' })],
     ['a field of another type', strict({ source: 'github', repo: 'a/b', skipLfs: true })],
     ['an empty list', strict()],
     ['blockedMarketplaces', { blockedMarketplaces: [{ source: 'github', repo: 'u/p' }] }],
@@ -82,11 +83,6 @@ describe(`${name} (reports)`, () => {
     ['a repo that is not a string', strict({ source: 'github', repo: 1 }), ['fieldType']],
     ['a missing url in a git entry', strict({ source: 'git' }), ['missingField']],
     ['a missing url in a url entry', strict({ source: 'url', headers: {} }), ['missingField']],
-    [
-      'headers that are not an object',
-      strict({ source: 'url', url: 'u', headers: 'x' }),
-      ['fieldType'],
-    ],
     ['a ref that is not a string', strict({ source: 'git', url: 'u', ref: 1 }), ['fieldType']],
     ['a missing path in a file entry', strict({ source: 'file' }), ['missingField']],
     [
@@ -174,7 +170,7 @@ describe(`${name} (reports)`, () => {
     ],
     [
       'two faults in one entry',
-      strict({ source: 'url', url: 1, headers: 1 }),
+      strict({ source: 'git', url: 1, ref: 1 }),
       ['fieldType', 'fieldType'],
     ],
   ]
@@ -190,6 +186,11 @@ describe(`${name} (reports)`, () => {
     expect(lintJson(name, text, main)).toEqual([])
     const bad = '{"strictKnownMarketplaces": [], "strictKnownMarketplaces": [{"source": "bogus"}]}'
     expect(lintJson(name, bad, main).map((m) => m.messageId)).toEqual(['typeUnknown'])
+  })
+
+  it('says that the field must be a string', () => {
+    const [message] = lintJson(name, JSON.stringify(strict({ source: 'git', url: 1 })), main)
+    expect(message?.message).toBe('The "url" of a "git" source must be a string.')
   })
 
   it('reports at the node of the fault', () => {

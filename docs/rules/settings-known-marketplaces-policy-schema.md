@@ -55,7 +55,7 @@ The rule reports each of these faults:
 | ------------- | ---------------------------- | ----------------------- |
 | `github`      | `repo` (string)              | `ref`, `path` (strings) |
 | `git`         | `url` (string)               | `ref`, `path` (strings) |
-| `url`         | `url` (string)               | `headers` (object)      |
+| `url`         | `url` (string)               | none                    |
 | `file`        | `path` (absolute string)     | none                    |
 | `directory`   | `path` (absolute string)     | none                    |
 | `hostPattern` | `hostPattern` (regex string) | none                    |
@@ -72,8 +72,8 @@ object. When a file has two keys of one name, the rule reads the last, as `JSON.
 - **A `settings` entry.** The settings reference gives it no row. The marketplace reference says
   that an allowlist entry matches by `name` and `plugins`, and lists no required field.[^sources]
 - **A key that is not an array.** The rule makes no report for it.
-- **A field that the table does not list.** This includes `sparsePaths`, `headersHelper` and
-  `skipLfs`.
+- **A field that the table does not list.** This includes `headers`, `sparsePaths`,
+  `headersHelper` and `skipLfs`.
 - **A hidden drop-in.** Claude Code ignores a hidden file in `managed-settings.d/`, so the rule
   reads no key there.
 - **A top-level value that is not an object.** `settings-managed-file` reports it.

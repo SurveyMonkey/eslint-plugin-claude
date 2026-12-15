@@ -1,7 +1,7 @@
 // `permissions.defaultMode: "auto"` has no effect in `.claude/settings.json` and
-// `.claude/settings.local.json`. Claude Code also skips the `defaultMode` of the user settings
-// then (docs/rules/permissions-default-mode-project-ignored.md). `bypassPermissions` is ignored
-// there too, and `permissions-bypass-mode-committed` reports it, so one fault gets one report.
+// `.claude/settings.local.json` (docs/rules/permissions-default-mode-project-ignored.md).
+// `bypassPermissions` is ignored there too, and `permissions-bypass-mode-committed` reports it,
+// so one fault gets one report.
 // `settings-key-scope` makes no report on the key, because every file may hold it.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'
@@ -21,7 +21,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'ignored' }> = {
     schema: [],
     messages: {
       ignored:
-        '"defaultMode": "auto" has no effect in a project or local settings file. Claude Code also skips the "defaultMode" of ~/.claude/settings.json and uses its built-in default. Set it in user or managed settings.',
+        '"defaultMode": "auto" has no effect in a project or local settings file. Set it in user or managed settings.',
     },
   },
   create(context) {

@@ -73,6 +73,7 @@ const ITEM_FIELDS: Record<string, Kind> = {
   description: 'string',
   version: 'string',
   strict: 'boolean',
+  engines: 'object',
   headers: 'object',
   headersHelper: 'string',
 }

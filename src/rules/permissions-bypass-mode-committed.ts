@@ -1,6 +1,7 @@
 // `permissions.defaultMode: "bypassPermissions"` in a committed settings file
 // (docs/rules/permissions-bypass-mode-committed.md). Claude Code v2.1.257 and later ignores it
-// in a project or local file, and the session starts in Manual mode. Earlier versions honor it.
+// in a project or local file. The session starts in Manual mode when no other settings file sets
+// `defaultMode`. Earlier versions honor it.
 // In a managed file it starts every session without the usual prompts. Allow rules have no
 // effect in the mode. A file that also locks the mode with `disableBypassPermissionsMode: "disable"` is for
 // `permissions-default-mode-conflict`, so one fault gets one report.
@@ -24,7 +25,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
     schema: [],
     messages: {
       project:
-        '"defaultMode": "bypassPermissions" has no effect in a project or local settings file since Claude Code v2.1.257: the session starts in Manual mode. Earlier versions honor it and skip every permission check.{{allowNote}} Remove it.',
+        '"defaultMode": "bypassPermissions" has no effect in a project or local settings file since Claude Code v2.1.257: the session starts in Manual mode when no other settings file sets defaultMode. Earlier versions honor it and skip every permission check.{{allowNote}} Remove it.',
       managed:
         '"defaultMode": "bypassPermissions" runs tool calls without the usual prompts. Deny rules still apply.{{allowNote}}',
     },
