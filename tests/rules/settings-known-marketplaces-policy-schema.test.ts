@@ -188,6 +188,11 @@ describe(`${name} (reports)`, () => {
     expect(lintJson(name, bad, main).map((m) => m.messageId)).toEqual(['typeUnknown'])
   })
 
+  it('says that the field must be a string', () => {
+    const [message] = lintJson(name, JSON.stringify(strict({ source: 'git', url: 1 })), main)
+    expect(message?.message).toBe('The "url" of a "git" source must be a string.')
+  })
+
   it('reports at the node of the fault', () => {
     const text =
       '{\n  "strictKnownMarketplaces": [\n    { "source": "file", "path": "rel" }\n  ]\n}'

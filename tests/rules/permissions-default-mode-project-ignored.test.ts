@@ -29,9 +29,9 @@ describe(`${name}: auto`, () => {
 
   it('tells the author to set the value in user or managed settings', () => {
     const [message] = lint(mode('auto'))
-    expect(message?.message).toContain('Set it in user or managed settings.')
-    expect(message?.message).not.toContain('built-in default')
-    expect(message?.message).not.toContain('~/.claude/settings.json')
+    expect(message?.message).toBe(
+      '"defaultMode": "auto" has no effect in a project or local settings file. Set it in user or managed settings.',
+    )
   })
 
   it('reports the value, at its line and column', () => {
