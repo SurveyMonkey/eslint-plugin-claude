@@ -29,9 +29,9 @@ Deny rules still apply.[^bypass][^modes] The rule reports the value `bypassPermi
 file that a repository can commit. The message depends on the kind of file:
 
 - **A project or local file.** Since Claude Code v2.1.257, the value does not take effect from
-  these files. The session starts in Manual mode when no other settings file sets
-  `defaultMode`.[^mode][^ignored] Earlier versions honor the value from any file, so a client that
-  is not up to date starts the session with no checks. The message says both.
+  these files.[^mode][^ignored] The session starts in Manual mode when no other settings file
+  sets `defaultMode`.[^start] Earlier versions honor the value from any file, so a client that is
+  not up to date starts the session with no checks. The message says both.
 - **A managed file.** Claude Code honors the value. Every session starts without the usual
   prompts. A managed file can set it on purpose, for a locked-down container. The rule reports
   it, so that the choice is explicit. Turn the rule off for that file if you mean it.
@@ -91,3 +91,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^ignored]: [Settings files and precedence: A value you set is ignored](https://code.claude.com/docs/en/settings#a-value-you-set-is-ignored)
 [^bypass]: [Choose a permission mode: Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
 [^modes]: [Choose a permission mode: Available modes](https://code.claude.com/docs/en/permission-modes#available-modes)
+[^start]: [Choose a permission mode: Which mode a session starts in](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in)

@@ -3,6 +3,7 @@
 // https://code.claude.com/docs/en/settings-reference#permissionsdefaultmode
 // https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode
 // https://code.claude.com/docs/en/permission-modes#available-modes
+// https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in
 import { describe, expect, it } from 'vitest'
 import { lintJson } from '../rule-tester.test-support.ts'
 
