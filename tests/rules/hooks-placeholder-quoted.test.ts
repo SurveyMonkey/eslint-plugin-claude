@@ -232,6 +232,9 @@ describe(`${name}: a quoted placeholder`, () => {
     // A case command out of the substitution, or in a backtick pair, does not stop the rule.
     expect(run(`case x in a) cat ${P}/f;; esac; echo "$(pwd)"`)).toEqual(['unquoted'])
     expect(run(`echo "\`case x in a) cat ${P}/f;; esac\`"`)).toEqual(['unquoted'])
+    // bash 5.3.9 prints `[</p/a><b/x>[[y]]]` when the path is `/p/a b`. The outer level reads the pair.
+    const pair = 'echo `cat $CLAUDE_PROJECT_DIR/x; echo $(case a in a) echo y;; esac)`'
+    expect(run(pair)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
@@ -244,6 +247,12 @@ describe(`${name}: a quoted placeholder`, () => {
     // A chain of `MAX_NESTING` levels still reports.
     expect(run(`${'echo "$('.repeat(100)}cat ${P}${')"'.repeat(100)}`)).toEqual(['unquoted'])
     expect(run(`${'echo "$('.repeat(20)}cat ${P}${')"'.repeat(20)}`)).toEqual(['unquoted'])
+  })
+
+  it('reports an unquoted chain deeper than MAX_NESTING at the last level that it reads', () => {
+    // bash 5.3.9 prints `[</p/a><b/x>]` in the inner brackets when the path is `/p/a b`.
+    const chain = `${'echo $('.repeat(101)}cat $CLAUDE_PROJECT_DIR/x${')'.repeat(101)}`
+    expect(run(chain)).toEqual(['unquoted'])
   })
 })
 
@@ -277,13 +286,18 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       `echo $(true)#"$(cat ${P}/a)"`,
       // bash removes one backslash of each pair in the backticks. So the quotes are text.
       `echo \`cat \\\\"${P}\\\\"/a\``,
+      // A substitution before or after the placeholder does not hide it.
+      'echo "$(pwd)" $CLAUDE_PROJECT_DIR/x',
+      'echo `pwd` $CLAUDE_PROJECT_DIR/x',
+      'cat $CLAUDE_PROJECT_DIR/x "$(pwd)"',
     ]) {
       expect(run(text), text).toEqual(['unquoted'])
     }
   })
 
   it('reads an ANSI-C quote before a substitution', () => {
-    // bash 5.3.9 prints `[a'b][</p/a><b/x>]` when the path is `/p/a b`: `\'` does not end the quote.
+    // For the first case, bash 5.3.9 prints `[a'b][</p/a><b/x>]` when the path is `/p/a b`.
+    // `\'` does not end the quote.
     for (const text of [
       `echo $'a\\'b' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
       `echo $'a\\'b' "$(cat ${P}/x)"`,
@@ -292,18 +306,22 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       `echo "it$'s" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
       // `$$` is a parameter, so the `'` after it starts a plain single quote.
       `echo $$'a\\' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // After `$$`, the next `$'` starts an ANSI-C quote.
+      `echo $$$'a\\'b' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
     ]) {
       expect(run(text), text).toEqual(['unquoted'])
     }
   })
 
-  it('is silent for a substitution in an ANSI-C quote', () => {
-    // bash 5.3.9 prints `[a'b $(cat $CLAUDE_PROJECT_DIR/x)]`: the quote holds the substitution.
+  it('is silent when a quote holds the substitution or the placeholder', () => {
+    // For the first case, bash 5.3.9 prints `[a'b $(cat $CLAUDE_PROJECT_DIR/x)]`.
     for (const text of [
       `echo $'a\\'b $(cat $CLAUDE_PROJECT_DIR/x)'`,
       `echo $'a\\'b' "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
       `echo $'a b'`,
       `echo "$'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      // bash 5.3.9 prints `[<pid>(cat /p/a b/x)]`: `$$` is a parameter, so `(` starts no substitution.
+      'echo "$$(cat $CLAUDE_PROJECT_DIR/x)"',
     ]) {
       expect(run(text), text).toEqual([])
     }
@@ -355,7 +373,8 @@ describe(`${name}: an escaped placeholder`, () => {
   })
 
   it('reads the backslashes in backticks as bash does', () => {
-    // bash 5.3.9 prints `[<$CLAUDE_PROJECT_DIR/x>]`: in backticks, `\\` becomes `\`, which escapes the `$`.
+    // For the first three cases, bash 5.3.9 prints `[<$CLAUDE_PROJECT_DIR/x>]`. In backticks, `\\`
+    // becomes `\`, which escapes the `$`.
     for (const text of [
       'echo `cat \\\\$CLAUDE_PROJECT_DIR/x`',
       'echo "`cat \\\\$CLAUDE_PROJECT_DIR/x`"',
