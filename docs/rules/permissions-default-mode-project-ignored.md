@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/permissions-default-mode-project-ignored, which reports permissions.defaultMode auto in a project or local settings file, because Claude Code ignores it there and also skips the defaultMode of the user settings.
+description: The ESLint rule claude/permissions-default-mode-project-ignored, which reports permissions.defaultMode auto in a project or local settings file, because Claude Code ignores it there.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [15]

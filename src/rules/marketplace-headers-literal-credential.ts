@@ -21,7 +21,7 @@ const NO_TOKEN = /^(?:Bearer|Basic|Token|Digest)?\s*$/i
 // An authentication scheme and a token that holds a letter or a digit. It is
 // for a value after its references go: only punctuation stays in `Bearer ${A}.${B}`.
 const SCHEME_WORD = /^(?:Bearer|Basic|Token|Digest)\s+\S*\w/i
-// A `${NAME}` reference, as the docs write `Bearer ${TOKEN}`.
+// A `${NAME}` reference.
 const REFERENCE = /\$\{[^}]*\}/g
 
 /** True when the header `header` has the literal credential `value`. A value

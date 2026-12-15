@@ -1,6 +1,4 @@
-// The value `auto` does not take effect from a project or local file, and it also stops Claude
-// Code from reading the `defaultMode` of the user settings:
-// https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in
+// The value `auto` does not take effect from a project or local file:
 // https://code.claude.com/docs/en/settings#a-value-you-set-is-ignored
 // The value `bypassPermissions` is ignored there too. `permissions-bypass-mode-committed` owns it.
 import { describe, expect, it } from 'vitest'
@@ -33,6 +31,7 @@ describe(`${name}: auto`, () => {
     const [message] = lint(mode('auto'))
     expect(message?.message).toContain('Set it in user or managed settings.')
     expect(message?.message).not.toContain('built-in default')
+    expect(message?.message).not.toContain('~/.claude/settings.json')
   })
 
   it('reports the value, at its line and column', () => {
