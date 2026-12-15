@@ -26,10 +26,8 @@ const TYPE_LIST = TYPES.join(', ')
 
 type Kind = 'string'
 
-const FITS: Record<Kind, (value: ValueNode) => boolean> = {
-  string: (value) => value.type === 'String',
-}
-const EXPECTED: Record<Kind, string> = { string: 'a string' }
+type StringNode = Extract<ValueNode, { type: 'String' }>
+const isString = (value: ValueNode): value is StringNode => value.type === 'String'
 
 /** The fields of each source type that the settings reference lists in "Allowed source types".
  *  A type that is not here has no field to check: `skills-dir` has none, and the page gives
@@ -110,10 +108,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageIds }> = {
       context.report({ node, messageId, data })
 
     /** The checks of one field value that has the right kind. */
-    function checkValue(type: string, field: string, value: ValueNode) {
-      if (value.type !== 'String') {
-        return
-      }
+    function checkValue(type: string, field: string, value: StringNode) {
       if (field === 'path' && (type === 'file' || type === 'directory')) {
         // `win32.isAbsolute` accepts a POSIX root and a drive path. The result does not depend on the
         // machine that runs ESLint.
@@ -134,16 +129,16 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageIds }> = {
     /** The fields of `source`, a source of the known `type`. */
     function checkFields(source: ObjectNode, type: string) {
       const { required, optional } = FIELDS[type] ?? { required: {}, optional: {} }
-      for (const [field, kind] of [...Object.entries(required), ...Object.entries(optional)]) {
+      for (const field of [...Object.keys(required), ...Object.keys(optional)]) {
         const value = lastMember(source, field)?.value
         if (value === undefined) {
           if (field in required) {
             report(source, 'missingField', { type, field })
           }
-        } else if (FITS[kind](value)) {
+        } else if (isString(value)) {
           checkValue(type, field, value)
         } else {
-          report(value, 'fieldType', { type, field, expected: EXPECTED[kind] })
+          report(value, 'fieldType', { type, field, expected: 'a string' })
         }
       }
     }
