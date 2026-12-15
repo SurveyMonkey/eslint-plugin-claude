@@ -32,9 +32,8 @@ open to fewer people, but the rule still reads it.
 
 The docs do not bar a literal header. This rule is a security practice check, and it is `off` in
 `recommended`. For a value that expires, the docs say to set a `headersHelper` command
-instead.[^auth][^types] The docs show the form `Bearer ${TOKEN}` in an example of a `url`
-source.[^allowed] They do not say that Claude Code expands such a reference. The rule takes it
-as no literal, as the inventory row does. A scheme and a token that stay after the
+instead.[^auth][^types] The docs do not say that Claude Code expands a `${...}` reference. The
+rule takes it as no literal, as the inventory row does. A scheme and a token that stay after the
 references go make a literal, as in `Bearer abc123${SUFFIX}`. Punctuation alone is no token, as in
 `Bearer ${A}.${B}`.
 
@@ -111,4 +110,3 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^auth]: [Host and maintain a marketplace: Authenticate archive downloads](https://code.claude.com/docs/en/plugins/host-marketplace#authenticate-archive-downloads)
 [^types]: [All settings: Marketplace source types](https://code.claude.com/docs/en/settings-reference#marketplace-source-types)
-[^allowed]: [All settings: Allowed source types](https://code.claude.com/docs/en/settings-reference#allowed-source-types)

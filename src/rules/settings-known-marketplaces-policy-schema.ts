@@ -24,13 +24,12 @@ const TYPES: readonly string[] = [
 ]
 const TYPE_LIST = TYPES.join(', ')
 
-type Kind = 'string' | 'object'
+type Kind = 'string'
 
 const FITS: Record<Kind, (value: ValueNode) => boolean> = {
   string: (value) => value.type === 'String',
-  object: (value) => value.type === 'Object',
 }
-const EXPECTED: Record<Kind, string> = { string: 'a string', object: 'an object' }
+const EXPECTED: Record<Kind, string> = { string: 'a string' }
 
 /** The fields of each source type that the settings reference lists in "Allowed source types".
  *  A type that is not here has no field to check: `skills-dir` has none, and the page gives
@@ -38,7 +37,7 @@ const EXPECTED: Record<Kind, string> = { string: 'a string', object: 'an object'
 const FIELDS: Record<string, { required: Record<string, Kind>; optional: Record<string, Kind> }> = {
   github: { required: { repo: 'string' }, optional: { ref: 'string', path: 'string' } },
   git: { required: { url: 'string' }, optional: { ref: 'string', path: 'string' } },
-  url: { required: { url: 'string' }, optional: { headers: 'object' } },
+  url: { required: { url: 'string' }, optional: {} },
   file: { required: { path: 'string' }, optional: {} },
   directory: { required: { path: 'string' }, optional: {} },
   hostPattern: { required: { hostPattern: 'string' }, optional: {} },
