@@ -13,7 +13,7 @@ import {
   PATH_VARIABLES,
   stringOf,
 } from '../hooks-config.ts'
-import { closingParen, commandsOf, MAX_NESTING, tickEnd } from '../shell-words.ts'
+import { ansiQuoteEnd, closingParen, commandsOf, MAX_NESTING, tickEnd } from '../shell-words.ts'
 
 const name = 'hooks-placeholder-quoted' as const
 
@@ -31,13 +31,20 @@ const REFERENCE = new RegExp(`\\$\\{(?:${VARIABLES})\\}|\\$(?:${VARIABLES})(?![A
  *
  *  Out of quotes, the reader drops the backslash of a mark. In quotes, it keeps it. A `${...}` expansion does
  *  not change this, so a reference in the value of an unquoted expansion is out of quotes too. bash
- *  splits that value at a space. A reference in a comment is in no word. A substitution in double
- *  quotes stays one word, with its text. `unquotedReference` reads that text. */
-function levelReference(line: string): string | undefined {
+ *  splits that value at a space. A reference in a comment is in no word.
+ *
+ *  A reference in a substitution of `inner` gets no mark. `unquotedReference` reads the text of
+ *  that substitution at the next level, with the quotes and backslashes of that level. For
+ *  example, in a backtick pair the shell removes some backslashes first. So this level cannot
+ *  count them. */
+function levelReference(line: string, inner: Substitution[]): string | undefined {
   const found: string[] = []
   const marked = line.replace(REFERENCE, (text, offset: number) => {
     // A bare `$` after an odd number of backslashes is a plain character. Bash expands no variable.
-    if (!text.startsWith('${') && /(?:^|[^\\])(?:\\\\)*\\$/.test(line.slice(0, offset))) {
+    if (
+      (!text.startsWith('${') && /(?:^|[^\\])(?:\\\\)*\\$/.test(line.slice(0, offset))) ||
+      inner.some(({ start, end }) => start < offset && offset < end)
+    ) {
       return text
     }
     found.push(text)
@@ -53,16 +60,27 @@ function levelReference(line: string): string | undefined {
  *  text such as `echo case x in y`. Then the rule gives no report for the line. */
 const CASE = /(?:^|[\s;&|(){}!])case\s[\s\S]*?\sin\s/
 
-/** The text of each command substitution and backtick pair in `line`, at the level of `line`. A
- *  nested one is in the text of its outer one. Single quotes and comments hide a substitution.
+/** A command substitution or a backtick pair in a line. `text` is the text that the next level
+ *  reads. For a backtick pair, the shell removes its escape backslashes first. `start` is the index
+ *  of its `$` or of its first backtick. `end` is the index of the `)` or the backtick that closes
+ *  it. When the reader finds no close, `end` is the length of the line. */
+interface Substitution {
+  text: string
+  start: number
+  end: number
+}
+
+/** Each command substitution and backtick pair in `line`, at the level of `line`. A
+ *  nested one is in the text of its outer one. Single quotes, ANSI-C quotes `$'...'` and comments
+ *  hide a substitution. In double quotes, bash reads `$'` as plain text.
  *  A `#` after a blank in a `${...}` expansion starts a comment here, to the next new line. That
  *  can miss a report. It gives no false report. In backticks, the shell removes a backslash before
  *  `$`, a backtick or a backslash. In double quotes, it also removes one before a double quote.
  *
  *  `closingParen` cannot tell the `)` of a `case` pattern from the `)` that ends a substitution.
  *  So the result is undefined when the text of a `$(...)` holds a `case` command (see `CASE`). */
-function substitutionsIn(line: string): string[] | undefined {
-  const texts: string[] = []
+function substitutionsIn(line: string): Substitution[] | undefined {
+  const found: Substitution[] = []
   let quoted = false
   // True when the next character starts a word. The shell removes each backslash and new line
   // pair first, so a pair does not change `boundary`.
@@ -77,6 +95,11 @@ function substitutionsIn(line: string): string[] | undefined {
     } else if (char === "'" && !quoted) {
       const end = line.indexOf("'", i + 1)
       i = end === -1 ? line.length : end
+    } else if (char === '$' && line.charAt(i + 1) === '$') {
+      // `$$` is a parameter. So a `'` or a `(` after it starts no ANSI-C quote and no substitution.
+      i++
+    } else if (char === '$' && line.charAt(i + 1) === "'" && !quoted) {
+      i = ansiQuoteEnd(line, i + 1)
     } else if (char === '"') {
       quoted = !quoted
     } else if (char === '$' && line.charAt(i + 1) === '(') {
@@ -85,12 +108,12 @@ function substitutionsIn(line: string): string[] | undefined {
       if (CASE.test(text)) {
         return undefined
       }
-      texts.push(text)
+      found.push({ text, start: i, end })
       i = end
     } else if (char === '`') {
       const end = tickEnd(line, i)
       const escaped = quoted ? /\\([$`\\"])/g : /\\([$`\\])/g
-      texts.push(line.slice(i + 1, end).replace(escaped, '$1'))
+      found.push({ text: line.slice(i + 1, end).replace(escaped, '$1'), start: i, end })
       i = end
     } else if (char === '#' && before && !quoted) {
       const end = line.indexOf('\n', i)
@@ -102,27 +125,34 @@ function substitutionsIn(line: string): string[] | undefined {
       boundary = !quoted && /[\s;|&<>()]/.test(char)
     }
   }
-  return texts
+  return found
 }
 
 /** The first reference in `line` that sits outside quotes at its own level, or undefined. Bash
  *  splits the value of a reference in a command substitution, also when the substitution is in
- *  double quotes. So `levelReference` reads the line, and then the text of each substitution in
- *  it. A level that is deeper than `MAX_NESTING` gets no report. A line with a `case` command in a
- *  `$(...)` gets no report (see `substitutionsIn`). */
+ *  double quotes. So this function reads the line with `levelReference`, and then the text of each
+ *  substitution at the next level. A line with a `case` command in a `$(...)` at the level of the
+ *  line gets no report (see `substitutionsIn`).
+ *
+ *  Level `MAX_NESTING` reads no next level. A backtick pair with a `case` command in a `$(...)` of
+ *  its text has no next level either. So `levelReference` reads a reference in such a
+ *  substitution at this level. When the substitution is in double quotes, this level cannot see
+ *  the split. Then the reference gets no report. */
 function unquotedReference(line: string, depth = 0): string | undefined {
-  const texts = substitutionsIn(line)
-  if (texts === undefined) {
+  const inner = substitutionsIn(line)
+  if (inner === undefined) {
     return undefined
   }
-  const found = levelReference(line)
+  const next =
+    depth >= MAX_NESTING ? [] : inner.filter(({ text }) => substitutionsIn(text) !== undefined)
+  const found = levelReference(line, next)
   if (found !== undefined || depth >= MAX_NESTING) {
     return found
   }
-  for (const text of texts) {
-    const inner = unquotedReference(text, depth + 1)
-    if (inner !== undefined) {
-      return inner
+  for (const { text } of inner) {
+    const deeper = unquotedReference(text, depth + 1)
+    if (deeper !== undefined) {
+      return deeper
     }
   }
   return undefined

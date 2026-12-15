@@ -23,6 +23,8 @@ const run = (text: string, fields: Record<string, unknown> = {}) =>
   ids(command({ command: text, ...fields }))
 const dir = (variable: string) => `\${${variable}}`
 const P = dir('CLAUDE_PROJECT_DIR')
+// In the bash 5.3.9 probes below, `echo` prints each argument as `[%s]`, and `cat` prints each
+// argument as `<%s>`.
 
 describe(`${name}: an unquoted placeholder`, () => {
   it('reports a placeholder outside quotes', () => {
@@ -232,6 +234,9 @@ describe(`${name}: a quoted placeholder`, () => {
     // A case command out of the substitution, or in a backtick pair, does not stop the rule.
     expect(run(`case x in a) cat ${P}/f;; esac; echo "$(pwd)"`)).toEqual(['unquoted'])
     expect(run(`echo "\`case x in a) cat ${P}/f;; esac\`"`)).toEqual(['unquoted'])
+    // bash 5.3.9 prints `[</p/a><b/x>[[y]]]` when the path is `/p/a b`. The outer level reads the pair.
+    const pair = 'echo `cat $CLAUDE_PROJECT_DIR/x; echo $(case a in a) echo y;; esac)`'
+    expect(run(pair)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
@@ -244,6 +249,12 @@ describe(`${name}: a quoted placeholder`, () => {
     // A chain of `MAX_NESTING` levels still reports.
     expect(run(`${'echo "$('.repeat(100)}cat ${P}${')"'.repeat(100)}`)).toEqual(['unquoted'])
     expect(run(`${'echo "$('.repeat(20)}cat ${P}${')"'.repeat(20)}`)).toEqual(['unquoted'])
+  })
+
+  it('reports an unquoted chain deeper than MAX_NESTING at the last level that it reads', () => {
+    // bash 5.3.9 prints `[</p/a><b/x>]` in the inner brackets when the path is `/p/a b`.
+    const chain = `${'echo $('.repeat(101)}cat $CLAUDE_PROJECT_DIR/x${')'.repeat(101)}`
+    expect(run(chain)).toEqual(['unquoted'])
   })
 })
 
@@ -277,8 +288,47 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       `echo $(true)#"$(cat ${P}/a)"`,
       // bash removes one backslash of each pair in the backticks. So the quotes are text.
       `echo \`cat \\\\"${P}\\\\"/a\``,
+      // Out of double quotes, bash keeps the backslash of `\"` in backticks. So the quotes are text.
+      // bash 5.3.9 prints `[<"/p/a><b"/a>]` when the path is `/p/a b`.
+      'echo `cat \\"$CLAUDE_PROJECT_DIR\\"/a`',
+      // A substitution before or after the placeholder does not hide it.
+      'echo "$(pwd)" $CLAUDE_PROJECT_DIR/x',
+      'echo `pwd` $CLAUDE_PROJECT_DIR/x',
+      'cat $CLAUDE_PROJECT_DIR/x "$(pwd)"',
     ]) {
       expect(run(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it('reads an ANSI-C quote before a substitution', () => {
+    // For the first case, bash 5.3.9 prints `[a'b][</p/a><b/x>]` when the path is `/p/a b`.
+    // `\'` does not end the quote.
+    for (const text of [
+      `echo $'a\\'b' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo $'a\\'b' "$(cat ${P}/x)"`,
+      `echo $'a\\\\' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // In double quotes, bash reads `$'` as plain text.
+      `echo "it$'s" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // `$$` is a parameter, so the `'` after it starts a plain single quote.
+      `echo $$'a\\' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // After `$$`, the next `$'` starts an ANSI-C quote.
+      `echo $$$'a\\'b' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it('is silent when a quote holds the substitution or the placeholder', () => {
+    // For the first case, bash 5.3.9 prints `[a'b $(cat $CLAUDE_PROJECT_DIR/x)]`.
+    for (const text of [
+      `echo $'a\\'b $(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo $'a\\'b' "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
+      `echo $'a b'`,
+      `echo "$'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      // bash 5.3.9 prints `[<pid>(cat /p/a b/x)]`: `$$` is a parameter, so `(` starts no substitution.
+      'echo "$$(cat $CLAUDE_PROJECT_DIR/x)"',
+    ]) {
+      expect(run(text), text).toEqual([])
     }
   })
 })
@@ -325,6 +375,31 @@ describe(`${name}: an escaped placeholder`, () => {
   it('reports a bare placeholder in backticks after one backslash', () => {
     // bash 5.3.9 removes one backslash in backticks, so the inner `$` expands and splits.
     expect(run('echo `cat \\$CLAUDE_PROJECT_DIR/x`')).toEqual(['unquoted'])
+  })
+
+  it('reads the backslashes in backticks as bash does', () => {
+    // For the first three cases, bash 5.3.9 prints `[<$CLAUDE_PROJECT_DIR/x>]`. In backticks, `\\`
+    // becomes `\`, which escapes the `$`.
+    for (const text of [
+      'echo `cat \\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo "`cat \\\\$CLAUDE_PROJECT_DIR/x`"',
+      'echo `cat \\\\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo $(echo `cat \\\\$CLAUDE_PROJECT_DIR/x`)',
+      'echo "$(echo `cat \\\\$CLAUDE_PROJECT_DIR/x`)"',
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `[<\/p/a><b/x>]`, `[</p/a><b/x>]` or `[[</p/a><b/x>]]` when the path is
+    // `/p/a b`.
+    for (const text of [
+      'echo `cat \\\\\\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo `cat $CLAUDE_PROJECT_DIR/x`',
+      'echo $(echo `cat \\$CLAUDE_PROJECT_DIR/x`)',
+      // Claude Code replaces the braced form before the shell runs, so no backslash protects it.
+      `echo \`cat \\\\${P}/x\``,
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
   })
 })
 
