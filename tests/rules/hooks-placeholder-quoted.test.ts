@@ -281,6 +281,33 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       expect(run(text), text).toEqual(['unquoted'])
     }
   })
+
+  it('reads an ANSI-C quote before a substitution', () => {
+    // bash 5.3.9 prints `[a'b][</p/a><b/x>]` when the path is `/p/a b`: `\'` does not end the quote.
+    for (const text of [
+      `echo $'a\\'b' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo $'a\\'b' "$(cat ${P}/x)"`,
+      `echo $'a\\\\' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // In double quotes, bash reads `$'` as plain text.
+      `echo "it$'s" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // `$$` is a parameter, so the `'` after it starts a plain single quote.
+      `echo $$'a\\' "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it('is silent for a substitution in an ANSI-C quote', () => {
+    // bash 5.3.9 prints `[a'b $(cat $CLAUDE_PROJECT_DIR/x)]`: the quote holds the substitution.
+    for (const text of [
+      `echo $'a\\'b $(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo $'a\\'b' "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
+      `echo $'a b'`,
+      `echo "$'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+  })
 })
 
 describe(`${name}: an escaped placeholder`, () => {
@@ -325,6 +352,29 @@ describe(`${name}: an escaped placeholder`, () => {
   it('reports a bare placeholder in backticks after one backslash', () => {
     // bash 5.3.9 removes one backslash in backticks, so the inner `$` expands and splits.
     expect(run('echo `cat \\$CLAUDE_PROJECT_DIR/x`')).toEqual(['unquoted'])
+  })
+
+  it('reads the backslashes in backticks as bash does', () => {
+    // bash 5.3.9 prints `[<$CLAUDE_PROJECT_DIR/x>]`: in backticks, `\\` becomes `\`, which escapes the `$`.
+    for (const text of [
+      'echo `cat \\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo "`cat \\\\$CLAUDE_PROJECT_DIR/x`"',
+      'echo `cat \\\\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo $(echo `cat \\\\$CLAUDE_PROJECT_DIR/x`)',
+      'echo "$(echo `cat \\\\$CLAUDE_PROJECT_DIR/x`)"',
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `[<\/p/a><b/x>]` or `[</p/a><b/x>]` when the path is `/p/a b`.
+    for (const text of [
+      'echo `cat \\\\\\\\$CLAUDE_PROJECT_DIR/x`',
+      'echo `cat $CLAUDE_PROJECT_DIR/x`',
+      'echo $(echo `cat \\$CLAUDE_PROJECT_DIR/x`)',
+      // Claude Code replaces the braced form before the shell runs, so no backslash protects it.
+      `echo \`cat \\\\${P}/x\``,
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
   })
 })
 
