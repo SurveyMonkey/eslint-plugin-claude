@@ -23,6 +23,8 @@ const run = (text: string, fields: Record<string, unknown> = {}) =>
   ids(command({ command: text, ...fields }))
 const dir = (variable: string) => `\${${variable}}`
 const P = dir('CLAUDE_PROJECT_DIR')
+// In the bash 5.3.9 probes below, `echo` prints each argument as `[%s]`, and `cat` prints each
+// argument as `<%s>`.
 
 describe(`${name}: an unquoted placeholder`, () => {
   it('reports a placeholder outside quotes', () => {
@@ -286,6 +288,9 @@ describe(`${name}: an unquoted placeholder in a substitution`, () => {
       `echo $(true)#"$(cat ${P}/a)"`,
       // bash removes one backslash of each pair in the backticks. So the quotes are text.
       `echo \`cat \\\\"${P}\\\\"/a\``,
+      // Out of double quotes, bash keeps the backslash of `\"` in backticks. So the quotes are text.
+      // bash 5.3.9 prints `[<"/p/a><b"/a>]` when the path is `/p/a b`.
+      'echo `cat \\"$CLAUDE_PROJECT_DIR\\"/a`',
       // A substitution before or after the placeholder does not hide it.
       'echo "$(pwd)" $CLAUDE_PROJECT_DIR/x',
       'echo `pwd` $CLAUDE_PROJECT_DIR/x',
@@ -384,7 +389,8 @@ describe(`${name}: an escaped placeholder`, () => {
     ]) {
       expect(run(text), text).toEqual([])
     }
-    // bash 5.3.9 prints `[<\/p/a><b/x>]` or `[</p/a><b/x>]` when the path is `/p/a b`.
+    // bash 5.3.9 prints `[<\/p/a><b/x>]`, `[</p/a><b/x>]` or `[[</p/a><b/x>]]` when the path is
+    // `/p/a b`.
     for (const text of [
       'echo `cat \\\\\\\\$CLAUDE_PROJECT_DIR/x`',
       'echo `cat $CLAUDE_PROJECT_DIR/x`',
