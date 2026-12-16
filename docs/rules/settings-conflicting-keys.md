@@ -46,6 +46,7 @@ ignores it.
 | `permissions.defaultMode: "auto"` | `disableAutoMode: "disable"`, at the top level or in `permissions` | every file    | A session that would start in auto mode, "whether from `--permission-mode auto`, a settings file, or the built-in default, starts in `default` instead."[^auto]                      |
 | `timeZone`                        | `timeFormat: "24-hour-utc"`                                        | every file    | "If `timeFormat` is `"24-hour-utc"`, times stay in UTC and Claude Code ignores this key."[^zone]                                                                                     |
 | `allowedChannelPlugins`           | `channelsEnabled` that is not `true`                               | managed files | "This setting requires `channelsEnabled: true`."[^channels]                                                                                                                          |
+| `allowedAdminConsoleOrgUUIDs`     | `forceLoginOrgUUID`, in this file or a sibling of the source       | managed files | Claude Code ignores the key "in a source that also sets `forceLoginOrgUUID`".[^admin]                                                                                                |
 
 ### Pairs that the rule narrows
 
@@ -68,6 +69,12 @@ file that the rule does not read. The rule makes no report that the docs do not 
   the key to `true`. It makes none when the file sets `channelsEnabled` to a value of another
   type. In a project or local file, `settings-key-scope` reports `allowedChannelPlugins`, so this
   rule makes no second report.
+
+- **`allowedAdminConsoleOrgUUIDs` with `forceLoginOrgUUID`.** Both keys are managed-only keys.
+  The rule reports the key when this file or a sibling of the managed source sets
+  `forceLoginOrgUUID`. A sibling that sets it to `null` does not count. When the rule cannot read
+  a sibling, it counts only a `forceLoginOrgUUID` in this file. In a project or local file,
+  `settings-key-scope` reports the key, so this rule makes no second report.
 
 ### A pair in a managed source
 
@@ -132,4 +139,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^editor]: [All settings: editorMode](https://code.claude.com/docs/en/settings-reference#editormode)
 [^auto]: [All settings: disableAutoMode](https://code.claude.com/docs/en/settings-reference#disableautomode)
 [^zone]: [All settings: timeZone](https://code.claude.com/docs/en/settings-reference#timezone)
+[^admin]: [All settings: allowedAdminConsoleOrgUUIDs](https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids)
 [^channels]: [Push events into a running session with channels: Restrict which channel plugins can run](https://code.claude.com/docs/en/channels#restrict-which-channel-plugins-can-run)
