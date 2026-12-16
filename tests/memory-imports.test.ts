@@ -512,6 +512,13 @@ describe('mayLoadAtLaunch', () => {
       withoutAccess(path.join(four, 'f4.md'), () => {
         expect(may(four, 'pkg/CLAUDE.md')).toBe(false)
       })
+      // A failed read at hop four does not clear a failed read at hop one.
+      const both = tree(chainOf(4, { 'CLAUDE.md': '@f1.md @a.md\n', 'a.md': 'a\n' }))
+      withoutAccess(path.join(both, 'a.md'), () => {
+        withoutAccess(path.join(both, 'f4.md'), () => {
+          expect(may(both, 'pkg/CLAUDE.md')).toBe(true)
+        })
+      })
       // A folder of the repository that it cannot read.
       const locked = tree({ 'CLAUDE.md': '@locked/x.md\n', 'locked/y.md': 'y\n' })
       withoutAccess(path.join(locked, 'locked'), () => {
