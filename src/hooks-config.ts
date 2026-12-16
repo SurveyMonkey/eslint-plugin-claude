@@ -153,7 +153,8 @@ export function exactValues(matcher: string, narrow: boolean): string[] | null {
 }
 
 /** The regular expression for a matcher, or undefined when it does not compile.
- *  `hooks-matcher-syntax` reports that case. Claude Code tests the matcher with no flags. */
+ *  `hooks-matcher-syntax` reports that case. The matcher compiles with no flags, as in
+ *  `hooks-matcher-syntax`. */
 export function compileMatcher(pattern: string): RegExp | undefined {
   try {
     return new RegExp(pattern)
@@ -163,7 +164,7 @@ export function compileMatcher(pattern: string): RegExp | undefined {
 }
 
 /** The values of `event` in `MATCHER_VALUES` that `expression` matches. An event with no fixed set
- *  gives none. */
+ *  gives none, and so does an undefined expression. */
 export function matchedValues(event: string, expression: RegExp | undefined): string[] {
   return [...MATCHER_VALUES]
     .filter(([key]) => key === event)

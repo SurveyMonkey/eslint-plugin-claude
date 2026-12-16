@@ -60,7 +60,7 @@ A matcher with any other character is a regular expression.[^patterns] Claude Co
 `RegExp.prototype.test`, which matches anywhere in the value.[^patterns] The rule tests the expression
 against each value of the event. It reports at the `matcher` value when the expression matches none. The
 expression `^(startu|resum)$` on `SessionStart` is an example. A value that Claude Code removed also counts
-as a match, and so does a value that only a later Claude Code sends. These are the exact-form cases.
+as a match. A value that only a later Claude Code sends also counts. The exact form counts them the same way.
 [`hooks-matcher-deprecated-value`](hooks-matcher-deprecated-value.md) and
 [`hooks-matcher-legacy-version`](hooks-matcher-legacy-version.md) report such a regular expression.
 The rule makes no report for a wrong separator on `StopFailure`, or for `Tool(spec)` on
