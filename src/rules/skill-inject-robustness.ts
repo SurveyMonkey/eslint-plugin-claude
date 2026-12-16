@@ -59,17 +59,21 @@ function allows(specifier: string | null, command: string): boolean {
   )
 }
 
-/** True when `word` is a path outside the working directory. It starts with `/` or `~`, or it
- *  has a `..` that leaves the directory. A flag and a relative path are inside. */
-function isOutside(word: string): boolean {
-  if (word.startsWith('-')) {
+/** The redirect operator at the start of a word, such as `<`, `2>` or `&>>`. */
+const REDIRECT = /^(?:\d*[<>]{1,2}|&>>?)/
+
+/** True when `path` is outside the working directory. It starts with `/` or `~`, or it has a `..`
+ *  that leaves the directory. A relative path is inside. The docs do not check a redirect to
+ *  `/dev/null`, and the rule skips it in each place. */
+function isOutsidePath(path: string): boolean {
+  if (path === '/dev/null') {
     return false
   }
-  if (/^[/~]/.test(word)) {
+  if (/^[/~]/.test(path)) {
     return true
   }
   let depth = 0
-  for (const segment of word.split('/')) {
+  for (const segment of path.split('/')) {
     if (segment === '..') {
       depth -= 1
     } else if (segment !== '' && segment !== '.') {
@@ -82,9 +86,21 @@ function isOutside(word: string): boolean {
   return false
 }
 
-/** True for a read-only command that Claude Code runs without a prompt. The docs say that the
- *  set runs "on paths in your working directories", so a path outside can prompt. `git` and the
- *  commands that take no path keep the skip. */
+/** True when the word `word` names a path outside the working directory. The rule removes a
+ *  redirect operator first, so `</etc/x` names `/etc/x`. A flag names the value after its `=`,
+ *  as in `--file=/etc/x`. Another flag names no path. */
+function isOutside(word: string): boolean {
+  const target = word.replace(REDIRECT, '')
+  if (target.startsWith('-')) {
+    const equals = target.indexOf('=')
+    return equals !== -1 && isOutsidePath(target.slice(equals + 1))
+  }
+  return isOutsidePath(target)
+}
+
+/** True for a read-only name that the rule skips. The docs say that the set runs "on paths in
+ *  your working directories", so a path outside can prompt. `git` and the commands that take no
+ *  path keep the skip. */
 function readOnly(subcommand: string): boolean {
   const [program, ...args] = wordsOf(subcommand) as [string, ...string[]]
   if (!READ_ONLY.has(program)) {

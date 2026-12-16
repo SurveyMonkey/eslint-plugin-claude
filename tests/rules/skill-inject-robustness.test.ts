@@ -100,6 +100,16 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     { code: withTools('Bash(cat *)', inline('cat /etc/hosts')), filename: skill },
     { code: withTools('Bash(cat /etc/hosts)', inline('cat /etc/hosts')), filename: skill },
     { code: withTools('Bash', inline('cat ~/x')), filename: skill },
+    // The docs do not check a redirect to `/dev/null`, with or without a space.
+    { code: inline('ls docs 2> /dev/null'), filename: skill },
+    { code: inline('cat x 2>/dev/null'), filename: skill },
+    // A flag that holds no path, or a relative path after its `=`, is inside.
+    { code: inline('grep --color=auto -r todo .'), filename: skill },
+    { code: inline('grep --exclude-from=list todo .'), filename: skill },
+    // The rule does not expand a variable, so it judges `$HOME/x` as inside.
+    { code: inline('cat $HOME/x'), filename: skill },
+    // `git` keeps its skip, also with a path outside.
+    { code: inline('git -C /tmp status'), filename: skill },
     // The rule does not judge `git`, a wrapper or a variable at the start.
     { code: inline('git status --short'), filename: skill },
     { code: inline('git push origin main'), filename: skill },
@@ -264,12 +274,25 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
       'ls a/../../x',
       'grep -r todo ~',
       'cat "/etc/hosts"',
-      'ls -la /tmp && ls',
+      'cat a//../../x',
+      'cat ./../x',
+      'cat </etc/passwd',
+      'cat < /etc/passwd',
+      'ls >/tmp/out',
+      'grep --file=/etc/x todo .',
+      // The rule cannot tell a pattern from a path, so a pattern that starts with `/` reports.
+      'grep -r /api/ src',
     ].map((text) => ({
       code: withTools('Bash(git status)', inline(text)),
       filename: skill,
-      errors: [unmatched(text.startsWith('ls -la') ? 'ls -la /tmp' : text)],
+      errors: [unmatched(text)],
     })),
+    // Only the subcommand with the path outside reports.
+    {
+      code: withTools('Bash(git status)', inline('ls -la /tmp && ls')),
+      filename: skill,
+      errors: [unmatched('ls -la /tmp')],
+    },
     // A command that starts with the letters of a block word is still a command.
     ...['firebase deploy', 'file x', 'donext run', 'esacfoo x', 'for-each x', 'ifconfig eth0'].map(
       (command) => ({
