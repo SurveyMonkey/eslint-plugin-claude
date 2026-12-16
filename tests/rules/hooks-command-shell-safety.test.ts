@@ -1811,15 +1811,22 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       `echo "\${u:-'a'$'"'}" $d`,
       `echo "\${!y:-$'"'}" $d`,
       `echo "\${y[0]:-$'"'}" $d`,
+      `echo "\${1:-$'"'}" $d`,
+      `echo "\${@:-$'"'}" $d`,
     ]) {
       expect(names(text), text).toEqual([])
     }
   })
 
   it('reports a variable on the line after a line that bash refuses', () => {
-    // bash prints "bad substitution" for the first line, and then `<a><b>` for the second.
-    expect(names(`echo "\${x:-$'"'}" $d\necho $d`)).toEqual(['$d'])
+    // bash prints "bad substitution" for the refused line, and then `<a><b>` for `$d` on the
+    // other line.
+    expect(names(`echo "\${x:-$'"'}" $a\necho $d`)).toEqual(['$d'])
+    expect(names(`echo $d\necho "\${x:-$'"'}" $a`)).toEqual(['$d'])
     expect(names(`echo "\${x:-$'"'}"\necho "$d"`)).toEqual([])
+    // The reader stops at its depth limit on the refused line. It fails closed for the rest.
+    const deep = `${'"$(echo '.repeat(52)}x${')"'.repeat(52)}`
+    expect(names(`echo "\${x:-$'"'}" ${deep}\necho $d`)).toEqual(['$d'])
   })
 
   it('is silent for a quote with no end, because bash runs no part of the text', () => {

@@ -608,6 +608,12 @@ describe('scanCommands', () => {
     expect(commandsOf(`echo "\${x:-"\${y:-"a b"}"}" "\${x:-"\${y:-"'"}"}" $d`)).toEqual([
       ['echo', `\${x:-\${y:-a b}}`, `\${x:-\${y:-'}}`, '$d'],
     ])
+    // After a new quote ends, the expansion holds quotes again: bash prints `[a'']`. A `}` out of an
+    // expansion is text: bash prints `[}]`, then `['']`.
+    expect(commandsOf(`echo "\${x:-"a"'"'}" $d`)).toEqual([['echo', `\${x:-a'"'}`, '$d']])
+    expect(commandsOf(`echo "}" "\${x:-'"'}" $d`)).toEqual([['echo', '}', `\${x:-'"'}`, '$d']])
+    // `$$` is the process ID, so `'a\'` is a plain quote: bash prints `[63734'a\']`.
+    expect(commandsOf(`echo "\${x:-$$'a\\'}" $d`)).toEqual([['echo', `\${x:-$$'a\\'}`, '$d']])
     // Out of an expansion, a `'` is text: bash prints `[']`.
     expect(commandsOf(`echo "$x'" $d`)).toEqual([['echo', "$x'", '$d']])
     // In a substitution in the quote, the pair holds the `"` too: bash prints `[[''][a][b]]`.
@@ -1704,10 +1710,11 @@ describe('closingParen', () => {
     expect(closingParen(nested, open(nested))).toBe(nested.lastIndexOf(')'))
     // bash 5.3.9 runs no command of this line: "unexpected EOF while looking for matching `}'".
     // It still finds the `)`, and runs the next line. A `'` after `$$` is a plain quote: bash
-    // prints `[63734'a']`, then `[b]`, then `[c]`.
+    // prints `[63734'a']` or `[63734'a\']`, then `[b]`, then `[c]`.
     for (const text of [
       `printf '[%s]\\n' $(echo "\${x:-$'"'}" b) c`,
       `printf '[%s]\\n' $(echo "\${x:-$$'a"'}" b) c`,
+      `printf '[%s]\\n' $(echo "\${x:-$$'a\\'}" b) c`,
     ]) {
       expect(closingParen(text, open(text)), text).toBe(text.lastIndexOf(')'))
     }
