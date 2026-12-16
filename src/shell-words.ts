@@ -144,7 +144,8 @@ const opensSubstitution = (text: string, at: number) => /^\{[\s|]/.test(text.sli
 
 /** The index of the `'` that ends the ANSI-C quote `$'...'` whose `'` is at `start` in `text`, or
  *  the length of `text`. In this quote, a backslash escapes the next character. So `\'` does not
- *  end the quote. In double quotes, bash reads `$'` as plain text. */
+ *  end the quote. In double quotes, bash reads `$'` as plain text. The exception is a `$'` in a
+ *  `${...}` expansion (`expansionQuoteEnd`). */
 export function ansiQuoteEnd(text: string, start: number): number {
   for (let i = start + 1; i < text.length; i++) {
     const char = text.charAt(i)
@@ -417,18 +418,45 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
   return text.length
 }
 
+/** True when a `'` or a `$'` starts a quote at `at` in `text`, in a `${...}` expansion in double
+ *  quotes. */
+export const opensExpansionQuote = (text: string, at: number) =>
+  text.startsWith("'", at) || text.startsWith("$'", at)
+
+/** The index of the `'` that ends the quote at `at` in `text`. The quote is in a `${...}`
+ *  expansion in double quotes, and `opensExpansionQuote` is true at `at`. With `extquote` on, bash
+ *  5.3.9 reads `'...'` and `$'...'` there as quotes. So `"${x:-'"'}"` is one word. In `'...'`, a
+ *  backslash is text. In `$'...'`, a backslash escapes the next character.
+ *
+ *  The result is undefined when no `'` ends the quote. Then bash refuses the text, and runs no
+ *  part of it ("unexpected EOF"). bash also refuses some words with a `$'...'` that ends, as in
+ *  `"${x:-$'"'}"` ("bad substitution"). It parses such a word to the same `'`, and refuses it only
+ *  when it expands it. So the result is the index of that `'`. */
+export function expansionQuoteEnd(text: string, at: number): number | undefined {
+  const end = text.charAt(at) === "'" ? text.indexOf("'", at + 1) : ansiQuoteEnd(text, at + 1)
+  return end === -1 || end === text.length ? undefined : end
+}
+
 /** The index of the double quote that ends the one at `start` in `text`, or the length of `text`.
  *  A substitution, a backtick pair and a `${...}` expansion in the quote hold quotes of their own.
- *  bash 5.3.9 reads `"${x:-"; }"}"` as one word. When `closingBrace` stops at its limit, the
- *  result is undefined. */
+ *  bash 5.3.9 reads `"${x:-"; }"}"` as one word. In an expansion, a `'...'` or a `$'...'` is a
+ *  quote too (`expansionQuoteEnd`), but not after `$$`. When no `'` ends such a quote, the result
+ *  is the length of `text`. When `closingBrace` stops at its limit, the result is undefined. */
 function quoteEnd(text: string, start: number, nesting: number): number | undefined {
   // The open expansions in the current quote, and the counts of the outer quotes.
   let braces = 0
   const outer: number[] = []
   for (let i = start + 1; i < text.length; i++) {
     const char = text.charAt(i)
-    if (char === '\\') {
+    if (char === '\\' || (braces > 0 && text.startsWith('$$', i))) {
+      // `$$` is a parameter, so a `'` after it is a plain quote.
       i++
+    } else if (braces > 0 && opensExpansionQuote(text, i)) {
+      const end = expansionQuoteEnd(text, i)
+      if (end === undefined) {
+        return text.length
+      }
+      i = end
     } else if (char === '$' && opensExpansion(text, i)) {
       braces++
       i++
@@ -586,7 +614,8 @@ export interface Command {
  *
  *  A quote or a backslash joins characters into one word. A quote is not part of the word. In an
  *  ANSI-C quote (`$'...'`), a backslash escapes the next character. A command substitution in
- *  double quotes is part of the word, and holds quotes of its own. In double quotes, a bash 5.3
+ *  double quotes is part of the word, and holds quotes of its own. A `${...}` expansion in double
+ *  quotes holds quotes of its own too, as in `quoteEnd`. In double quotes, a bash 5.3
  *  substitution (`${ cmd; }` or `${| cmd; }`) is part of the word too, and also gives its own
  *  commands. A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
  *  A new line stays in it when the next line has a `}`. A command or process substitution in it
@@ -597,6 +626,10 @@ export function scanCommands(line: string): Command[] {
   let word = ''
   let open = false
   let quote = ''
+  // The open `${` expansions in the current double quote, and the counts of the outer quotes, as
+  // in `quoteEnd`.
+  let quoteBraces = 0
+  const quoteOuter: number[] = []
   // For each open parenthesis, the character before it. After a `$`, it starts a command
   // substitution. After a `$`, a `<` or a `>`, a word can go on after the `)` that ends it.
   const levels: string[] = []
@@ -695,6 +728,32 @@ export function scanCommands(line: string): Command[] {
         // In double quotes the shell keeps the backslash before any character but these four.
         word += quote === '"' && !'$`"\\'.includes(next) ? `\\${next}` : next
         open = true
+      }
+    } else if (quote === '"' && quoteBraces > 0 && line.startsWith('$$', i)) {
+      // `$$` is a parameter, so a `'` after it is a plain quote.
+      word += '$$'
+      i++
+    } else if (quote === '"' && quoteBraces > 0 && opensExpansionQuote(line, i)) {
+      // This branch reads a quote in an expansion in double quotes. The quote is part of the word.
+      // When no `'` ends it, the word goes to the end of the text.
+      const end = expansionQuoteEnd(line, i) ?? line.length
+      word += line.slice(i, end + 1)
+      i = end
+    } else if (quote === '"' && char === '$' && opensExpansion(line, i)) {
+      quoteBraces++
+      word += '${'
+      i++
+    } else if (quote === '"' && char === '}' && quoteBraces > 0) {
+      quoteBraces--
+      word += char
+    } else if (quote === '"' && char === '"' && quoteBraces + quoteOuter.length > 0) {
+      // A `"` in an expansion opens a new quote. The `"` that ends that quote gives back the
+      // expansions of the outer quote. The word does not keep these quotes.
+      if (quoteBraces > 0) {
+        quoteOuter.push(quoteBraces)
+        quoteBraces = 0
+      } else {
+        quoteBraces = quoteOuter.pop() as number
       }
     } else if (quote !== '' && quote.endsWith(char)) {
       quote = ''
