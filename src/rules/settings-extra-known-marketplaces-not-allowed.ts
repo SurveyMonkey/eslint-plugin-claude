@@ -83,8 +83,9 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'notAllowed' }> = 
           'extraKnownMarketplaces',
           'additionalMarketplaces',
         ) as Fields
-        // A later entry with the same name replaces the earlier one whole. The rule does not
-        // model the order of the files, so it makes no report for a name that a sibling registers.
+        // A later entry with the same name replaces the earlier one whole. The docs give the order
+        // of the files, but `readManagedSource` does not keep the place of the linted file. So the
+        // rule makes no report for a name that a sibling registers, also when this entry applies.
         const elsewhere = new Set(
           siblings.flatMap((fields) => {
             const block = keyValue(fields, 'extraKnownMarketplaces', 'additionalMarketplaces')

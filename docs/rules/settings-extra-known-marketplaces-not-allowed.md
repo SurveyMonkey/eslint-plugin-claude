@@ -78,8 +78,8 @@ spellings of a key, Claude Code uses the canonical key, so the rule does the sam
 - **`managedSourcesBehavior` is `"merge"` in a file of the source.** The rule cannot tell which
   sources "merge" joins to this one.[^merge]
 - **A sibling registers the same name.** A later entry with the same name replaces the earlier
-  one whole.[^split] The rule does not model the order of the files, so it makes no report for
-  that name.
+  one whole.[^split] The docs give the order of the files, but the rule does not use it. So it
+  makes no report for that name, also when the entry of the linted file is the one that applies.
 - **A sibling cannot be read.** This covers a failed read, a link out of the repository, a link
   whose target is not there, and a file that does not parse to an object. That file can hold an
   entry that matches.
