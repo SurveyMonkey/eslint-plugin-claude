@@ -7651,6 +7651,11 @@
       "url": "https://code.claude.com/docs/en/permissions",
       "heading": "Read-only commands",
       "hash": "db0c0c4e6d289cd40ea5cde244f2e9a88df38dce6f38f0ad404a748bafeff51d"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/permissions",
+      "heading": "Redirections",
+      "hash": "5ddc1ea7f29e6d32c8d3bb2e1cc60a27726ac26379655784f1988815eefd8dcf"
     }
   ],
   "skill-invocation-redundant-fields": [

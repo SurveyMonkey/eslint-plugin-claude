@@ -90,6 +90,39 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     { code: inline('grep -r todo .'), filename: skill },
     { code: inline('wc -l file'), filename: skill },
     { code: inline('cd src && ls'), filename: skill },
+    // A relative path, or a `..` that stays in the working directory, is inside.
+    { code: inline('cat a/../b'), filename: skill },
+    { code: inline('cat ./notes.md'), filename: skill },
+    // A command that takes no path keeps its skip, whatever the arguments.
+    { code: inline('echo /etc/hosts ~ ../x'), filename: skill },
+    { code: inline('pwd /x'), filename: skill },
+    // A rule of `allowed-tools` that covers the command keeps it silent.
+    { code: withTools('Bash(cat *)', inline('cat /etc/hosts')), filename: skill },
+    { code: withTools('Bash(cat /etc/hosts)', inline('cat /etc/hosts')), filename: skill },
+    { code: withTools('Bash', inline('cat ~/x')), filename: skill },
+    // The docs do not check a redirect to `/dev/null`, with or without a space.
+    { code: inline('ls docs 2> /dev/null'), filename: skill },
+    { code: inline('cat x 2>/dev/null'), filename: skill },
+    { code: inline('echo x 2>/dev/null'), filename: skill },
+    // The rule also counts `/dev/null` as inside when it is an argument.
+    { code: inline('diff /dev/null new.txt'), filename: skill },
+    // A file descriptor after `>&` or `<&` is no path.
+    ...['cat x 2>&1', 'cat <&3', 'ls >&-'].map((text) => ({ code: inline(text), filename: skill })),
+    // The docs do not check a here-doc or a here-string.
+    ...['cat <<< /etc/x', 'grep x <<< ~/y', 'cat <<-EOF', 'cat x >'].map((text) => ({
+      code: inline(text),
+      filename: skill,
+    })),
+    // `echo`, `pwd` and `git` with a redirect target inside.
+    { code: inline('echo hi > out.txt'), filename: skill },
+    { code: inline('git log > log.txt'), filename: skill },
+    // A flag that holds no path, or a relative path after its `=`, is inside.
+    { code: inline('grep --color=auto -r todo .'), filename: skill },
+    { code: inline('grep --exclude-from=list todo .'), filename: skill },
+    // The rule does not expand a variable, so it judges `$HOME/x` as inside.
+    { code: inline('cat $HOME/x'), filename: skill },
+    // `git` keeps its skip, also with a path outside.
+    { code: inline('git -C /tmp status'), filename: skill },
     // The rule does not judge `git`, a wrapper or a variable at the start.
     { code: inline('git status --short'), filename: skill },
     { code: inline('git push origin main'), filename: skill },
@@ -245,6 +278,57 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     { code: inline('./run.sh'), filename: 'docs/SKILL.md' },
   ],
   invalid: [
+    // A read-only command on a path outside the working directories can prompt.
+    ...[
+      'cat /etc/hosts',
+      'cat ~/x',
+      'cat ../../x',
+      'ls ..',
+      'ls a/../../x',
+      'grep -r todo ~',
+      'cat "/etc/hosts"',
+      'cat a//../../x',
+      'cat ./../x',
+      'cat </etc/passwd',
+      'cat < /etc/passwd',
+      'ls >/tmp/out',
+      'ls 2>/tmp/err',
+      'ls &>/tmp/out',
+      'ls >>/tmp/out',
+      'ls &>>/tmp/out',
+      'ls >&/tmp/out',
+      'ls >& /tmp/out',
+      'grep --file=/etc/x todo .',
+      // The rule removes a quote after the operator or the `=`.
+      'cat <"/etc/passwd"',
+      "ls 2>'/tmp/err'",
+      'grep --file="/etc/x" todo .',
+      // Only `/dev/null` is inside, not each file of `/dev`.
+      'cat /dev/stdin',
+      // A flag with no `=` can leave only with a `..`.
+      'cat -x/../../y',
+      // A here-doc word drops only itself.
+      'cat <<EOF ../x',
+      // `echo`, `pwd` and `git` keep the skip only for their arguments. The docs check a
+      // redirect target for each command.
+      'echo x > ~/out',
+      'pwd >/tmp/p',
+      'git log > /tmp/log',
+      // Only a flag splits at the `=`. A path that holds a `=` stays whole.
+      'cat /tmp/k=v',
+      // The rule cannot tell a pattern from a path, so a pattern that starts with `/` reports.
+      'grep -r /api/ src',
+    ].map((text) => ({
+      code: withTools('Bash(git status)', inline(text)),
+      filename: skill,
+      errors: [unmatched(text)],
+    })),
+    // Only the subcommand with the path outside reports.
+    {
+      code: withTools('Bash(git status)', inline('ls -la /tmp && ls')),
+      filename: skill,
+      errors: [unmatched('ls -la /tmp')],
+    },
     // A command that starts with the letters of a block word is still a command.
     ...['firebase deploy', 'file x', 'donext run', 'esacfoo x', 'for-each x', 'ifconfig eth0'].map(
       (command) => ({
