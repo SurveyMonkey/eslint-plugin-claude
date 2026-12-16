@@ -16,7 +16,7 @@
 //   block is not skipped, because the docs do not name it.
 // - The text of an HTML comment is not an import. Claude Code strips a block
 //   comment before it injects the file.
-import { existsSync, Stats } from 'node:fs'
+import { existsSync, readlinkSync, Stats } from 'node:fs'
 import path from 'node:path'
 import { charCount, classifyMemoryFile, isScopedRule, memoryHome } from './memory-files.ts'
 import {
@@ -188,24 +188,30 @@ export function candidates(imported: MemoryImport): string[] {
  *  `UNREADABLE`. */
 export type Located = { real: string } | 'missing' | Unreadable
 
-/** Where the path `file` is: `'in'` or `'out'` of `bound`, or `UNREADABLE`. For a path that is
- *  not there, the helper walks up to the nearest part that exists, and adds the parts that do
- *  not. The result is `UNREADABLE` when the helper meets a dangling link, or a part that it
- *  cannot read. */
-function placeOf(file: string, bound: string): 'in' | 'out' | Unreadable {
+/** The part `stuck` of a path that the rule cannot resolve, and the parts below it. */
+interface Stuck {
+  stuck: string
+  rest: string[]
+}
+
+/** Where the path `file` is: `'in'` or `'out'` of `bound`, or the part where the helper stops.
+ *  For a path that is not there, the helper walks up to the nearest part that exists. It adds
+ *  the parts that do not exist. The helper stops at a dangling link, at a part that it cannot
+ *  read, and at a root that does not exist. */
+function placeOf(file: string, bound: string): 'in' | 'out' | Stuck {
   const rest: string[] = []
   let at = path.resolve(file)
   let real = realOf(at)
   while (real === null) {
     if (danglingOf(at) !== null || path.dirname(at) === at) {
-      return UNREADABLE
+      return { stuck: at, rest }
     }
     rest.unshift(path.basename(at))
     at = path.dirname(at)
     real = realOf(at)
   }
   if (typeof real !== 'string') {
-    return UNREADABLE
+    return { stuck: at, rest }
   }
   return isInside(path.join(real, ...rest), bound) ? 'in' : 'out'
 }
@@ -215,6 +221,42 @@ function placeOf(file: string, bound: string): 'in' | 'out' | Unreadable {
  *  of `bound`. Otherwise the path is missing. */
 function missingOf(file: string, bound: string): 'missing' | Unreadable {
   return placeOf(file, bound) === 'in' ? 'missing' : UNREADABLE
+}
+
+/** The target of the link `file`, or null when `file` is not a link that the rule can read. */
+function targetOf(file: string): string | null {
+  try {
+    return readlinkSync(file)
+  } catch {
+    return null
+  }
+}
+
+// The most links that `blindAt` follows. A link loop ends there.
+const LINK_HOPS = 40
+
+/** True when the rule cannot read the path `file`, and the part that it cannot read is in
+ *  `bound`. The helper follows a dangling link to its target, with no read of a file. For a part
+ *  that it cannot read, the folder of that part tells where it is. So a dangling link or a locked
+ *  folder out of `bound` gives false (ruling 35 on #1453). A link loop gives true. */
+function blindAt(file: string, bound: string): boolean {
+  let place = placeOf(file, bound)
+  if (typeof place === 'string') {
+    return false
+  }
+  for (let hop = 0; typeof place !== 'string'; hop++) {
+    if (hop === LINK_HOPS) {
+      return true
+    }
+    const { stuck, rest } = place
+    const target = targetOf(stuck)
+    const next =
+      target === null
+        ? path.dirname(stuck)
+        : path.join(path.resolve(path.dirname(stuck), target), ...rest)
+    place = placeOf(next, bound)
+  }
+  return place === 'in'
 }
 
 /** Find `file`. A real path out of `bound` is `UNREADABLE`. So is a dangling
@@ -312,8 +354,7 @@ export function followImports(file: string, text: string, bound: string, limit: 
       const reach = step.hops + 1 < limit
       if (found === UNREADABLE) {
         chain.unreadable = true
-        chain.blind ||=
-          reach && forms.some((form) => placeOf(path.resolve(dir, form), bound) === UNREADABLE)
+        chain.blind ||= reach && forms.some((form) => blindAt(path.resolve(dir, form), bound))
       }
       if (typeof found !== 'object' || seen.has(found.real)) {
         continue
@@ -479,7 +520,7 @@ export function mayLoadAtLaunch(file: string, start: string, bound: string): boo
       continue
     }
     if (found === UNREADABLE) {
-      if (placeOf(at, bound) === UNREADABLE) {
+      if (blindAt(at, bound)) {
         return true
       }
       // A startup file that links out of the repository counts as an import out of it.

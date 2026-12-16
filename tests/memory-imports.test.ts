@@ -443,6 +443,47 @@ describe('mayLoadAtLaunch', () => {
     },
   )
 
+  it.skipIf(noLinks)('is false for a dangling link to a path out of the repository', () => {
+    // Ruling 35: a link that points out of the repository is an import out of it.
+    const gone = path.join(tree({}, false), 'gone.md')
+    const chain = tree({ 'CLAUDE.md': '@a.md @ext/x.md\n' })
+    link(chain, 'a.md', gone)
+    link(chain, 'ext', path.join(path.dirname(gone), 'no'))
+    expect(may(chain, 'pkg/CLAUDE.md')).toBe(false)
+    const start = tree({})
+    link(start, 'CLAUDE.md', gone)
+    expect(may(start, 'pkg/CLAUDE.md')).toBe(false)
+    // A dangling link out of the repository, which an import names by its absolute path.
+    const outside = tree({}, false)
+    link(outside, 'x.md', 'gone.md')
+    const named = tree({ 'CLAUDE.md': `@${path.join(outside, 'x.md')}\n` })
+    expect(may(named, 'pkg/CLAUDE.md')).toBe(false)
+    // A link out of the repository that dangles to a path in it still counts.
+    const back = tree({ 'CLAUDE.md': '@ext/x.md\n' })
+    link(outside, 'back', path.join(back, 'gone'))
+    link(back, 'ext', path.join(outside, 'back'))
+    expect(may(back, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('is true for a link loop in the repository', () => {
+    const loop = tree({ 'CLAUDE.md': '@a.md\n' })
+    link(loop, 'a.md', 'b.md')
+    link(loop, 'b.md', 'a.md')
+    expect(may(loop, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('keeps a blind chain blind after a later import out of the repository', () => {
+    const root = tree({ 'CLAUDE.md': '@a.md @~/x.md @../out.md\n' })
+    link(root, 'a.md', 'gone.md')
+    expect(may(root, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('follows a root CLAUDE.local.md link from the root, where it loads', () => {
+    const root = tree({ '.claude/CLAUDE.local.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': 'x\n' })
+    link(root, 'CLAUDE.local.md', '.claude/CLAUDE.local.md')
+    expect(may(root, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
   it.skipIf(noLinks)(
     'is true for a dangling link in a chain, at a hop that can still import',
     () => {
@@ -475,6 +516,12 @@ describe('mayLoadAtLaunch', () => {
       const locked = tree({ 'CLAUDE.md': '@locked/x.md\n', 'locked/y.md': 'y\n' })
       withoutAccess(path.join(locked, 'locked'), () => {
         expect(may(locked, 'pkg/CLAUDE.md')).toBe(true)
+      })
+      // Ruling 35: a folder out of the repository that it cannot read does not count.
+      const outside = tree({ 'locked/y.md': 'y\n' }, false)
+      const far = tree({ 'CLAUDE.md': `@${path.join(outside, 'locked', 'x.md')}\n` })
+      withoutAccess(path.join(outside, 'locked'), () => {
+        expect(may(far, 'pkg/CLAUDE.md')).toBe(false)
       })
     },
   )
