@@ -36,6 +36,7 @@ const MANAGED_ONLY: readonly string[] = [
   'allowManagedHooksOnly',
   'allowManagedMcpServersOnly',
   'allowManagedPermissionRulesOnly',
+  'allowNestedModelAccessUnderForceLogin',
   'attributionProjectPolicy',
   'availableModelsMatch',
   'blockedMarketplaces',

@@ -6,6 +6,8 @@
 // `claude-approvals`, `motion` and `whiteboard` come from the docs snapshot of eb4b47d (2026-12-07).
 // The rows of `changelog`, `tags` and `eval-builder` come from the docs snapshot of 96cee1a
 // (2026-12-14). `changelog` and `tags` need Claude Code v2.1.345 or later.
+// The row of `buddy` comes from the docs snapshot of 2026-12-16. It needs Claude Code v2.1.347
+// or later, and the docs give it from December 15 through January 3 UTC.
 //
 // An alias is not in any list of this module. The skills page says that a skill replaces
 // the command with its name, but not its aliases (`/review`, `/cost`, `/stats`). `/release-notes`
@@ -25,6 +27,7 @@ export const BUILT_IN_COMMANDS: readonly string[] = [
   'background',
   'branch',
   'btw',
+  'buddy',
   'bug',
   'cd',
   'changelog',
