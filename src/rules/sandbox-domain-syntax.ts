@@ -1,6 +1,7 @@
 // An entry of `sandbox.network.allowedDomains` or `deniedDomains` is a domain, a wildcard
 // pattern or an IP literal, with an optional `:port` suffix. A person writes an IPv6 address in
-// brackets (docs/rules/sandbox-domain-syntax.md). The checks of the host name are in
+// brackets, because Claude Code enforces an ambiguous spelling fail-closed and `/doctor` flags it
+// (docs/rules/sandbox-domain-syntax.md). The checks of the host name are in
 // `src/permission-host.ts`, which the `WebFetch` rule shares.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'

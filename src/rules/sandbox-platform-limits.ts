@@ -14,6 +14,7 @@
 //     check `sandbox.enabled` for this part: the docs say Claude Code does not start there.
 //   - Before v2.1.224, a trailing `/` on a `denyRead` or `denyWrite` entry went to the sandbox.
 //   - Before v2.1.229, a bracketed IPv6 entry of a domain list or a `WebFetch` rule is not read.
+//     The 2.1.229 line of the Claude Code changelog gives the version.
 //   - Before v2.1.304, sandboxed commands on Linux and WSL2 failed to start with a reversed range
 //     in brackets, such as `[user-id]`, in `denyRead` or `allowRead`.
 // The part for WSL1 is not checked: the value `wsl` of `platforms` means WSL2, the only WSL
