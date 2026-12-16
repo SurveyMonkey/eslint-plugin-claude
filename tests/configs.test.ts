@@ -3876,8 +3876,12 @@ const Q11_TREE: Record<string, string> = {
   'packages/s-domain-ok/.claude/settings.json': sandboxWith({
     network: { allowedDomains: ['*.npmjs.org'] },
   }),
-  'packages/s-creds/.claude/settings.json': sandboxWith({ filesystem: {} }),
-  'packages/s-creds-ok/.claude/settings.json': sandboxWith({}),
+  // The configs set no `minVersion`, so the credentials rule reports only a managed "none" preset.
+  'packages/s-creds/managed-settings.json': sandboxWith({
+    filesystem: {},
+    credentials: { preset: 'none' },
+  }),
+  'packages/s-creds-ok/.claude/settings.json': sandboxWith({ filesystem: {} }),
   'packages/s-write/.claude/settings.json': sandboxWith({
     filesystem: { denyRead: ['~/'], allowWrite: ['~/.zshrc'] },
   }),
@@ -3915,7 +3919,7 @@ const Q11_REPORTS = [
   'packages/s-broad/.claude/settings.json: claude/sandbox-excluded-commands-broad@1',
   'packages/s-retry/.claude/settings.json: claude/sandbox-unsandboxed-retry@1',
   'packages/s-domain/.claude/settings.json: claude/sandbox-domain-broad@1',
-  'packages/s-creds/.claude/settings.json: claude/sandbox-credentials-recommended@1',
+  'packages/s-creds/managed-settings.json: claude/sandbox-credentials-recommended@1',
   'packages/s-write/.claude/settings.json: claude/sandbox-allow-write-escalation@1',
   'packages/s-docker/.claude/settings.json: claude/sandbox-docker-excluded@1',
   'packages/s-proxy/.claude/settings.json: claude/sandbox-proxy-env@1',
@@ -5160,9 +5164,12 @@ const EXPECTED = [
   'packages/ssc/.claude/settings.local.json: claude/sandbox-scope@2',
   'packages/ssc/managed-settings.d/.20-hidden.json: claude/settings-managed-file@2',
   // `sandbox-credentials-aws` reads the managed files only. A project file keeps a mask entry out
-  // (`sandbox-scope`) and a `tlsTerminate` key out (`settings-key-scope`).
+  // (`sandbox-scope`) and a `tlsTerminate` key out (`settings-key-scope`). Claude Code also
+  // ignores the `allowRead` entry `~/.aws` there, a location hidden by default (`sandbox-scope`).
+  'packages/sca/.claude/settings.json: claude/sandbox-scope@2',
   'packages/sca/.claude/settings.json: claude/sandbox-scope@2',
   'packages/sca/.claude/settings.json: claude/settings-key-scope@2',
+  'packages/sca/.claude/settings.local.json: claude/sandbox-scope@2',
   'packages/sca/.claude/settings.local.json: claude/sandbox-scope@2',
   'packages/sca/.claude/settings.local.json: claude/settings-key-scope@2',
   'packages/sca/managed-settings.json: claude/sandbox-credentials-aws@2',
@@ -5456,17 +5463,13 @@ const STRICT_ONLY = [
   'packages/x/.claude/settings.json: claude/permissions-bash-deny-not-boundary@1',
   'packages/x/.claude/settings.local.json: claude/permissions-bash-deny-not-boundary@1',
   // The sandbox off rules report the fixtures of the sandbox and permissions rules, which set
-  // `sandbox` keys with no `enabled`, or `enabled` with no retry rule and no credential entry.
+  // `sandbox` keys with no `enabled`, or `enabled` with no retry rule.
   'packages/opa/.claude/settings.json: claude/sandbox-settings-without-enabled@1',
   'packages/opa/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/opa/managed-settings.d/10-a.json: claude/sandbox-settings-without-enabled@1',
   'packages/opa/managed-settings.json: claude/sandbox-settings-without-enabled@1',
   'packages/ppa/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/ppa2/managed-settings.json: claude/sandbox-settings-without-enabled@1',
-  'packages/psb/.claude/settings.json: claude/sandbox-credentials-recommended@1',
-  'packages/psb/.claude/settings.local.json: claude/sandbox-credentials-recommended@1',
-  'packages/psb/managed-settings.d/10-a.json: claude/sandbox-credentials-recommended@1',
-  'packages/psb/managed-settings.json: claude/sandbox-credentials-recommended@1',
   'packages/sca/.claude/settings.json: claude/sandbox-settings-without-enabled@1',
   'packages/sca/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/sca/managed-settings.d/10-a.json: claude/sandbox-settings-without-enabled@1',
@@ -5507,13 +5510,9 @@ const STRICT_ONLY = [
   'packages/wmf/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/wmf/managed-settings.d/10-a.json: claude/sandbox-settings-without-enabled@1',
   'packages/wmf/managed-settings.json: claude/sandbox-settings-without-enabled@1',
-  'packages/wwm/.claude/settings.json: claude/sandbox-credentials-recommended@1',
   'packages/wwm/.claude/settings.json: claude/sandbox-unsandboxed-retry@1',
-  'packages/wwm/.claude/settings.local.json: claude/sandbox-credentials-recommended@1',
   'packages/wwm/.claude/settings.local.json: claude/sandbox-unsandboxed-retry@1',
-  'packages/wwm/managed-settings.d/10-a.json: claude/sandbox-credentials-recommended@1',
   'packages/wwm/managed-settings.d/10-a.json: claude/sandbox-unsandboxed-retry@1',
-  'packages/wwm/managed-settings.json: claude/sandbox-credentials-recommended@1',
   'packages/wwm/managed-settings.json: claude/sandbox-unsandboxed-retry@1',
   'packages/wwo/.claude/settings.json: claude/sandbox-settings-without-enabled@1',
   'packages/wwo/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
