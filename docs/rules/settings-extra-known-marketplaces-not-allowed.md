@@ -48,10 +48,11 @@ The rule follows the match rules of the settings reference:[^types][^owner][^exa
 - **`pathPattern`.** The pattern is a regular expression. It matches anywhere in the `path` of a
   `file` or `directory` source.
 
-An entry that is not valid matches nothing. Claude Code ignores a `repo` such as `*`, `*/plugins`
-or `acme-corp/tools-*` as invalid.[^owner] It strips an invalid entry, and a regular expression
-that does not compile.[^closed] The rule gives no match to an entry that is not an object, or that
-has a field of the wrong type.
+Claude Code ignores a `repo` such as `*`, `*/plugins` or `acme-corp/tools-*` as invalid.[^owner]
+It strips an entry that is not valid, such as an entry with a regular expression that does not
+compile.[^closed] These entries match nothing. The rule also gives no match to an entry that is
+not an object, or that has a field of the wrong type. The rule does not check that a `path` is
+absolute.
 
 ### The merged source
 
@@ -70,7 +71,7 @@ spellings of a key, Claude Code uses the canonical key, so the rule does the sam
   source has no host, so it still gets a report.[^types]
 - **No list.** No file of the source sets `strictKnownMarketplaces`, or each file sets it to `null`.
 - **A list that is not an array.** Claude Code enforces it as an empty allowlist.[^closed] The rule
-  `settings-strict-known-marketplaces-skills-dir` reports that value.
+  `settings-strict-known-marketplaces-skills-dir` can report that value.
 - **A source that the rule does not read.** This covers a `settings` or `npm` source, a source with
   no location string, a `ref` or `path` that is not a string, and a `github` `repo` with a `*`. The
   rule `settings-extra-known-marketplaces-schema` checks the source.

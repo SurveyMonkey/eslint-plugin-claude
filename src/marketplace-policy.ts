@@ -71,7 +71,9 @@ function hostEntry(entry: Fields): boolean {
 }
 
 /** True when the allowlist entry `entry` admits `source`, a source of the type `type` with a
- *  string location. An entry that is not valid matches nothing. */
+ *  string location. An entry with the wrong type, a field of the wrong type, a wildcard that is
+ *  not valid, or a regular expression that does not compile matches nothing. The match does not
+ *  check that a `path` is absolute. */
 function admits(entry: Fields, source: Fields, type: string): boolean {
   if (entry.source === 'pathPattern') {
     return LOCAL.includes(type) && patternMatches(entry.pathPattern, source.path as string)
@@ -100,7 +102,8 @@ function admits(entry: Fields, source: Fields, type: string): boolean {
  *  `unknown` for a source that the match does not read: a type other than `github`, `git`, `url`,
  *  `file` and `directory`, a location that is not a string, a `ref` or `path` that is not a
  *  string, or a `github` repository with a `*`. It is also `unknown` when no entry admits a source
- *  with a host and a `hostPattern` entry could match that host. */
+ *  with a host and the list has a `hostPattern` entry that compiles. The match does not test the
+ *  host. */
 export function allowlistVerdict(source: unknown, entries: readonly unknown[]): Verdict {
   if (!isObject(source) || typeof source.source !== 'string') {
     return 'unknown'
