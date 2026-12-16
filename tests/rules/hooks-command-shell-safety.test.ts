@@ -354,6 +354,20 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'echo $[1<<2]\necho $X',
       'a[1<<2]=5\necho $X',
       'B=1 a[1<<2]=5\necho $X',
+      // A blank, a `(` or a `[` in the brackets ends no subscript. bash prints `4` or `0` for each
+      // `$[...]`, and `a[ 1 << 2 ]=5` sets `a[4]`.
+      'echo $[ 1 << 2 ]\necho $X',
+      'echo $[(1<<2)]\necho $X',
+      'echo $[ a[1] << 2 ]\necho $X',
+      'a[ 1 << 2 ]=5\necho $X',
+      // Each delimiter form below ends its body at `EOF`. bash prints the body, then `[a][b]`.
+      'cat <<$"EOF"\n$(echo $X)\nEOF\necho $X',
+      'cat <<EOF;\nx\nEOF\necho $X',
+      '(cat <<EOF)\nx\nEOF\necho $X',
+      'cat <<-EOF\n\t\tx\n\t\tEOF\necho $X',
+      // The body goes on to the end of the text. bash warns "delimited by end-of-file", then
+      // runs the substitution and prints `[a][b]`.
+      'cat <<EOF\n$(echo $X)',
       // `;;` in `for ((;;))` ends no case item. bash prints `a b` for the body, then `[a][b]`.
       'for ((;;)); do break; done\ncat <<EOF\nx\nEOF\necho $X',
       // bash refuses this: "unexpected EOF". This guards the scan of an open quote. The rule
@@ -430,6 +444,17 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // A `)` out of a case pattern and with no `(`. bash refuses it: "unexpected token `)'". This
       // guards the scan of a `)` with no level.
       'echo a) $X',
+      // After an assignment, `case` is a command name. `set -x` shows `case a b in`.
+      'A=1 case $X in',
+      // In an array value, `case` is a plain word. bash prints `[case][a][b]`, then `[c][d]`.
+      'a=(case $X)',
+      'a=(case y); echo $Y',
+      'a+=(case y); echo $Y',
+      'declare a=(case y); echo $Y',
+      // A comment is no word of the case command. bash prints `hit`, then `[a][b]`.
+      'case q in\n  q) echo hit ;; # done\nesac\necho $X',
+      'case q in\n  q) echo hit ;;\n  # none\nesac\necho $X',
+      'case q in # none\nesac\necho $X',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
