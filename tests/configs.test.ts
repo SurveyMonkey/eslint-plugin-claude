@@ -1945,6 +1945,28 @@ const TREE: Record<string, string> = {
   'packages/dv/managed-settings.d/sub/40-c.json': '{"env": {"DISABLE_BUG_COMMAND": "1"}}',
   'packages/dv/.vscode/settings.json': '{"env": {"DISABLE_BUG_COMMAND": "1"}}',
   'packages/dv2/.claude/settings.json': '{"env": {"CLAUDE_CODE_ENABLE_TASKS": "1"}}',
+  // `settings-env-needs-feature-flags` reads the project and managed files, and each file alone.
+  // A hidden drop-in, a file of another extension, a nested directory and another settings file
+  // hold the same pair, and no rule reads them. The two files of `packages/ff2` hold one variable
+  // each, and are silent.
+  'packages/ff/.claude/settings.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+  'packages/ff/.claude/settings.local.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DO_NOT_TRACK": "true"}}',
+  'packages/ff/managed-settings.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "CLAUDE_CODE_DISABLE_FEATURE_FLAGS": "1"}}',
+  'packages/ff/managed-settings.d/10-a.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}}',
+  'packages/ff/managed-settings.d/.20-hidden.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+  'packages/ff/managed-settings.d/30-b.txt':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+  'packages/ff/managed-settings.d/sub/40-c.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+  'packages/ff/.vscode/settings.json':
+    '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+  'packages/ff2/.claude/settings.json': '{"env": {"CCR_FORCE_BUNDLE": "1"}}',
+  'packages/ff2/.claude/settings.local.json': '{"env": {"DISABLE_TELEMETRY": "1"}}',
   // `settings-env-routing` reads the shared project file only. The OpenTelemetry endpoint in
   // `packages/er2` is for `settings-env-ignored-var`.
   'packages/er/.claude/settings.json': '{"env": {"HTTPS_PROXY": "http://proxy.example.com:3128"}}',
@@ -3134,6 +3156,11 @@ const SCOPE_RULES: { name: string; files: string[]; severity?: 'warn' }[] = [
   { name: 'settings-committed-helper-command', files: SHARED_FILE, severity: 'warn' },
   {
     name: 'settings-env-deprecated-var',
+    files: [...PROJECT_FILES, ...MANAGED_FILES],
+    severity: 'warn',
+  },
+  {
+    name: 'settings-env-needs-feature-flags',
     files: [...PROJECT_FILES, ...MANAGED_FILES],
     severity: 'warn',
   },
@@ -4666,6 +4693,15 @@ const EXPECTED = [
     'packages/dv/managed-settings.d/10-a.json',
   ].map((file) => `${file}: claude/settings-env-deprecated-var@1`),
   'packages/dv/managed-settings.d/.20-hidden.json: claude/settings-managed-file@2',
+  // `settings-env-needs-feature-flags` reads the project and managed files, and no other file.
+  // `packages/ff2` splits the pair over two files, and is silent.
+  ...[
+    'packages/ff/.claude/settings.json',
+    'packages/ff/.claude/settings.local.json',
+    'packages/ff/managed-settings.json',
+    'packages/ff/managed-settings.d/10-a.json',
+  ].map((file) => `${file}: claude/settings-env-needs-feature-flags@1`),
+  'packages/ff/managed-settings.d/.20-hidden.json: claude/settings-managed-file@2',
   // `settings-env-routing` reads the shared project file only. `settings-env-ignored-var` owns the
   // OpenTelemetry endpoint.
   'packages/er/.claude/settings.json: claude/settings-env-routing@1',

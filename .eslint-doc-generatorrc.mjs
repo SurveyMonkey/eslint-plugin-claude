@@ -343,6 +343,7 @@ const GROUPS = [
       'settings-schema-url',
       'settings-committed-helper-command',
       'settings-env-deprecated-var',
+      'settings-env-needs-feature-flags',
       'settings-env-prompt-caching-off',
       'settings-env-routing',
       'settings-local-location',

@@ -372,6 +372,7 @@ import * as settingsEnvCredential from './rules/settings-env-credential.ts'
 import * as settingsEnvDeprecatedVar from './rules/settings-env-deprecated-var.ts'
 import * as settingsEnvFormatHeuristic from './rules/settings-env-format-heuristic.ts'
 import * as settingsEnvIgnoredVar from './rules/settings-env-ignored-var.ts'
+import * as settingsEnvNeedsFeatureFlags from './rules/settings-env-needs-feature-flags.ts'
 import * as settingsEnvNumericSpelling from './rules/settings-env-numeric-spelling.ts'
 import * as settingsEnvPromptCachingOff from './rules/settings-env-prompt-caching-off.ts'
 import * as settingsEnvRouting from './rules/settings-env-routing.ts'
@@ -889,6 +890,7 @@ const modules = [
     default: settingsCommittedHelperCommand.default,
   },
   { target: settingsEnvDeprecatedVar.target, default: settingsEnvDeprecatedVar.default },
+  { target: settingsEnvNeedsFeatureFlags.target, default: settingsEnvNeedsFeatureFlags.default },
   { target: settingsEnvPromptCachingOff.target, default: settingsEnvPromptCachingOff.default },
   { target: settingsEnvRouting.target, default: settingsEnvRouting.default },
   { target: settingsLocalLocation.target, default: settingsLocalLocation.default },
@@ -1432,6 +1434,7 @@ const recommended: Record<RuleName, Severity> = {
   'settings-schema-url': 'warn',
   'settings-committed-helper-command': 'warn',
   'settings-env-deprecated-var': 'warn',
+  'settings-env-needs-feature-flags': 'warn',
   'settings-env-prompt-caching-off': 'warn',
   'settings-env-routing': 'warn',
   'settings-local-location': 'warn',

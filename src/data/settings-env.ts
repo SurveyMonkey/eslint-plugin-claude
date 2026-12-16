@@ -667,6 +667,36 @@ export const PRIVACY_TOGGLE_ENV_VARS: readonly string[] = [
   'DO_NOT_TRACK',
 ]
 
+// Feature-flag fetching. Sources: the section "Features that need feature-flag fetching" and the
+// rows of the variables in the env vars reference
+// (https://code.claude.com/docs/en/env-vars#variables), against the stored text in
+// docs/docs-snapshot/env-vars.json on 2026-12-15. `tests/settings-env.test.ts` checks the lists.
+
+/** The variables that need feature-flag fetching, when set on. The row of each one says
+ *  "Requires feature-flag fetching". */
+export const FEATURE_FLAG_NEEDING_VARS: readonly string[] = ['CCR_FORCE_BUNDLE']
+
+/** How the row of a variable says that it turns feature-flag fetching off. `boolean` is a Boolean
+ *  variable: `1`, `true`, `yes` and `on` turn it on, with any letter case. `non-empty` is a
+ *  variable that reads only whether it is set: any non-empty value turns it on, `0` and `false`
+ *  too. */
+export const FEATURE_FLAG_OFF_VARS: ReadonlyMap<string, 'boolean' | 'non-empty'> = new Map<
+  string,
+  'boolean' | 'non-empty'
+>([
+  ['CLAUDE_CODE_DISABLE_FEATURE_FLAGS', 'boolean'],
+  ['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'non-empty'],
+  ['DISABLE_GROWTHBOOK', 'boolean'],
+  ['DISABLE_TELEMETRY', 'non-empty'],
+  ['DO_NOT_TRACK', 'boolean'],
+])
+
+/** True when `value` of the variable `variable` turns feature-flag fetching off. The variable
+ *  must be a key of `FEATURE_FLAG_OFF_VARS`. */
+export function turnsFetchingOff(variable: string, value: string): boolean {
+  return FEATURE_FLAG_OFF_VARS.get(variable) === 'non-empty' ? value !== '' : isEnvOn(value)
+}
+
 // The variables of the heuristic env rules. Sources: the rows of the env vars reference, and the
 // MCP page (https://code.claude.com/docs/en/mcp#mcp-output-limits-and-warnings), checked on Claude
 // Code 2.1.296 on 2026-10-10. The docs state these forms less firmly than those in `FORMS`. A row
