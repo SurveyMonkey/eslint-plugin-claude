@@ -51,7 +51,8 @@ const PARAMETER_AT = new RegExp(PARAMETER.source, 'y')
 const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}(?=[^}]*\})|${BARE_NAME})`, 'g')
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 /** The reserved words of bash 5.3 (`compgen -k`), a copy of `RESERVED` in `src/shell-words.ts`.
- *  After one of them, the next word is in command position. */
+ *  After most of them, the next word is in command position. `function` and `time -p` are not
+ *  read as bash reads them. */
 const RESERVED = [
   'if',
   'then',
@@ -76,7 +77,7 @@ const RESERVED = [
   ']]',
   'coproc',
 ]
-/** The declaration commands of bash 5.3 (man bash, "Simple Command Expansion"). bash reads a
+/** The declaration commands of bash 5.3 (man bash, "PARAMETERS"). bash reads a
  *  `NAME=value` argument of one of them as an assignment. */
 const DECLARATIONS = ['alias', 'declare', 'typeset', 'export', 'readonly', 'local']
 /** A word that starts with a redirect, as in `>out`, `2>/dev/null` and `>&2`. */
@@ -85,7 +86,8 @@ const REDIRECT = /^\d*[<>]/
 const REDIRECT_OPERATOR = /^\d*[<>][<>&|]*[ \t]*$/
 
 /** Where a word is in a simple command, for the scan of `unquotedVariables`:
- *  - `start`: the first word, or a word after a reserved word. A reserved word and `[[` count here.
+ *  - `start`: the first word of a command, or a word after a reserved word. A reserved word and
+ *    `[[` count here.
  *  - `command`: a word after an assignment. It can be one more assignment, or the command name.
  *  - `declaration`: an argument of a declaration command. `NAME=value` is an assignment.
  *  - `argument`: an argument of another command. bash splits the value of `NAME=value`. */
@@ -206,6 +208,10 @@ function unquotedVariables(text: string, nesting = 0): string[] {
     } else if (char === '\\') {
       i++
       boundary = before && text.charAt(i) === '\n'
+      if (boundary && wordStart === i - 1) {
+        // The shell removes the pair, so the next word starts after the new line.
+        wordStart = i + 1
+      }
     } else if (quote === '"' && char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
       // bash 5.3 runs the commands of `${ cmd; }` in double quotes, and splits a variable in them.
       const end = nesting >= MAX_NESTING ? undefined : closingBrace(text, i + 1)
@@ -243,7 +249,7 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       const result = text.startsWith('{|', i + 1) ? RESULT : undefined
       const match = test ? null : PARAMETER_AT.exec(text)
       const found = match === null ? result : ((match[1] ?? match[2]) as string)
-      // An assignment-shaped argument of a command that is not a declaration command splits.
+      // A `NAME=` word is an assignment at each position but `argument`. There, bash splits it.
       const assignment = position !== 'argument' && ASSIGNMENT.test(text.slice(wordStart, i))
       if (!test && found !== undefined && !assignment) {
         names.push(found)
@@ -274,8 +280,9 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         open += braces === 0 ? 0 : 1
         braces = 0
         boundary = true
-        // A process substitution is an argument of the outer command. After a subshell, a
-        // function name or an array value, the next word is in command position.
+        // A process substitution keeps the position of the outer command. After a subshell or a
+        // function name, the next word is in command position. The scan reads an array value in
+        // the same way, so the first element of `a=(b=$X)` gets no report.
         positions.push(/[<>]/.test(text.charAt(i - 1)) ? position : 'start')
         position = 'start'
       } else if (char === ')' && braces === 0) {
@@ -283,6 +290,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         open -= braces === 0 ? 0 : 1
         // A `)` with no `(`, as in a case pattern, ends the pattern. A command follows it.
         position = positions.pop() ?? 'start'
+        // `)` ends a word, so `]]` can follow it, as in `[[ (a)]]`.
+        boundary = true
       }
     }
   }

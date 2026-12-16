@@ -104,6 +104,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'for i in a=$X; do :; done',
       // `2` after `>&` is a part of the redirect, so `cmd` is still the command name.
       'cmd >&2 a=$X',
+      '>&2 cmd a=$X',
+      // A process substitution with `>` is an argument too.
+      'cmd >(true) a=$X',
     ]) {
       expect(line(text), text).toEqual(['unquoted'])
     }
@@ -146,6 +149,22 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '2>/dev/null A=$X cmd',
       '>&2 A=$X cmd',
       '>|/dev/null A=$X cmd',
+      '>> /dev/null A=$X cmd',
+      '2> /dev/null A=$X cmd',
+      '>& /dev/null A=$X cmd',
+      '< in A=$X cmd',
+      '<in A=$X cmd',
+      '<&3 A=$X cmd',
+      '>\t/dev/null A=$X cmd',
+      // A reserved word opens command position, also after `;` (bash 5.3.9 prints `[a b]`).
+      'if :; then A=$X cmd; fi',
+      'if :; then :; else A=$X cmd; fi',
+      'if :; then :; elif A=$X cmd; then :; fi',
+      'while :; do A=$X cmd; done',
+      'until A=$X cmd; do :; done',
+      // The shell removes a backslash and new line pair, so the word after it is in position.
+      'A=1 \\\n  B=$X cmd',
+      'A=1 \\\nB=$X cmd',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
     }
@@ -182,8 +201,28 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '[[ a]] == $X ]]',
       '[[ ]]a == $X ]]',
       `[[ \${x:- ]] } == $X ]]`,
+      'true && \\\n  [[ -n $X ]]',
+      'if :; then [[ $X ]]; fi',
+      'until [[ $X ]]; do :; done',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
+    }
+  })
+
+  it('ends a [[ test at a ]] word that an operator or a parenthesis follows (#1328)', () => {
+    // bash 5.3.9 accepts each `]]` here. Each `$X` is after the test, so it splits.
+    for (const text of [
+      '[[ a ]];echo $X',
+      '[[ a ]]&&echo $X',
+      '[[ a ]]|cat $X',
+      '[[ a ]]>f $X',
+      '[[ a ]]<f $X',
+      '([[ a ]])$X',
+      '[[ a ]]\necho $X',
+      '[[ (a)]] && echo $X',
+      '[[ ( -n a )]] && echo $X',
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
   })
 
