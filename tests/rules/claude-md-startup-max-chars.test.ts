@@ -6,7 +6,7 @@
 // globs are in tests/configs.test.ts.
 import { describe, expect, it } from 'vitest'
 import plugin from '../../src/index.ts'
-import { lintMemory, tree } from '../memory-tree.test-support.ts'
+import { link, lintMemory, noLinks, tree } from '../memory-tree.test-support.ts'
 
 const RULE = 'claude-md-startup-max-chars'
 
@@ -215,15 +215,58 @@ describe(`${RULE}: imports`, () => {
     expect(lint('pkg/CLAUDE.md', '@notes.md\n', { 'pkg/notes.md': big })).toEqual([])
   })
 
-  it('leaves an imported CLAUDE.md or rule file to its own check', () => {
+  it('leaves an imported file that loads at launch by itself to its own check', () => {
     const files = {
-      'pkg/CLAUDE.md': big,
+      'CLAUDE.local.md': big,
+      '.claude/rules/r.md': big,
+      '.claude/rules/empty.md': `---\npaths: []\n---\n${big}`,
+    }
+    const code = '@CLAUDE.local.md @.claude/rules/r.md @.claude/rules/empty.md\n'
+    expect(lint('CLAUDE.md', code, files)).toEqual([])
+    expect(lint('.claude/CLAUDE.md', '@../CLAUDE.local.md\n', files)).toEqual([])
+    expect(lint('CLAUDE.local.md', '@CLAUDE.md\n', { 'CLAUDE.md': big })).toEqual([])
+  })
+
+  it('reports an imported subfolder CLAUDE.md at the import, as it loads at session start', () => {
+    const messages = lint('CLAUDE.md', '# Project\n\n@pkg/CLAUDE.md\n', { 'pkg/CLAUDE.md': big })
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toMatchObject({
+      messageId: 'importTooLong',
+      line: 3,
+      column: 1,
+      endLine: 3,
+      endColumn: 15,
+    })
+    expect(messages[0]?.message).toBe(
+      'The file `pkg/CLAUDE.md` that this import loads at session start has 40001 characters. Claude Code warns at startup about such a file of more than 40000 characters, with a 200K context window.',
+    )
+  })
+
+  it('reports each imported file of a subfolder, and an imported rule file with paths', () => {
+    const files = {
       'pkg/CLAUDE.local.md': big,
       'pkg/.claude/CLAUDE.md': big,
-      '.claude/rules/r.md': big,
+      'pkg/.claude/rules/a.md': big,
+      '.claude/rules/x.md': `${SCOPED}${big}`,
     }
-    const code = '@pkg/CLAUDE.md @pkg/CLAUDE.local.md @pkg/.claude/CLAUDE.md @.claude/rules/r.md\n'
-    expect(lint('CLAUDE.md', code, files)).toEqual([])
+    for (const imported of Object.keys(files)) {
+      const messages = lint('CLAUDE.md', `@${imported}\n`, files)
+      expect(ids(messages), imported).toEqual(['importTooLong'])
+      expect(messages[0]?.message, imported).toContain(`\`${imported}\``)
+    }
+    // A chain of imports leads to the subfolder file. The report is at the import of the root.
+    expect(
+      ids(lint('CLAUDE.md', '@a.md\n', { 'a.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': big })),
+    ).toEqual(['importTooLong'])
+    // A subfolder file at max stays silent.
+    expect(lint('CLAUDE.md', '@pkg/CLAUDE.md\n', { 'pkg/CLAUDE.md': chars(40000) })).toEqual([])
+  })
+
+  it('leaves an imported CLAUDE.md of a subfolder with its own .git to its own check', () => {
+    // The rule reads such a subfolder as a start folder, so its CLAUDE.md loads at launch.
+    const files = { 'sub/.git/HEAD': 'ref\n', 'sub/CLAUDE.md': big }
+    expect(lint('CLAUDE.md', '@sub/CLAUDE.md\n', files)).toEqual([])
+    expect(ids(lint('sub/CLAUDE.md', big, files))).toEqual(['tooLong'])
   })
 
   it('reports a .claude/CLAUDE.local.md that an import loads, as it has no check of its own', () => {
@@ -231,6 +274,14 @@ describe(`${RULE}: imports`, () => {
     const messages = lint('CLAUDE.md', '@.claude/CLAUDE.local.md\n', files)
     expect(ids(messages)).toEqual(['importTooLong'])
     expect(messages[0]?.message).toContain('`.claude/CLAUDE.local.md`')
+  })
+
+  it.skipIf(noLinks)('tests the real path of a CLAUDE.local.md link, as the import does', () => {
+    // `CLAUDE.local.md` is a link to `.claude/CLAUDE.local.md`. The import reads the real path.
+    const dir = tree({ '.claude/CLAUDE.local.md': big })
+    link(dir, 'CLAUDE.local.md', '.claude/CLAUDE.local.md')
+    expect(lintMemory(RULE, dir, 'CLAUDE.local.md', big)).toEqual([])
+    expect(ids(lintMemory(RULE, dir, 'CLAUDE.md', '@CLAUDE.local.md\n'))).toEqual(['importTooLong'])
   })
 
   it('does not follow the imports of a rule file', () => {

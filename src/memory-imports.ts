@@ -18,9 +18,10 @@
 //   comment before it injects the file.
 import { existsSync, Stats } from 'node:fs'
 import path from 'node:path'
-import { charCount, classifyMemoryFile } from './memory-files.ts'
+import { charCount, classifyMemoryFile, isScopedRule, memoryHome } from './memory-files.ts'
 import {
   danglingOf,
+  frontmatterOf,
   isInside,
   realOf,
   statOf,
@@ -362,30 +363,66 @@ export interface LongImport {
 // The depth to which Claude Code loads imports.
 const IMPORT_DEPTH = 4
 
-/** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A size
- *  rule leaves it when an import loads it, so that it does not report a file twice. A
- *  `.claude/CLAUDE.local.md` has no check of its own, because `claude-md-startup-max-chars` and
- *  `claude-md-on-demand-max-chars` skip it. */
-function hasOwnSizeCheck(file: string): boolean {
-  const kind = classifyMemoryFile(file)
-  if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
-    return false
-  }
-  return kind === 'claude-md' || kind === 'claude-local' || kind === 'rule'
+/** True for a `CLAUDE.local.md` in a `.claude/` folder. Claude Code does not load it from that
+ *  place, so `claude-md-startup-max-chars` and `claude-md-on-demand-max-chars` skip it. */
+function isClaudeFolderLocal(file: string): boolean {
+  return (
+    classifyMemoryFile(file) === 'claude-local' && path.basename(path.dirname(file)) === '.claude'
+  )
 }
 
+/** True when a size rule skips the linted file `file`. The rule tests the path and the real path
+ *  of the file. The import walk tests the real path, so the rule and the walk agree on a link. */
+export function skipsLinted(file: string): boolean {
+  const real = realOf(file)
+  return isClaudeFolderLocal(file) || (typeof real === 'string' && isClaudeFolderLocal(real))
+}
+
+/** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A
+ *  `.claude/CLAUDE.local.md` has no check of its own, because the two size rules skip it. */
+function hasOwnSizeCheck(file: string): boolean {
+  const kind = classifyMemoryFile(file)
+  return (
+    (kind === 'claude-md' || kind === 'claude-local' || kind === 'rule') &&
+    !isClaudeFolderLocal(file)
+  )
+}
+
+/** True for a file that loads at launch with no import, as the size rules see it. These are the
+ *  CLAUDE.md files of the start folder, and a project rule file with no `paths`. `text` is the
+ *  text of the file. */
+function loadsAtLaunch(file: string, text: string): boolean {
+  if (!hasOwnSizeCheck(file) || !isStartFolder(memoryHome(file))) {
+    return false
+  }
+  return classifyMemoryFile(file) !== 'rule' || !isScopedRule(frontmatterOf(text)?.paths)
+}
+
+/** When the linted file loads: at launch, or on demand. */
+export type LoadTime = 'launch' | 'demand'
+
 /** The files that the imports of `file`, whose text is `text`, load to four hops, with more than
- *  `max` characters. Each one comes with the import of `file` that leads to it. The result leaves
- *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. It keeps a
- *  `.claude/CLAUDE.local.md`, which has no check of its own. It reads no file out
- *  of the folder `bound`. */
-export function longImports(file: string, text: string, bound: string, max: number): LongImport[] {
+ *  `max` characters. Each one comes with the import of `file` that leads to it. `when` tells when
+ *  `file` loads. The result leaves out a file that has its own report at the same load time:
+ *  - At launch, a file that loads at launch with no import. An import loads a subfolder file at
+ *    launch, so the result keeps it.
+ *  - On demand, a CLAUDE.md, CLAUDE.local.md or rule file.
+ *  The result keeps a `.claude/CLAUDE.local.md`, which has no check of its own. It reads no file
+ *  out of the folder `bound`. */
+export function longImports(
+  file: string,
+  text: string,
+  bound: string,
+  max: number,
+  when: LoadTime,
+): LongImport[] {
   const { imported } = followImports(file, text, bound, IMPORT_DEPTH)
   const imports = parseImports(text)
   const result: LongImport[] = []
   for (const [real, loaded] of imported) {
     const size = charCount(loaded.text)
-    if (size > max && !hasOwnSizeCheck(real)) {
+    const own = when === 'launch' ? loadsAtLaunch(real, loaded.text) : hasOwnSizeCheck(real)
+    if (size > max && !own) {
       result.push({
         token: imports[loaded.via] as MemoryImport,
         file: path.relative(bound, real).split(path.sep).join('/'),
@@ -394,4 +431,34 @@ export function longImports(file: string, text: string, bound: string, max: numb
     }
   }
   return result
+}
+
+// The files of the start folder whose imports load at launch. The docs name the imports of a
+// CLAUDE.md or CLAUDE.local.md file, and not those of a rule file.
+const START_FILES = ['CLAUDE.md', path.join('.claude', 'CLAUDE.md'), 'CLAUDE.local.md']
+
+/** True when a startup file can load `file` at launch. A startup file is a CLAUDE.md file of the
+ *  folder `start`. The check follows the imports of each startup file to four hops, as
+ *  `longImports` does. The result is also true when the check meets a path that it cannot read,
+ *  because that path can import `file`. It reads no file out of the folder `bound`. */
+export function mayLoadAtLaunch(file: string, start: string, bound: string): boolean {
+  const real = realOf(file)
+  const key = typeof real === 'string' ? real : path.resolve(file)
+  for (const name of START_FILES) {
+    const found = locate(path.join(start, name), bound)
+    if (found === 'missing') {
+      continue
+    }
+    const text = found === UNREADABLE ? UNREADABLE : readImported(found.real)
+    if (text === UNREADABLE) {
+      return true
+    }
+    if (text !== null) {
+      const chain = followImports(path.join(start, name), text, bound, IMPORT_DEPTH)
+      if (chain.unreadable || chain.loaded.has(key)) {
+        return true
+      }
+    }
+  }
+  return false
 }

@@ -5,7 +5,10 @@
 // - the files that such a file imports;
 // - a rule file in the `.claude/rules/` of a subfolder;
 // - a rule file with `paths` in the project `.claude/rules/`.
-// Claude Code does not load a `.claude/CLAUDE.local.md`, in any folder. The rule skips it, and
+// An import in a CLAUDE.md file of the start folder loads a file at launch. The rule skips such a
+// file, and `claude-md-startup-max-chars` reports it at the import. The rule also skips a file
+// when an import chain of the start folder holds a path that it cannot read.
+// Claude Code does not load a `.claude/CLAUDE.local.md` from that place. The rule skips it, and
 // the imports that it holds.
 // The home of a file is its folder, or the folder that holds its `.claude/`. The start folder is
 // the git top above the home, else the home, as in `claude-md-combined-size`. The docs check the
@@ -16,7 +19,13 @@ import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
 import { charCount, classifyMemoryFile, isScopedRule, memoryHome } from '../memory-files.ts'
-import { isStartFolder, longImports } from '../memory-imports.ts'
+import {
+  gitTop,
+  isStartFolder,
+  longImports,
+  mayLoadAtLaunch,
+  skipsLinted,
+} from '../memory-imports.ts'
 import { readFrontmatter } from '../skill-frontmatter.ts'
 import { repositoryRoot } from '../skill-tree.ts'
 
@@ -65,15 +74,16 @@ const rule: MarkdownRuleDefinition<{
       return {}
     }
     const file = path.resolve(context.filename)
-    // Claude Code does not load a `CLAUDE.local.md` in `.claude/`, and `claude-md-location`
+    // Claude Code does not load a `CLAUDE.local.md` from `.claude/`, and `claude-md-location`
     // reports it. The rule follows no import of it either.
-    if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
+    if (skipsLinted(file)) {
       return {}
     }
     const [{ max }] = context.options
     const { sourceCode } = context
     const home = memoryHome(file)
     const nested = !isStartFolder(home)
+    const bound = repositoryRoot(home)
     let scoped = false
     return {
       yaml(node) {
@@ -86,6 +96,18 @@ const rule: MarkdownRuleDefinition<{
           return
         }
         const size = charCount(sourceCode.text)
+        // The docs name the imports of a CLAUDE.md or CLAUDE.local.md file, and not those of a
+        // rule file.
+        const longs =
+          kind === 'rule' ? [] : longImports(file, sourceCode.text, bound, max, 'demand')
+        // A file that a startup file imports loads at launch, with its imports.
+        // `claude-md-startup-max-chars` reports it at that import.
+        if (
+          (size <= max && longs.length === 0) ||
+          mayLoadAtLaunch(file, gitTop(home) ?? home, bound)
+        ) {
+          return
+        }
         if (size > max) {
           context.report({
             loc: { start: { line: 1, column: 1 }, end: { line: 1, column: 2 } },
@@ -94,12 +116,7 @@ const rule: MarkdownRuleDefinition<{
             data: { size: String(size), max: String(max) },
           })
         }
-        // The docs name the imports of a CLAUDE.md or CLAUDE.local.md file, and not those of a
-        // rule file.
-        if (kind === 'rule') {
-          return
-        }
-        for (const long of longImports(file, sourceCode.text, repositoryRoot(home), max)) {
+        for (const long of longs) {
           context.report({
             loc: {
               start: sourceCode.getLocFromIndex(long.token.index),
