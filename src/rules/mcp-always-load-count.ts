@@ -1,5 +1,5 @@
 // The number of servers with `alwaysLoad: true` (docs/rules/mcp-always-load-count.md). Each loads
-// all its tools upfront. Startup can wait for it for up to five seconds by default. The MCP page
+// all its tools upfront. In a non-interactive session, startup waits for it. The MCP page
 // says to use it for "a small number of tools" and gives no number. So the option `max` has the
 // default 2 of the inventory row, and the message names the configured limit.
 // A plugin declares servers in `.mcp.json`, in `.json` files that the manifest names and inline,
@@ -91,7 +91,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: 'tooMany' }> 
     defaultOptions: [{ max: DEFAULT_MAX }],
     messages: {
       tooMany:
-        'At least {{count}} servers set `alwaysLoad: true` in the configs that the rule read. The configured limit is {{max}}. Each of these servers loads all its tools upfront, and startup can wait for it for up to 5 seconds by default.',
+        'At least {{count}} servers set `alwaysLoad: true` in the configs that the rule read. The configured limit is {{max}}. Each of these servers loads all its tools upfront. In a non-interactive session, startup waits for it, for up to 5 seconds by default.',
     },
   },
   create(context) {

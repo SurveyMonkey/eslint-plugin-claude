@@ -2,7 +2,8 @@
 // server. An empty array sets the key, so only a server that matches an entry loads, and no entry
 // matches. The managed settings page combines the lists of the managed files, so an entry in a
 // sibling file makes the list not empty. A sibling that the rule cannot read can hold entries, so
-// the rule then makes no report.
+// the rule then makes no report. A `true` for `allowManagedMcpServersOnly` in the file or in any
+// sibling also makes no report: the pair is the documented way to block all added servers.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'
 import { lastMember } from '../marketplace-json.ts'
@@ -35,13 +36,21 @@ const rule: JSONRuleDefinition<{ MessageIds: 'empty' }> = {
         if (list?.type !== 'Array' || list.elements.length > 0) {
           return
         }
+        // `allowManagedMcpServersOnly: true` with an empty list is the documented way to block
+        // the servers that users add to Claude Desktop. So the pair states the intent.
+        const only = lastMember(node.body, 'allowManagedMcpServersOnly')?.value
+        if (only?.type === 'Boolean' && only.value) {
+          return
+        }
         // The lists of the managed files combine. An entry in a sibling makes the list not empty.
+        // A `true` in any sibling states the intent, as in `mcp-disable-connectors-false`.
         const siblings = readManagedSource(context.filename)
         if (
           siblings === UNREADABLE ||
           siblings.some(
-            ({ allowedMcpServers }) =>
-              Array.isArray(allowedMcpServers) && allowedMcpServers.length > 0,
+            ({ allowedMcpServers, allowManagedMcpServersOnly }) =>
+              allowManagedMcpServersOnly === true ||
+              (Array.isArray(allowedMcpServers) && allowedMcpServers.length > 0),
           )
         ) {
           return

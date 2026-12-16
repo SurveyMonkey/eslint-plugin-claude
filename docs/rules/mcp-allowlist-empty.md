@@ -41,6 +41,10 @@ one list.[^merge] So the rule reads the sibling files:
 - A sibling with at least one entry makes the list not empty, so the rule makes no report.
 - A sibling with an empty list, no list, or a list that is not an array adds no entry.
 - A sibling that the rule cannot read can hold entries, so the rule makes no report.
+- `allowManagedMcpServersOnly: true` in the file, or in any sibling, makes no report. The pair
+  with an empty list is the documented way to block the servers that users add to Claude
+  Desktop.[^disable] A `false` in one file does not undo a `true` in another, so the rule does not
+  model the order.
 - Project and user settings add entries to the same list when Claude Code runs, unless
   `allowManagedMcpServersOnly` is `true`. The rule does not read them, so the empty list may not
   block every server.
@@ -64,6 +68,15 @@ Pass:
 }
 ```
 
+Pass, with the intent stated:
+
+```json
+{
+  "allowedMcpServers": [],
+  "allowManagedMcpServersOnly": true
+}
+```
+
 ## Usage
 
 Put the rule in `rules`, in the config block that extends `claude/recommended`. See
@@ -77,4 +90,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^empty]: [Control MCP server access for your organization: Match servers by URL, command, or name](https://code.claude.com/docs/en/managed-mcp#match-servers-by-url-command-or-name)
 [^allowed]: [All settings: allowedMcpServers](https://code.claude.com/docs/en/settings-reference#allowedmcpservers)
+[^disable]: [Control MCP server access for your organization: Disable MCP entirely](https://code.claude.com/docs/en/managed-mcp#disable-mcp-entirely)
 [^merge]: [Deploy managed settings: Split a file-based policy across teams](https://code.claude.com/docs/en/managed-settings#split-a-file-based-policy-across-teams)
