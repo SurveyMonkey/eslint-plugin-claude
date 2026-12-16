@@ -144,7 +144,8 @@ const opensSubstitution = (text: string, at: number) => /^\{[\s|]/.test(text.sli
 
 /** The index of the `'` that ends the ANSI-C quote `$'...'` whose `'` is at `start` in `text`, or
  *  the length of `text`. In this quote, a backslash escapes the next character. So `\'` does not
- *  end the quote. In double quotes, bash reads `$'` as plain text. */
+ *  end the quote. In double quotes, bash reads `$'` as plain text. The exception is a `$'` in a
+ *  `${...}` expansion (`expansionQuoteEnd`). */
 export function ansiQuoteEnd(text: string, start: number): number {
   for (let i = start + 1; i < text.length; i++) {
     const char = text.charAt(i)

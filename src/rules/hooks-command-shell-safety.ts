@@ -264,6 +264,12 @@ function append(into: string[], from: readonly string[]): void {
  *  plain text. So it scans each substitution in the body. `body` is true for that scan. A quoted
  *  delimiter stops each expansion, so the scan skips the body.
  *
+ *  In double quotes, a `${...}` expansion holds quotes of its own, as in `quoteEnd` of
+ *  `src/shell-words.ts`. A `"` in it opens a new quote. A `'...'` or a `$'...'` in it is a quote
+ *  too, so `"${x:-'"'}"` is one word. The scan reads the text of such a quote as a body. When bash
+ *  refuses the word (`expansionQuoteEnd`), the command does not run, and the scan stops with no
+ *  more names.
+ *
  *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
  *  result in the rest of the text counts, also one in quotes:
  *  - `closingParen` can stop at its depth limit, also in a `${ cmd; }` (`nestsTooDeep`). That
@@ -315,7 +321,7 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       quote = char === "'" ? '' : quote
     } else if (quote === '' && char === '$' && text.charAt(i + 1) === "'") {
       // An ANSI-C quote expands no variable. A backslash in it escapes the next character, so
-      // `\'` does not end it. In double quotes, `$'` is plain text.
+      // `\'` does not end it. In double quotes, `$'` is plain text, but not in an expansion.
       i = ansiQuoteEnd(text, i + 1)
     } else if (char === '$' && text.startsWith('(', i + 1)) {
       const end = closingParen(text, i + 1)
