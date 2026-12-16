@@ -61,6 +61,8 @@ describe(`${name}: a file that Claude Code reads the key from`, () => {
     expect(messages.map((message) => message.messageId)).toEqual(['conflict'])
     expect(messages[0]?.message).toContain('`credentials.preset`')
     expect(messages[0]?.message).toContain('"standard"')
+    expect(messages[0]?.message).not.toContain('`filesystem.denyRead`')
+    expect(messages[0]?.message).not.toContain('`credentials.files`')
   })
 
   it('reports one fault for the preset and the other entries, and names all three', () => {
@@ -99,8 +101,19 @@ describe(`${name}: what is not a conflict`, () => {
   it('is silent for preset "none", an unset preset, and a preset of another type or value', () => {
     expect(ids(sandbox({ disabled: true }, { preset: 'none' }))).toEqual([])
     expect(ids(sandbox({ disabled: true }, {}))).toEqual([])
-    for (const value of ['Standard', 'other', true, 1, null, ['standard'], {}]) {
-      expect(ids(sandbox({ disabled: true }, { preset: value })), String(value)).toEqual([])
+    const others = [
+      'Standard',
+      'standard-plus',
+      ' standard',
+      'other',
+      true,
+      1,
+      null,
+      ['standard'],
+      {},
+    ]
+    for (const value of others) {
+      expect(ids(sandbox({ disabled: true }, { preset: value })), JSON.stringify(value)).toEqual([])
     }
   })
 
