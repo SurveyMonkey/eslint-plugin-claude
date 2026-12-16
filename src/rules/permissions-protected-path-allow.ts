@@ -106,7 +106,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
       protectedEdit:
         '`{{rule}}` does not pre-approve writes to `{{path}}`, a protected path. Claude Code runs the protected-path check before it reads allow rules from settings. Remove the rule.',
       protectedSandbox:
-        '`{{entry}}` is at or under `{{path}}`, a protected path of the sandbox, and a sandboxed write to it can fail. An `allowWrite` entry does not make the write work. To change the file, edit it yourself. Remove the entry.',
+        '`{{entry}}` is at or under `{{path}}`, a protected path of the sandbox, and a sandboxed write to it can fail. To change the file, edit it yourself. Remove the entry.',
       criticalRemoval:
         '`{{rule}}` never approves the command: Claude Code does not let an allow rule approve `rm` or `rmdir` on a critical path such as `{{target}}`. Remove the rule.',
     },

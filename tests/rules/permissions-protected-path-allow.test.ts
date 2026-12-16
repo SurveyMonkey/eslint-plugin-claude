@@ -1,5 +1,5 @@
-// Allow rules in settings do not pre-approve a write to a protected path, an `allowWrite` entry
-// can write a protected path of the sandbox, and no allow rule approves `rm` or `rmdir` on a
+// Allow rules in settings do not pre-approve a write to a protected path, a sandboxed write to a
+// protected path of the sandbox can fail, and no allow rule approves `rm` or `rmdir` on a
 // critical path:
 // https://code.claude.com/docs/en/permission-modes#protected-paths
 // https://code.claude.com/docs/en/permission-modes#critical-paths
@@ -407,7 +407,7 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
   })
 
   it('is silent for a path that is not protected', () => {
-    for (const entry of ['build', './out/**', 'node_modules/.cache', 'src/.vscode', '.bashrc.d']) {
+    for (const entry of ['build', './out/**', 'node_modules/.cache', 'src/.vscode', '.zshrc.d']) {
       expect(ids(write(entry)), entry).toEqual([])
     }
   })
@@ -426,12 +426,7 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
   })
 
   it('is silent for an entry with a wildcard, which the sandbox may skip', () => {
-    for (const entry of [
-      '.claude/skills/*',
-      '.vscode/*.json',
-      '.git/hoo?s',
-      '.claude/[s]ettings.json',
-    ]) {
+    for (const entry of ['.vscode/*.json', '.vscode/?', '.vscode/[a]', '.claude/settings.json/*']) {
       expect(ids(write(entry)), entry).toEqual([])
     }
   })

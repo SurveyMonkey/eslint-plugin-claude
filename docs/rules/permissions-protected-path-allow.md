@@ -54,8 +54,7 @@ The rule is silent in these cases:
 - The pattern is above a protected path, as in `Edit(**)`. It also covers paths that Claude Code can pre-approve.
 - The pattern starts with `//`, and the next segment is not `**`. The rule cannot tell which directory it names.
 
-**An `allowWrite` entry for a protected path of the sandbox.** The sandbox denies writes to the files from which Claude
-Code loads configuration and code. The docs say that a sandboxed write to such a file "can fail", and to "edit it
+**An `allowWrite` entry for a protected path of the sandbox.** The docs say that a sandboxed write to such a file "can fail", and to "edit it
 yourself".[^sandbox][^allowwrite]
 
 The rule reads `sandbox.filesystem.allowWrite` in a project or local file. It reports an entry that is at or under one
@@ -95,7 +94,7 @@ that does not parse. [`permissions-rule-syntax`](permissions-rule-syntax.md) rep
 - A path rule in `deny` or `ask` is not an allow rule. This rule does not read it. In `allow`, a `param:value` specifier is a path pattern. It does not start at a protected path.
 - [`permissions-bypass-mode-committed`](permissions-bypass-mode-committed.md) reports the mode in which protected-path writes
   are allowed.
-- An `allowWrite` entry for a path outside the project, such as `~/.bashrc`, is for the planned heuristic rule
+- An `allowWrite` entry for a path outside the project, such as `~/.bashrc`, is for the heuristic rule
   `sandbox-allow-write-escalation`. This rule does not read it.
 
 Fail:
