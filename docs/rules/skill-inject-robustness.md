@@ -79,10 +79,10 @@ The rule skips a subcommand in these cases:
   inside. The rule takes the working directory as the directory where the command runs. It cannot
   see a `cd` of an earlier command. `echo` and `pwd` take no path, so they stay skipped.
 
-  The rule removes a redirect operator, so `</etc/x` and `< /etc/x` both read `/etc/x`. It skips
-  `/dev/null`, because the docs do not check a redirect to it.[^redirect] For a flag such as
-  `--file=/etc/x`, it reads the value after the `=`. It does not expand a variable, so `$HOME/x`
-  is inside. It cannot tell a pattern from a path, so `grep -r /api/ src` reports.
+  The rule removes a redirect operator, so `</etc/x` and `< /etc/x` both read `/etc/x`. It
+  counts `/dev/null` as inside, because the docs do not check a redirect to it.[^redirect] For a
+  flag such as `--file=/etc/x`, it reads the value after the `=`. It does not expand a variable,
+  so `$HOME/x` is inside. It cannot tell a pattern from a path, so `grep -r /api/ src` reports.
 
   The rule does not know the directories of `additionalDirectories`. Use the option `allow` for
   such a path, for example `Bash(cat /shared/*)`.
@@ -113,10 +113,9 @@ The rule makes no `unmatched` report in these cases:
   report is also off, because `|| true` is a Bash form.
 
 The rule does report when the skill has no `allowed-tools` and the command is not read-only, or
-reads a path outside the working directory. A
-`permissions.allow` rule in a settings file also allows a command, and the rule does not read
-settings. Use the option `allow` for these rules, or turn the rule on where the team keeps its
-rules in `allowed-tools`.
+reads a path outside the working directory. A `permissions.allow` rule in a settings file also
+allows a command, and the rule does not read settings. Use the option `allow` for these rules, or
+turn the rule on where the team keeps its rules in `allowed-tools`.
 
 For `relativePath`, the rule looks at one path of each subcommand. The path is the program when it
 has a `/`. Or it is the first argument of `bash`, `sh`, `zsh`, `node`, `python`, `python3`, `ruby`

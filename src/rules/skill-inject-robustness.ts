@@ -64,7 +64,7 @@ const REDIRECT = /^(?:\d*[<>]{1,2}|&>>?)/
 
 /** True when `path` is outside the working directory. It starts with `/` or `~`, or it has a `..`
  *  that leaves the directory. A relative path is inside. The docs do not check a redirect to
- *  `/dev/null`, and the rule skips it in each place. */
+ *  `/dev/null`, so the rule counts it as inside in each place. */
 function isOutsidePath(path: string): boolean {
   if (path === '/dev/null') {
     return false
