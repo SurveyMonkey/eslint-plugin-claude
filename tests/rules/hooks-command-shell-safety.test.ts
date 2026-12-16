@@ -158,6 +158,62 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
+  it('reports an indirect expansion outside quotes, and names the form (#1314)', () => {
+    // After `X=Y; Y='a b'`, bash 5.3.9 prints `[a][b]` for `${!X}` with no quotes. After
+    // `declare -A m; m['a b']=1`, it prints `[a][b]` for `${!m[@]}`. In double quotes, it
+    // prints `[a b]`.
+    const variable = (text: string) =>
+      lintJson(
+        name,
+        settings(hooks('PostToolUse', [command({ command: text })], 'Write')),
+        path.join(repo({}), '.claude/settings.json'),
+      ).map((message) => [message.messageId, message.message.match(/uses (\S+) with/)?.[1]])
+    expect(variable(`echo \${!X}`)).toEqual([['unquoted', `\${!X}`]])
+    expect(variable(`echo \${!X:-x}`)).toEqual([['unquoted', `\${!X}`]])
+    expect(variable(`echo \${!m[@]}`)).toEqual([['unquoted', `\${!m}`]])
+    // bash 5.3.9 splits `${!X@Q}`: indirection and then a transform.
+    expect(variable(`echo \${!X@Q}`)).toEqual([['unquoted', `\${!X}`]])
+    const [message] = lintJson(
+      name,
+      settings(hooks('PostToolUse', [command({ command: `rm -rf \${!X}` })], 'Write')),
+      path.join(repo({}), '.claude/settings.json'),
+    )
+    expect(message?.messageId).toBe('destructive')
+    expect(message?.message).toContain(`recursive flag on \${!X}, a path`)
+  })
+
+  it('is silent for a quoted indirect expansion and for a list of names (#1314)', () => {
+    // After `A1='p q'; AB=1`, bash 5.3.9 prints `[A1][AB]` for `${!A*}` with no quotes. A name
+    // holds no blank and no glob, so the list does not split.
+    for (const text of [
+      `echo "\${!X}"`,
+      `echo "\${!m[@]}"`,
+      `echo \${!A*}`,
+      `echo \${!A@}`,
+      `echo \${!AB*}`,
+    ]) {
+      expect(line(text), text).toEqual([])
+    }
+  })
+
+  it('matches an indirect expansion in rm by the name (#1314)', () => {
+    expect(line(`rm -rf "\${!X}"; echo $X`)).toEqual(['destructive'])
+    expect(line(`rm -rf "$X"; echo \${!X}`)).toEqual(['destructive'])
+    expect(line(`F=$(jq -r .x); rm -rf '\${F'`)).toEqual([])
+    expect(line(`F=$(jq -r .x); rm -rf "\${!F}"`)).toEqual(['destructive'])
+    expect(line(`rm -rf "\${!X}"`)).toEqual([])
+  })
+
+  it('reads a name in a nested brace expansion for rm (#1315)', () => {
+    // After `unset X Z; Y='a b'`, bash 5.3.9 prints `[a b]` for each form in double quotes.
+    expect(line(`Y=$(jq -r .a); rm -rf "\${X:-$Y}"`)).toEqual(['destructive'])
+    expect(line(`Y=$(jq -r .a); rm -rf "\${X:-\${Y}}"`)).toEqual(['destructive'])
+    expect(line(`Y=$(jq -r .a); rm -rf "\${X:-\${Z:-$Y}}"`)).toEqual(['destructive'])
+    expect(line(`echo $Y; rm -rf "\${X:-$Y}"`)).toEqual(['destructive'])
+    expect(line(`rm -rf "\${X:-$Y}"`)).toEqual([])
+    expect(line(`Y=$(jq -r .a); rm -rf "\${X:-a}"`)).toEqual([])
+  })
+
   it('is silent for a quoted variable inside a quoted command substitution', () => {
     for (const text of [
       'cd "$(dirname "$0")"',
