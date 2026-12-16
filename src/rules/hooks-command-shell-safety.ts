@@ -503,12 +503,6 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         i++
       }
     } else {
-      if (char === '\n') {
-        // bash runs the next line after a refused expansion.
-        keep()
-        commandStart = names.length
-        piped = false
-      }
       boundary = /[\s;|&<>]/.test(char)
       // True when `char` is a `(` after `NAME=` or `NAME+=`. It opens an array value. The scan
       // reads the word before the code below moves `wordStart`.
@@ -529,11 +523,11 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
           position = 'start'
           // A `|` alone, `|&`, or a `&` alone but not `&>`. The command before it is a subshell,
           // as is each command of a pipeline. So bash goes on with the next command after a
-          // refusal in it.
+          // refusal in it. bash also runs the next line.
           const pipe = char === '|' && !/\|/.test(text.charAt(i + 1) + text.charAt(i - 1))
           const background =
-            char === '&' && !/[&|]/.test(text.charAt(i - 1)) && !/[&>]/.test(text.charAt(i + 1))
-          if (pipe || background || piped) {
+            char === '&' && text.charAt(i - 1) !== '&' && !/[&>]/.test(text.charAt(i + 1))
+          if (pipe || background || piped || char === '\n') {
             keep()
           }
           piped = pipe || (piped && char === '&' && text.charAt(i - 1) === '|')
