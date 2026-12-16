@@ -1,5 +1,6 @@
 // `sandbox.filesystem.disabled: true` switches filesystem isolation off, so Claude Code does not
-// enforce `filesystem.denyRead` or a `deny` entry of `credentials.files`
+// enforce `filesystem.denyRead`, a `deny` entry of `credentials.files`, or the credential
+// locations that `credentials.preset: "standard"` hides
 // (docs/rules/sandbox-filesystem-disabled-conflict.md). Only user settings, managed settings and
 // `--settings` can set the key. A project or local file cannot, so its `denyRead` stays in force
 // and there is no conflict. The rule reads the managed files. `settings-key-scope` reports the
@@ -54,6 +55,10 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
           })
         if (hasDeny) {
           entries.push('the `credentials.files` entries with `"mode": "deny"`')
+        }
+        const preset = valueAt(node, ['sandbox', 'credentials', 'preset'])
+        if (preset?.type === 'String' && preset.value === 'standard') {
+          entries.push('the hidden credential locations of `credentials.preset` `"standard"`')
         }
         if (entries.length > 0) {
           context.report({
