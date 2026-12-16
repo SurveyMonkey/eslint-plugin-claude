@@ -1181,7 +1181,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ true || echo $[ "[" ]; }" $X`,
       `echo "\${ true || echo $[ "]" ]; }" $X`,
       `echo "\${ true || echo $[ ']' ]; }" $X`,
-      `echo "\${ true || echo $[ \\] ]; }" $X`,
+      `echo "\${ true || echo $[ \\[ ]; }" $X`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
@@ -1216,6 +1216,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in(a) : x;; esac; }" "$X"`,
       `echo "\${ case <(:) in *) :;; esac; }" "$X"`,
       `echo "\${ true || echo $[ "[" ]; }" "$X"`,
+      `echo "\${ true || echo $[ \\[ ]; }" "$X"`,
       // bash 5.3.9 prints `<y><a b>`.
       `echo "\${ case $[ a[1] ] in (0) echo y;; esac; }" "$X"`,
       // bash 5.3.9 prints `<ok><a b>`.
