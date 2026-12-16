@@ -105,7 +105,7 @@ describe(`${name}: the report`, () => {
     // bash runs the script of a `"$(...)"` or a backtick pair from the working directory.
     expect(shell('echo "$(./scripts/a.sh)"')).toEqual(['relative'])
     expect(shell('echo "a `./scripts/a.sh` b"')).toEqual(['relative'])
-    // bash 5.3.9 prints `avg 2` for an arithmetic expansion, and runs no `total/count` command.
+    // bash 5.3.9 prints `avg 2` with `total=6 count=3`, and runs no `total/count` command.
     expect(shell('echo "avg $((total/count))"')).toEqual([])
   })
 
