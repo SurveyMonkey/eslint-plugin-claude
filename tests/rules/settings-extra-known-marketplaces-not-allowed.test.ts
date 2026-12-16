@@ -81,6 +81,15 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(git, { ...git, url: 'https://git.example.com/b.git' })).toEqual(['notAllowed'])
   })
 
+  it('reports a url source when an entry differs by url', () => {
+    const url = { source: 'url', url: 'https://a.example/m.json' }
+    expect(idsFor(url, { ...url, url: 'https://b.example/m.json' })).toEqual(['notAllowed'])
+  })
+
+  it('reports a source with a * in a location other than a github repo', () => {
+    expect(idsFor({ source: 'directory', path: '/opt/*' }, DIR)).toEqual(['notAllowed'])
+  })
+
   it('reports a github source that a git entry of the same repository does not match', () => {
     expect(idsFor(GH, { source: 'git', url: 'https://github.com/acme/plugins.git' })).toEqual([
       'notAllowed',
@@ -91,6 +100,12 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(GH, { source: 'github', repo: 'other/*' })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'github', repo: 'Acme/*' })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'github', repo: 'acm/*' })).toEqual(['notAllowed'])
+    // The owner is a prefix of the repository, and the whole entry is `<owner>/*`.
+    const xacme = { source: 'github', repo: 'xacme/plugins' }
+    expect(idsFor(xacme, { source: 'github', repo: 'acme/*' })).toEqual(['notAllowed'])
+    const sub = { source: 'github', repo: 'sub/plugins' }
+    expect(idsFor(sub, { source: 'github', repo: 'acme/sub/*' })).toEqual(['notAllowed'])
+    expect(idsFor(GH, { source: 'github', repo: 'acme/*x' })).toEqual(['notAllowed'])
   })
 
   it('reports an owner wildcard that differs by ref or by its path', () => {
@@ -117,6 +132,8 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(GH, { source: 'github', repo: 'acme/*', ref: null })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'github', repo: 'acme/*', path: 1 })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'skills-dir' })).toEqual(['notAllowed'])
+    expect(idsFor(GH, { source: 'github' })).toEqual(['notAllowed'])
+    expect(idsFor(GH, { source: 'github', repo: 1 })).toEqual(['notAllowed'])
   })
 
   it('reports when a pathPattern does not match, does not compile, or is not a string', () => {
@@ -144,6 +161,9 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(GH, { source: 'hostPattern', hostPattern: '(' })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'hostPattern', hostPattern: 1 })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'pathPattern', pathPattern: '.*' })).toEqual(['notAllowed'])
+    // A `hostPattern` field counts only in an entry of the source `hostPattern`.
+    const other = { source: 'github', repo: 'x/y', hostPattern: '.*' }
+    expect(idsFor(GH, other)).toEqual(['notAllowed'])
   })
 
   it('reads the alias allowedMarketplaces, and the alias additionalMarketplaces', () => {
@@ -197,6 +217,8 @@ describe(`${name} (reports)`, () => {
   it('reads the last of two entries of one name', () => {
     const text = `{"strictKnownMarketplaces": [${json(DIR)}], "extraKnownMarketplaces": {"acme": ${json({ source: DIR })}, "acme": ${json({ source: GH })}}}`
     expect(idsAt({}, text)).toEqual(['notAllowed'])
+    const [message] = lintJson(name, text, path.join(repo({}), MAIN))
+    expect(message?.column).toBe(text.lastIndexOf('"acme"') + 1)
     const flipped = `{"strictKnownMarketplaces": [${json(DIR)}], "extraKnownMarketplaces": {"acme": ${json({ source: GH })}, "acme": ${json({ source: DIR })}}}`
     expect(idsAt({}, flipped)).toEqual([])
   })
@@ -278,6 +300,15 @@ describe(`${name} (silent)`, () => {
     expect(
       idsAt({ [MAIN]: json(strict(DIR)) }, { ...extra(DIR), ...strict() }, `${DROP}/10-a.json`),
     ).toEqual([])
+  })
+
+  it('is silent when only the lists of two files together match each marketplace', () => {
+    const files = { [`${DROP}/20-b.json`]: json(strict(GH)) }
+    const code = {
+      extraKnownMarketplaces: { a: { source: DIR }, b: { source: GH } },
+      ...strict(DIR),
+    }
+    expect(idsAt(files, code)).toEqual([])
   })
 
   it('is silent when the canonical key of one file and the alias of another combine', () => {
