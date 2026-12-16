@@ -5,9 +5,11 @@
 // https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands
 // https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces
 // https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed
-// An on value is `1`, `true`, `yes` or `on`, in any casing. A settings `env` entry sets the
+// An on value is `1`, `true`, `yes` or `on`, with any letter case. A settings `env` entry sets the
 // variable: https://code.claude.com/docs/en/env-vars#variables
 // https://code.claude.com/docs/en/env-vars#set-variables-in-settings-files
+// In a managed file, Claude Code reads a quoted `"true"` as `true`:
+// https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
 import { describe, expect, it } from 'vitest'
 import { lintJson } from '../rule-tester.test-support.ts'
 
@@ -214,5 +216,13 @@ describe(`${name}: a file that Claude Code does not read the key from`, () => {
       filesystem: { disabled: true },
     })
     expect(ids(code, HIDDEN, LINUX)).toEqual([])
+  })
+})
+
+describe(`${name}: the option platforms`, () => {
+  it('refuses an unknown platform, a repeated platform and an unknown option', () => {
+    expect(() => lint('{}', MANAGED, [{ platforms: ['plan9'] }])).toThrow('allowed values')
+    expect(() => lint('{}', MANAGED, [{ platforms: ['linux', 'linux'] }])).toThrow('duplicate')
+    expect(() => lint('{}', MANAGED, [{ platform: ['linux'] }])).toThrow('additional')
   })
 })
