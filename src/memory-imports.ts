@@ -364,7 +364,8 @@ const IMPORT_DEPTH = 4
 
 /** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A size
  *  rule leaves it when an import loads it, so that it does not report a file twice. A
- *  `.claude/CLAUDE.local.md` has no check of its own, because the size rules skip it. */
+ *  `.claude/CLAUDE.local.md` has no check of its own, because `claude-md-startup-max-chars` and
+ *  `claude-md-on-demand-max-chars` skip it. */
 function hasOwnSizeCheck(file: string): boolean {
   const kind = classifyMemoryFile(file)
   if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
@@ -375,7 +376,8 @@ function hasOwnSizeCheck(file: string): boolean {
 
 /** The files that the imports of `file`, whose text is `text`, load to four hops, with more than
  *  `max` characters. Each one comes with the import of `file` that leads to it. The result leaves
- *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. It reads no file out
+ *  out a CLAUDE.md, CLAUDE.local.md or rule file, which has its own check. It keeps a
+ *  `.claude/CLAUDE.local.md`, which has no check of its own. It reads no file out
  *  of the folder `bound`. */
 export function longImports(file: string, text: string, bound: string, max: number): LongImport[] {
   const { imported } = followImports(file, text, bound, IMPORT_DEPTH)
