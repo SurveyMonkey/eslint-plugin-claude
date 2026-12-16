@@ -70,6 +70,12 @@ describe(`${name}: the report`, () => {
     ).toEqual(['shebang', 'shebang'])
   })
 
+  it('reports a script in a substitution in double quotes (#1268)', () => {
+    // bash runs the script of a `"$(...)"` or a backtick pair.
+    expect(run(`echo "$("${P}"/hooks/b.sh)"`)).toEqual(['shebang'])
+    expect(run(`echo "\`${P}/hooks/b.sh\`"`)).toEqual(['shebang'])
+  })
+
   it('reports a script behind a link inside the repository', () => {
     const text = settings(hooks('Stop', [command({ command: `${P}/hooks/link.sh` })]))
     const root = repo({ '.claude/settings.json': text, 'real/b.sh': BAD })

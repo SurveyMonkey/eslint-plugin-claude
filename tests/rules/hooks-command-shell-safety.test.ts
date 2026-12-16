@@ -602,6 +602,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // H9 keeps the quotes of a quoted substitution in its word. Before, the `-c` line lost them and reported `$Y`.
     expect(line('bash -c "x=$(echo "$Y")"')).toEqual([])
     expect(line('bash -c "x=$(echo $Y)"')).toEqual(['unquoted'])
+    // A `-c` line in a `"$(...)"` counts too (#1268). bash 5.3.9 prints `[<a><b>]` with `X='a b'`
+    // in the environment.
+    expect(line(`echo "$(bash -c 'printf "<%s>" $X')"`)).toEqual(['unquoted'])
+    expect(line(`echo "$(bash -c 'printf "<%s>" "$X"')"`)).toEqual([])
   })
 
   it('reads the inside of a command substitution on its own', () => {
@@ -831,7 +835,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it('reads a variable after a "$(...)", a backtick pair or a $$ in double quotes (#1268)', () => {
-    // bash 5.3.9 splits `$X` after each quote, and not the `"$X"` partner.
+    // bash 5.3.9 splits `$X` after each quoted word. It does not split `"$X"`.
     for (const before of ['"$(true)"', '"`true`"', '"a$$"', '"$$(x)"']) {
       expect(line(`echo ${before} $X`), before).toEqual(['unquoted'])
       expect(line(`echo ${before} "$X"`), before).toEqual([])
