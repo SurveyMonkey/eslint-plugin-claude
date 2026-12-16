@@ -282,6 +282,8 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
       'ls 2>/tmp/err',
       'ls &>/tmp/out',
       'grep --file=/etc/x todo .',
+      // Only a flag splits at the `=`. A path that holds a `=` stays whole.
+      'cat /tmp/k=v',
       // The rule cannot tell a pattern from a path, so a pattern that starts with `/` reports.
       'grep -r /api/ src',
     ].map((text) => ({
