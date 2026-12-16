@@ -189,6 +189,12 @@ describe('sinkOf', () => {
     expect(sink(`echo x &>"\${| mktemp; }"`, 1)).toBe('other')
   })
 
+  it('reads a redirect before a "$(...)" word or a backtick pair in double quotes (#1268)', () => {
+    // bash 5.3.9 sends `echo` to stderr. The commands of the substitution come before the command.
+    expect(sink('echo >&2 "a $(date)"', 1)).toBe('stderr')
+    expect(sink('echo >&2 "a `date`"', 1)).toBe('stderr')
+  })
+
   it(`reads only a redirect operator before an & as a redirect (#1093)`, () => {
     // bash 5.3.9 prints `x >` and `b` for the first line: `\>` is text, and `&` ends the command.
     // So the pipe takes no output of `printf`. For the second line it prints `Y`: a backslash and
@@ -339,15 +345,21 @@ describe('scanCommands', () => {
 
   it('skips a comment in a command substitution in double quotes', () => {
     expect(commandsOf(`echo "$(echo a # it's\n)"; rm z`)).toEqual([
+      ['echo', 'a'],
       ['echo', `$(echo a # it's\n)`],
       ['rm', 'z'],
     ])
     expect(commandsOf('echo "$(echo a # )\n)"\nrm w')).toEqual([
+      ['echo', 'a'],
       ['echo', '$(echo a # )\n)'],
       ['rm', 'w'],
     ])
-    expect(commandsOf('echo "$(a$#)" "$(a #b')).toEqual([['echo', '$(a$#)', '$(a #b']])
+    // A `$(` with no `)` gives no commands. bash refuses the line.
+    expect(commandsOf('echo "$(a$#)" "$(a #b')).toEqual([['a$#'], ['echo', '$(a$#)', '$(a #b']])
     expect(commandsOf(`echo "$(# it's\n)" "$(a;# '\n)" "$(b|# '\n)" "$(c&# '\n)"; rm z`)).toEqual([
+      ['a'],
+      ['b'],
+      ['c'],
       ['echo', `$(# it's\n)`, `$(a;# '\n)`, `$(b|# '\n)`, `$(c&# '\n)`],
       ['rm', 'z'],
     ])
@@ -367,6 +379,9 @@ describe('scanCommands', () => {
       ['rm', '-rf', 'y'],
     ])
     expect(commandsOf('echo "$(echo $(date)#x)"; rm -rf y')).toEqual([
+      ['echo', '$'],
+      ['date'],
+      ['#x'],
       ['echo', '$(echo $(date)#x)'],
       ['rm', '-rf', 'y'],
     ])
@@ -389,6 +404,7 @@ describe('scanCommands', () => {
   it(`reads no comment in a \${...} expansion`, () => {
     // In a command substitution in double quotes.
     expect(commandsOf(`x="$(echo \${1% #*})" && rm -rf $TARGET`)).toEqual([
+      ['echo', `\${1% #*}`],
       [`x=$(echo \${1% #*})`],
       ['rm', '-rf', '$TARGET'],
     ])
@@ -462,6 +478,7 @@ describe('scanCommands', () => {
       ['rm', '-rf', '$T'],
     ])
     expect(commandsOf(`echo "$(echo $\${a # ')\n)"; rm -rf $T`)).toEqual([
+      ['echo', '$${a'],
       ['echo', `$(echo $\${a # ')\n)`],
       ['rm', '-rf', '$T'],
     ])
@@ -483,6 +500,8 @@ describe('scanCommands', () => {
     // A `#` after a blank in it starts a comment.
     for (const blank of [' ', '\n', '\t']) {
       expect(commandsOf(`x="$(echo \${${blank}a # it's\n})"; rm -rf $T`)).toEqual([
+        ...(blank === '\n' ? [['echo', '${'], ['a']] : [['echo', '${', 'a']]),
+        ['}'],
         [`x=$(echo \${${blank}a # it's\n})`],
         ['rm', '-rf', '$T'],
       ])
@@ -534,6 +553,91 @@ describe('scanCommands', () => {
       ['rm', '-rf', '$T'],
       ['echo', `\${ rm -rf $T`],
     ])
+  })
+
+  it('reads a command substitution in double quotes as one word, with its commands (#1268)', () => {
+    // bash 5.3.9 runs `rm` in each form, and takes its output. The commands in it come first.
+    expect(streams('echo "$(rm -rf $T)" b')).toEqual(['rm -rf $T:taken', 'echo $(rm -rf $T) b:out'])
+    expect(streams('echo "a `rm -rf $T` c" b')).toEqual([
+      'rm -rf $T:taken',
+      'echo a `rm -rf $T` c b:out',
+    ])
+    expect(streams(`x="\${y:-$(rm -rf $T)}" w`)).toEqual([
+      'rm -rf $T:taken',
+      `x=\${y:-$(rm -rf $T)} w:out`,
+    ])
+    // The commands of two substitutions keep their order, before the command of the word.
+    expect(commandsOf('echo "$(a)" "`b`"; c')).toEqual([
+      ['a'],
+      ['b'],
+      ['echo', '$(a)', '`b`'],
+      ['c'],
+    ])
+    // A pipe after the command takes no output of the substitution.
+    expect(streams('echo "$(date)" | cat')).toEqual(['date:taken', 'echo $(date):taken', 'cat:out'])
+  })
+
+  it(`reads the commands of a "$(...)" in a "\${ cmd; }", and of a "\${ cmd; }" in a "$(...)" (#1268)`, () => {
+    // bash 5.3.9 runs `rm` in each line. The inner commands come first.
+    expect(commandsOf(`echo "\${ echo "$(rm -rf $T)"; }" b`)).toEqual([
+      ['rm', '-rf', '$T'],
+      ['echo', '$(rm -rf $T)'],
+      ['echo', `\${ echo "$(rm -rf $T)"; }`, 'b'],
+    ])
+    expect(commandsOf(`echo "$(echo "\${ rm -rf $T; }")" b`)).toEqual([
+      ['rm', '-rf', '$T'],
+      ['echo', `\${ rm -rf $T; }`],
+      ['echo', `$(echo "\${ rm -rf $T; }")`, 'b'],
+    ])
+    // The output of `${| cmd; }` in a `$(...)` goes to the substitution, and not to the line.
+    expect(streams(`echo "$(echo "\${| echo a; }")"`)).toEqual([
+      'echo a:taken',
+      `echo \${| echo a; }:taken`,
+      `echo $(echo "\${| echo a; }"):out`,
+    ])
+  })
+
+  it('removes the escape backslashes of a backtick pair in double quotes (#1268)', () => {
+    // bash 5.3.9 prints `<[a b]>` for `p \"$X\"` and `<[a][b]>` for `p \$X`, with `X='a b'`. It
+    // prints `<[$X]>` for `p \\$X`, and `<[x]>` for `p \x`.
+    expect(commandsOf('echo "<`p \\"$X\\"`>"')).toEqual([
+      ['p', '$X'],
+      ['echo', '<`p \\"$X\\"`>'],
+    ])
+    expect(commandsOf('echo "<`p \\$X`>"')).toEqual([
+      ['p', '$X'],
+      ['echo', '<`p \\$X`>'],
+    ])
+    expect(commandsOf('echo "<`p \\\\$X \\x`>"')).toEqual([
+      ['p', '$X', 'x'],
+      ['echo', '<`p \\\\$X \\x`>'],
+    ])
+  })
+
+  it('opens no substitution at a ( or a { after $$ in double quotes (#1268)', () => {
+    // bash 5.3.9 prints `[<pid>(echo a)]` and `[<pid>{ echo b; }]`: `$$` is a parameter.
+    expect(commandsOf('echo "$$(echo a)"')).toEqual([['echo', '$$(echo a)']])
+    expect(commandsOf('echo "$${ echo b; }"')).toEqual([['echo', '$${ echo b; }']])
+    // bash 5.3.9 prints `[<pid>c]`, `[<pid>d]` and `[$e]`. A `$` after `$$` or after `\$` starts
+    // a substitution.
+    expect(commandsOf('echo "$$$(echo c)"')).toEqual([
+      ['echo', 'c'],
+      ['echo', '$$$(echo c)'],
+    ])
+    expect(commandsOf('echo "$$`echo d`"')).toEqual([
+      ['echo', 'd'],
+      ['echo', '$$`echo d`'],
+    ])
+    expect(commandsOf('echo "\\$$(echo e)"')).toEqual([
+      ['echo', 'e'],
+      ['echo', '$$(echo e)'],
+    ])
+  })
+
+  it('gives no commands for a "$(" or a backtick in double quotes that does not close (#1268)', () => {
+    // bash 5.3.9 refuses each line ("unexpected EOF"), and runs no part of it.
+    expect(commandsOf('echo "$(rm -rf $T')).toEqual([['echo', '$(rm -rf $T']])
+    expect(commandsOf('echo "`rm -rf $T')).toEqual([['echo', '`rm -rf $T']])
   })
 
   it(`reads a case pattern } in a "\${ cmd; }" substitution (#1270)`, () => {
@@ -685,20 +789,24 @@ describe('scanCommands', () => {
   it(`reads a parenthesis in a \${...} expansion in a substitution as plain text`, () => {
     // bash 5.3 prints `( #a)`, then `after`. The `#` is in the expansion.
     expect(commandsOf(`echo "$(echo \${x:-( #a)})"; echo after`)).toEqual([
+      ['echo', `\${x:-( #a)}`],
       ['echo', `$(echo \${x:-( #a)})`],
       ['echo', 'after'],
     ])
     // A lone parenthesis in the expansion does not change the level. bash 5.3 prints `(` or
     // `)`, then `RAN`.
     expect(commandsOf(`echo "$(echo \${a:-(})"; echo RAN`)).toEqual([
+      ['echo', `\${a:-(}`],
       ['echo', `$(echo \${a:-(})`],
       ['echo', 'RAN'],
     ])
     expect(commandsOf(`echo "$(echo \${a:-(} #c"\n)"; echo RAN`)).toEqual([
+      ['echo', `\${a:-(}`],
       ['echo', `$(echo \${a:-(} #c"\n)`],
       ['echo', 'RAN'],
     ])
     expect(commandsOf(`echo "$(echo \${a:-)} #c"\n)"; echo RAN`)).toEqual([
+      ['echo', `\${a:-)}`],
       ['echo', `$(echo \${a:-)} #c"\n)`],
       ['echo', 'RAN'],
     ])
@@ -708,6 +816,9 @@ describe('scanCommands', () => {
     // bash 5.3 prints `/dev/fd/63`, then `RAN`. `#x ")` is a comment.
     for (const operator of ['<', '>']) {
       expect(commandsOf(`echo "$(echo \${a:-${operator}(true #x ")\n)})"; echo RAN`)).toEqual([
+        ['echo', `\${a:-${operator}`],
+        ['true'],
+        ['}'],
         ['echo', `$(echo \${a:-${operator}(true #x ")\n)})`],
         ['echo', 'RAN'],
       ])
@@ -724,6 +835,7 @@ describe('scanCommands', () => {
 
   it(`reads no comment in a nested \${...} expansion in a substitution`, () => {
     expect(commandsOf(`x="$(echo \${@:-\${@} #*})" && rm -rf $T`)).toEqual([
+      ['echo', `\${@:-\${@} #*}`],
       [`x=$(echo \${@:-\${@} #*})`],
       ['rm', '-rf', '$T'],
     ])
@@ -733,6 +845,9 @@ describe('scanCommands', () => {
     // bash 5.3 prints `} #`, then `SECOND`. The `}` in the inner substitution does not end the
     // expansion, so the `#` stays in it.
     expect(streams(`echo "$(echo \${x:-$(echo }) #})"; echo SECOND`)).toEqual([
+      `echo \${x:-$:taken`,
+      'echo }:taken',
+      ' #}:taken',
       `echo $(echo \${x:-$(echo }) #}):out`,
       'echo SECOND:out',
     ])
@@ -745,11 +860,17 @@ describe('scanCommands', () => {
     ])
     // bash 5.3 prints `} #`, then `SECOND`. A `}` in backticks does not end the expansion.
     expect(commandsOf(`echo "$(echo \${@:-\`echo }\` #})"; echo SECOND`)).toEqual([
+      ['echo', `\${@:-`],
+      ['echo', '}'],
+      [' #}'],
       ['echo', `$(echo \${@:-\`echo }\` #})`],
       ['echo', 'SECOND'],
     ])
     // bash 5.3 prints `y`, then `hi`. In the inner substitution, the `#` starts a comment.
     expect(commandsOf(`echo "$(echo \${a:-$(true #c ')\n)y})"; echo hi`)).toEqual([
+      ['echo', `\${a:-$`],
+      ['true'],
+      ['y}'],
       ['echo', `$(echo \${a:-$(true #c ')\n)y})`],
       ['echo', 'hi'],
     ])
@@ -783,6 +904,9 @@ describe('scanCommands', () => {
     ])
     // In double quotes too. bash 5.3 prints `#y`, then `hi`.
     expect(commandsOf(`echo "$(echo \${a:-$(true) #y})"; echo hi`)).toEqual([
+      ['echo', `\${a:-$`],
+      ['true'],
+      [' #y}'],
       ['echo', `$(echo \${a:-$(true) #y})`],
       ['echo', 'hi'],
     ])
@@ -866,6 +990,11 @@ describe('scanCommands', () => {
     // In double quotes, `closingParen` reads the substitution and keeps the expansion open.
     // bash 5.3.9 sets `x='#y z'`, then runs `w`.
     expect(commandsOf(`x="$(echo \${a:-$(true) $(false) #y}) z" w`)).toEqual([
+      ['echo', `\${a:-$`],
+      ['true'],
+      [' $'],
+      ['false'],
+      [' #y}'],
       [`x=$(echo \${a:-$(true) $(false) #y}) z`, 'w'],
     ])
   })
@@ -1177,12 +1306,16 @@ describe('scanCommands', () => {
       `echo \${a:-( "$(true)" ) ) #c}; echo hi`,
     ]) {
       expect(commandsOf(text), text).toEqual([
+        ['true'],
         ['echo', `\${a:-( $(true) ) ) #c}`],
         ['echo', 'hi'],
       ])
     }
     // bash 5.3.9 prints `( ) #c ) #d`, then `hi`. bash 3.2.57 refuses the inner expansion.
     expect(commandsOf(`echo "\${a:-( $(echo \${b:-$(true) ) #c}) ) #d}"; echo hi`)).toEqual([
+      ['echo', `\${b:-$`],
+      ['true'],
+      [' ) #c}'],
       ['echo', `\${a:-( $(echo \${b:-$(true) ) #c}) ) #d}`],
       ['echo', 'hi'],
     ])
@@ -1419,6 +1552,7 @@ describe('scanCommands', () => {
       ['echo', 'hi'],
     ])
     expect(commandsOf(`echo "$(echo \${a:-x\n #y})"; echo hi`)).toEqual([
+      ['echo', `\${a:-x\n #y}`],
       ['echo', `$(echo \${a:-x\n #y})`],
       ['echo', 'hi'],
     ])
@@ -1444,6 +1578,9 @@ describe('scanCommands', () => {
     // In double quotes too. bash 5.3 reads `#y ')` as a comment, so the `)` on the next line
     // ends the substitution. It prints an empty line, then `hi`.
     expect(commandsOf(`echo "$(echo \${a:-$(true)} #y ')\n)"; echo hi`)).toEqual([
+      ['echo', `\${a:-$`],
+      ['true'],
+      ['}'],
       ['echo', `$(echo \${a:-$(true)} #y ')\n)`],
       ['echo', 'hi'],
     ])
@@ -1469,6 +1606,7 @@ describe('scanCommands', () => {
 
   it('reads no comment after an escaped character', () => {
     expect(commandsOf('echo "$(echo a\\ #b)"; rm -rf $T')).toEqual([
+      ['echo', 'a #b'],
       ['echo', '$(echo a\\ #b)'],
       ['rm', '-rf', '$T'],
     ])
@@ -1484,10 +1622,12 @@ describe('scanCommands', () => {
 
   it('joins a # after line continuations to the word before them', () => {
     expect(commandsOf('echo "$(echo a\\\n#b)"; rm -rf $T')).toEqual([
+      ['echo', 'a#b'],
       ['echo', '$(echo a\\\n#b)'],
       ['rm', '-rf', '$T'],
     ])
     expect(commandsOf('echo "$(echo a\\\n\\\n#b)"; rm -rf $T')).toEqual([
+      ['echo', 'a#b'],
       ['echo', '$(echo a\\\n\\\n#b)'],
       ['rm', '-rf', '$T'],
     ])
@@ -1505,17 +1645,20 @@ describe('scanCommands', () => {
 
   it('reads a comment after line continuations that follow white space or a new line', () => {
     expect(commandsOf('echo "$(echo a \\\n\\\n#b \')\n)"; rm -rf $T')).toEqual([
+      ['echo', 'a'],
       ['echo', "$(echo a \\\n\\\n#b ')\n)"],
       ['rm', '-rf', '$T'],
     ])
     // An escaped backslash before a new line is no continuation, so the `#` starts a word.
     expect(commandsOf('echo "$(echo a\\\\\n\\\n#b \')\n)"; rm -rf $T')).toEqual([
+      ['echo', 'a\\'],
       ['echo', "$(echo a\\\\\n\\\n#b ')\n)"],
       ['rm', '-rf', '$T'],
     ])
     expect(commandsOf('echo a \\\n\\\n#b; rm -rf $T\nc')).toEqual([['echo', 'a'], ['c']])
     // A backslash at the end of a comment joins no lines, so the next `#` follows a new line.
     expect(commandsOf('echo "$(a #c\\\n\\\n#d \')\n)"; rm -rf $T')).toEqual([
+      ['a'],
       ['echo', "$(a #c\\\n\\\n#d ')\n)"],
       ['rm', '-rf', '$T'],
     ])
@@ -1525,6 +1668,7 @@ describe('scanCommands', () => {
     // bash prints `a #b`, `a;#b` or `a>#b`: the escaped character stays in the word.
     for (const escaped of [' ', ';', '>']) {
       expect(commandsOf(`echo "$(echo a\\${escaped}\\\n#b)"\nrm -rf $T`)).toEqual([
+        ['echo', `a${escaped}#b`],
         ['echo', `$(echo a\\${escaped}\\\n#b)`],
         ['rm', '-rf', '$T'],
       ])
@@ -1533,6 +1677,7 @@ describe('scanCommands', () => {
 
   it('reads a comment after an earlier escaped character in the substitution', () => {
     expect(commandsOf('echo "$(echo \\a # \')\n)"; rm -rf $T')).toEqual([
+      ['echo', 'a'],
       ['echo', "$(echo \\a # ')\n)"],
       ['rm', '-rf', '$T'],
     ])
@@ -1540,6 +1685,7 @@ describe('scanCommands', () => {
 
   it('reads a comment after a backtick that starts a substitution', () => {
     expect(commandsOf('echo "$(echo `#b \'`)"; rm -rf $T')).toEqual([
+      ['echo'],
       ['echo', "$(echo `#b '`)"],
       ['rm', '-rf', '$T'],
     ])
@@ -1548,6 +1694,8 @@ describe('scanCommands', () => {
 
   it('reads a comment after a group in braces in a substitution', () => {
     expect(commandsOf('echo "$({ a; } # \')\n)"; rm -rf $T')).toEqual([
+      ['{', 'a'],
+      ['}'],
       ['echo', "$({ a; } # ')\n)"],
       ['rm', '-rf', '$T'],
     ])
@@ -1560,11 +1708,13 @@ describe('scanCommands', () => {
     expect(commandsOf('echo hi >\\\n#x; rm -rf $T')).toEqual([['echo', 'hi', '>']])
     for (const op of ['>', '<']) {
       expect(commandsOf(`echo "$(echo ${op}#x ')\n)"; rm -rf $T`)).toEqual([
+        ['echo', op],
         ['echo', `$(echo ${op}#x ')\n)`],
         ['rm', '-rf', '$T'],
       ])
     }
     expect(commandsOf('echo "$(echo >\\\n#x \')\n)"; rm -rf $T')).toEqual([
+      ['echo', '>'],
       ['echo', "$(echo >\\\n#x ')\n)"],
       ['rm', '-rf', '$T'],
     ])
@@ -1576,6 +1726,7 @@ describe('scanCommands', () => {
       ['rm', '-rf', '$T'],
     ])
     expect(commandsOf('echo "$(echo \\>#x)"; rm -rf $T')).toEqual([
+      ['echo', '>#x'],
       ['echo', '$(echo \\>#x)'],
       ['rm', '-rf', '$T'],
     ])
@@ -1613,23 +1764,49 @@ describe('scanCommands', () => {
 
   it('keeps a command substitution in double quotes in the word, with the quotes of its own', () => {
     expect(scanCommands('echo "$(echo "it\'s")" x').map(({ words }) => words)).toEqual([
+      ['echo', "it's"],
       ['echo', `$(echo "it's")`, 'x'],
     ])
     expect(commandsOf('echo "a $(f "b" \'c)\' d) e" f')).toEqual([
+      ['f', 'b', 'c)', 'd'],
       ['echo', 'a $(f "b" \'c)\' d) e', 'f'],
     ])
-    expect(commandsOf('echo "a `echo "b"` c" d')).toEqual([['echo', 'a `echo "b"` c', 'd']])
-    expect(commandsOf('echo "$(a $(b ")") c)" d')).toEqual([['echo', '$(a $(b ")") c)', 'd']])
-    expect(commandsOf('echo "$(echo \\) \\" x)" y')).toEqual([['echo', '$(echo \\) \\" x)', 'y']])
-    expect(commandsOf('echo "a `echo \\` b` c" d')).toEqual([['echo', 'a `echo \\` b` c', 'd']])
+    expect(commandsOf('echo "a `echo "b"` c" d')).toEqual([
+      ['echo', 'b'],
+      ['echo', 'a `echo "b"` c', 'd'],
+    ])
+    expect(commandsOf('echo "$(a $(b ")") c)" d')).toEqual([
+      ['a', '$'],
+      ['b', ')'],
+      ['c'],
+      ['echo', '$(a $(b ")") c)', 'd'],
+    ])
+    expect(commandsOf('echo "$(echo \\) \\" x)" y')).toEqual([
+      ['echo', ')', '"', 'x'],
+      ['echo', '$(echo \\) \\" x)', 'y'],
+    ])
+    // bash removes the backslash before the inner backtick, and then refuses the text of the pair
+    // ("unexpected EOF"). The reader reads the backtick as the start of a new pair.
+    expect(commandsOf('echo "a `echo \\` b` c" d')).toEqual([
+      ['echo'],
+      ['b'],
+      ['echo', 'a `echo \\` b` c', 'd'],
+    ])
   })
 
   it('reads a backslash, a substitution and a backtick pair inside a quote inside a substitution', () => {
-    expect(commandsOf('echo "$(echo "a\\"b" c)" d')).toEqual([['echo', '$(echo "a\\"b" c)', 'd']])
+    expect(commandsOf('echo "$(echo "a\\"b" c)" d')).toEqual([
+      ['echo', 'a"b', 'c'],
+      ['echo', '$(echo "a\\"b" c)', 'd'],
+    ])
     expect(commandsOf('echo "$(echo "x $(y ")") z")" d')).toEqual([
+      ['y', ')'],
+      ['echo', 'x $(y ")") z'],
       ['echo', '$(echo "x $(y ")") z")', 'd'],
     ])
     expect(commandsOf('echo "$(echo "x `y ")` z")" d')).toEqual([
+      ['y', ')'],
+      ['echo', 'x `y ")` z'],
       ['echo', '$(echo "x `y ")` z")', 'd'],
     ])
   })

@@ -245,15 +245,25 @@ describe(`${name}: a quoted placeholder`, () => {
     // bash 5.3.9 prints `[</p/a><b/x>[[y]]]` when the path is `/p/a b`. The outer level reads the pair.
     const pair = 'echo `cat $CLAUDE_PROJECT_DIR/x; echo $(case a in a) echo y;; esac)`'
     expect(run(pair)).toEqual(['unquoted'])
+    // A backtick pair in double quotes with a `case` command in a `$(...)` has no next level. The
+    // word reader gives the commands of the pair, with its own quotes (#1268). bash 5.3.9 prints
+    // `[a][b]` for the first line and `[a b]` for the second, when the path is `a b`.
+    expect(run(`echo "\`printf '[%s]' $(case a in a) :;; esac) ${P}\`"`)).toEqual(['unquoted'])
+    expect(run(`echo "\`printf '[%s]' $(case a in a) :;; esac) \\"${P}\\"\`"`)).toEqual([])
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case login ${P}/f)"`)).toEqual(['unquoted'])
   })
 
-  it('is silent for a substitution that is too deep to read', () => {
-    expect(run(`${'echo "$('.repeat(150)}cat ${P}${')"'.repeat(150)}`)).toEqual([])
-    expect(run(`${'echo "$('.repeat(101)}cat ${P}${')"'.repeat(101)}`)).toEqual([])
+  it('reads a "$( chain past MAX_NESTING to the depth that the word reader closes', () => {
+    // At level `MAX_NESTING`, the word reader gives the commands of each `"$(...)"` that it can
+    // close (#1268). It closes 51 levels of `"$(`. So these chains report. bash splits the path.
+    expect(run(`${'echo "$('.repeat(151)}cat ${P}${')"'.repeat(151)}`)).toEqual(['unquoted'])
+    expect(run(`${'echo "$('.repeat(150)}cat ${P}${')"'.repeat(150)}`)).toEqual(['unquoted'])
+    expect(run(`${'echo "$('.repeat(101)}cat ${P}${')"'.repeat(101)}`)).toEqual(['unquoted'])
+    // Past that depth, the rule is silent.
+    expect(run(`${'echo "$('.repeat(152)}cat ${P}${')"'.repeat(152)}`)).toEqual([])
     // A chain of `MAX_NESTING` levels still reports.
     expect(run(`${'echo "$('.repeat(100)}cat ${P}${')"'.repeat(100)}`)).toEqual(['unquoted'])
     expect(run(`${'echo "$('.repeat(20)}cat ${P}${')"'.repeat(20)}`)).toEqual(['unquoted'])

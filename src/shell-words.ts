@@ -613,11 +613,13 @@ export interface Command {
  *  backslash in a comment joins no lines.
  *
  *  A quote or a backslash joins characters into one word. A quote is not part of the word. In an
- *  ANSI-C quote (`$'...'`), a backslash escapes the next character. A command substitution in
- *  double quotes is part of the word, and holds quotes of its own. A `${...}` expansion in double
- *  quotes holds quotes of its own too, as in `quoteEnd`. In double quotes, a bash 5.3
- *  substitution (`${ cmd; }` or `${| cmd; }`) is part of the word too, and also gives its own
- *  commands. A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
+ *  ANSI-C quote (`$'...'`), a backslash escapes the next character. In double quotes, a
+ *  substitution is part of the word, and holds quotes of its own. This is true of `$(...)`, a
+ *  backtick pair, `${ cmd; }` and `${| cmd; }`. Each also gives its own commands, before the
+ *  command of the word. A `$(` or a backtick with no end gives no commands: bash refuses the line. A
+ *  `${...}` expansion in double quotes holds quotes of its own too, as in `quoteEnd`. In double
+ *  quotes, `$$` is a parameter, so a `(` or a `{` after it starts no substitution.
+ *  A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
  *  A new line stays in it when the next line has a `}`. A command or process substitution in it
  *  gives its own commands. After the substitution, the rest of the expansion is a new command. */
 export function scanCommands(line: string): Command[] {
@@ -702,6 +704,17 @@ export function scanCommands(line: string): Command[] {
       shown = []
     }
   }
+  // The commands of a substitution in double quotes go before the current command. `out` is true
+  // when the output of the substitution is the output of the line, as for `${| cmd; }`.
+  const spliceInner = (text: string, out = false) => {
+    const inner = scanCommands(text).map((command) => ({
+      ...command,
+      stdout: out && command.stdout,
+    }))
+    commands.splice(start, 0, ...inner)
+    start += inner.length
+    shown.push(...inner.filter(({ stdout }) => stdout))
+  }
   for (let i = 0; i < line.length; i++) {
     const char = line.charAt(i)
     const glued: boolean = closed
@@ -757,8 +770,15 @@ export function scanCommands(line: string): Command[] {
       }
     } else if (quote !== '' && quote.endsWith(char)) {
       quote = ''
+    } else if (quote === '"' && line.startsWith('$$', i)) {
+      // `$$` is a parameter, so a `(` or a `{` after it starts no substitution.
+      word += '$$'
+      i++
     } else if (quote === '"' && char === '$' && line.startsWith('(', i + 1)) {
       const end = closingParen(line, i + 1)
+      if (end < line.length) {
+        spliceInner(line.slice(i + 2, end))
+      }
       word += line.slice(i, end + 1)
       i = end
     } else if (quote === '"' && char === '$' && opensSubstitution(line, i)) {
@@ -769,19 +789,20 @@ export function scanCommands(line: string): Command[] {
         word += line.slice(i)
         i = line.length
       } else {
-        const out = line.charAt(i + 2) === '|' && !ticks && substitutions === 0
-        const inner = scanCommands(line.slice(i + 3, end)).map((command) => ({
-          ...command,
-          stdout: out && command.stdout,
-        }))
-        commands.splice(start, 0, ...inner)
-        start += inner.length
-        shown.push(...inner.filter(({ stdout }) => stdout))
+        spliceInner(
+          line.slice(i + 3, end),
+          line.charAt(i + 2) === '|' && !ticks && substitutions === 0,
+        )
         word += line.slice(i, end + 1)
         i = end
       }
     } else if (quote === '"' && char === '`') {
-      const end = closingTick(line, i)
+      // In a backtick pair in double quotes, bash removes a backslash before `$`, a backtick, a
+      // backslash or a double quote. Then it reads the text as commands.
+      const end = tickEnd(line, i)
+      if (end < line.length) {
+        spliceInner(line.slice(i + 1, end).replace(/\\([$`\\"])/g, '$1'))
+      }
       word += line.slice(i, end + 1)
       i = end
     } else if (quote !== '') {

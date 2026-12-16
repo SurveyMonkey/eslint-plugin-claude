@@ -68,8 +68,9 @@ string.
   there.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
   when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The rule matches the variable by its name, and not by where it is in the text. The rule does not follow the indirection. It treats `${!X}` as the name `X`. A name in a nested expansion counts too, as `Y` in `"${X:-$Y}"` and `"${X:-${Y}}"`. A variable holds hook input when the text
-  assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
-  substitution in double quotes, as in `"${ rm -rf $d; }"`. A `destructive` report replaces an
+  assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a
+  substitution in double quotes, as in `"$(rm -rf $d)"`, ``"`rm -rf $d`"`` and `"${ rm -rf $d; }"`. bash runs
+  each of them. A `destructive` report replaces an
   `unquoted` report for the same text. The rule reads the command line first, then each `-c` line, then each script, and reports the first finding.
 
 ### Depth limits
