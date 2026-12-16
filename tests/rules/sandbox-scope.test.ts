@@ -164,7 +164,16 @@ describe(`${name}: an allowRead entry for a location hidden by default`, () => {
       expect(ids(allowRead(entry)), entry).toEqual([])
     }
     // The exception is for the exact names, directly in ~/.ssh.
-    for (const entry of ['~/.ssh/known_hosts.old', '~/.ssh/keys/known_hosts', '~/.ssh/sub/a.pub']) {
+    for (const entry of [
+      '~/.ssh/known_hosts.old',
+      '~/.ssh/keys/known_hosts',
+      '~/.ssh/sub/a.pub',
+      '~/.ssh/id_rsa.pub.bak',
+    ]) {
+      expect(ids(allowRead(entry)), entry).toEqual(['hiddenRead'])
+    }
+    // The exception is for ~/.ssh only, not for the same names in another location.
+    for (const entry of ['~/.aws/known_hosts', '~/.aws/id.pub', '~/.gnupg/allowed_signers']) {
       expect(ids(allowRead(entry)), entry).toEqual(['hiddenRead'])
     }
   })

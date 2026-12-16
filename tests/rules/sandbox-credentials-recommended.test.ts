@@ -104,6 +104,8 @@ describe(`${name}: the locations that the sandbox hides by default`, () => {
     expect(ids(repo({ [DROP_IN]: none }), MANAGED, ON, [])).toEqual(['presetNone'])
     // A file that sets "standard" can override the "none" of another.
     expect(ids(repo({ [DROP_IN]: standard }), MANAGED, preset('none'), [])).toEqual([])
+    // The rule does not read the merge order, so a "standard" in the linted file wins too.
+    expect(ids(repo({ [DROP_IN]: none }), MANAGED, preset('standard'), [])).toEqual([])
     // A project file is not part of a managed source.
     expect(ids(repo({ [PROJECT]: none }), MANAGED, ON, [])).toEqual([])
   })
