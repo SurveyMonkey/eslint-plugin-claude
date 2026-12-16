@@ -91,7 +91,7 @@ last review. The kinds of value are below.
   `fileSuggestion` need `type: "command"` and `command`. `modelPicker` rows need `model`.
   `modelPricing` rows need `input`, `output`, `cacheRead` and `cacheWrite`.
   `footerLinksRegexes` rows need `type`, `pattern` and `url`. `sshConfigs` rows need `id`, `name`
-  and `sshHost`. `sshHostCommands` rows need `id`, `name` and `command`. `allowedChannelPlugins`
+  and `sshHost`. `sshHostCommands` rows need `id`, `name` and `command`. An `id` has 1 to 64 characters. Use ASCII letters, digits, `.`, `_` and `-`. The first character is a letter or digit. An `id` is unique across `sshHostCommands` and `sshConfigs` of one file. A `name` is one line of up to 200 code points. A `startDirectory` starts with `/` or `~/`, or is `~`.[^ssh] `allowedChannelPlugins`
   rows are `{marketplace, plugin}`, or a `plugin@marketplace` string. `strictPluginOnlyCustomization` is `true` or an array of strings,
   because Claude Code ignores a name that it does not know. `policyHelper` needs `path`.
   `forceLoginOrgUUID` and `allowedAdminConsoleOrgUUIDs` are a UUID or an array of UUIDs.
@@ -202,6 +202,7 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^plugins]: [All settings: appendPlugins](https://code.claude.com/docs/en/settings-reference#appendplugins)
 [^gateway]: [All settings: gatewayInternalNetworks](https://code.claude.com/docs/en/settings-reference#gatewayinternalnetworks)
 [^vim]: [All settings: vimInsertModeRemaps](https://code.claude.com/docs/en/settings-reference#viminsertmoderemaps)
+[^ssh]: [All settings: sshHostCommands](https://code.claude.com/docs/en/settings-reference#sshhostcommands)
 [^tips]: [All settings: spinnerTipsOverride](https://code.claude.com/docs/en/settings-reference#spinnertipsoverride)
 [^remotepreview]: [All settings: disableRemotePreviewScripts](https://code.claude.com/docs/en/settings-reference#disableremotepreviewscripts)
 [^providers]: [All settings: allowedProviders](https://code.claude.com/docs/en/settings-reference#allowedproviders)

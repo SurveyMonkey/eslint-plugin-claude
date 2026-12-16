@@ -34,6 +34,7 @@ on the key for a tip key, or on the object for a tip object.
 | `remoteControlAtStartup: true`                                                                    | Ignores it. A repository can turn auto-connect off, and cannot turn it on[^remote]                                                                  |
 | `isolatePeerMachines: false`                                                                      | A `true` from any file applies, so a project file can turn the requirement on and not off[^isolate]                                                 |
 | `disableClaudeAiConnectors: false`                                                                | A `true` in any file applies, and a project `false` cannot override it. The value is the same as unset[^connectors]                                 |
+| `disableRemoteControl: false`                                                                     | A `true` from any file applies on v2.1.339 or later, so a project `false` cannot turn it off[^disablerc]                                            |
 | `crossSessionInbound: "accept"`                                                                   | Applies a project value only when it is stricter than the value from managed, `--settings` or user settings. `accept` is the least strict[^inbound] |
 | `forceLoginMethod: "gateway"`                                                                     | Treats it as unset. Only a managed source on the machine can set it[^login]                                                                         |
 | `remote.defaultEnvironmentId` that starts with `ccpool_`                                          | Ignores a self-hosted environment ID. It reads one from user settings, managed settings and `--settings` only[^environment]                         |
@@ -98,6 +99,7 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^remote]: [All settings: remoteControlAtStartup](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup)
 [^isolate]: [All settings: isolatePeerMachines](https://code.claude.com/docs/en/settings-reference#isolatepeermachines)
 [^connectors]: [All settings: disableClaudeAiConnectors](https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors)
+[^disablerc]: [All settings: disableRemoteControl](https://code.claude.com/docs/en/settings-reference#disableremotecontrol)
 [^inbound]: [All settings: crossSessionInbound](https://code.claude.com/docs/en/settings-reference#crosssessioninbound)
 [^login]: [All settings: forceLoginMethod](https://code.claude.com/docs/en/settings-reference#forceloginmethod)
 [^environment]: [All settings: remote.defaultEnvironmentId](https://code.claude.com/docs/en/settings-reference#remote-defaultenvironmentid)

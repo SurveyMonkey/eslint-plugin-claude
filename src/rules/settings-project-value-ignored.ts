@@ -14,6 +14,7 @@ const name = 'settings-project-value-ignored' as const
 type MessageId =
   | 'remoteControl'
   | 'cannotTurnOff'
+  | 'remoteControlOff'
   | 'notStricter'
   | 'gateway'
   | 'selfHosted'
@@ -39,6 +40,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
         'Claude Code ignores "remoteControlAtStartup": true in a project or local settings file. A repository can turn auto-connect off, and cannot turn it on.',
       cannotTurnOff:
         'A project or local settings file cannot turn off "{{key}}". Claude Code applies a true from any file, so "false" here has no effect.',
+      remoteControlOff:
+        'A project or local settings file cannot turn off "disableRemoteControl". Claude Code applies a true from any file, so "false" here has no effect. This applies on Claude Code v2.1.339 or later.',
       notStricter:
         'Claude Code ignores "crossSessionInbound": "accept" in a project or local settings file. It applies a project value only when it is stricter than the value from managed, user or --settings sources: "hold" or "refuse".',
       gateway:
@@ -76,6 +79,11 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
           if (value?.type === 'Boolean' && !value.value) {
             context.report({ node: value, messageId: 'cannotTurnOff', data: { key } })
           }
+        }
+
+        const remoteOff = memberValue(body, 'disableRemoteControl')
+        if (remoteOff?.type === 'Boolean' && !remoteOff.value) {
+          context.report({ node: remoteOff, messageId: 'remoteControlOff' })
         }
 
         const inbound = memberValue(body, 'crossSessionInbound')

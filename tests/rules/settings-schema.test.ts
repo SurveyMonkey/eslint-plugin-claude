@@ -628,11 +628,14 @@ jsonTester.run('settings-schema (types)', rule, {
     bad({ sshConfigs: ['a'] }, type('sshConfigs[0]', 'an object')),
     bad(
       { sshHostCommands: [{ id: 5, name: 'n', command: 'c' }] },
-      type('sshHostCommands[0].id', 'a string'),
+      type(
+        'sshHostCommands[0].id',
+        'a string of up to 64 ASCII letters, digits, ".", "_" and "-", starting with a letter or digit',
+      ),
     ),
     bad(
       { sshHostCommands: [{ id: 'a', name: 5, command: 'c' }] },
-      type('sshHostCommands[0].name', 'a string'),
+      type('sshHostCommands[0].name', 'a string on one line'),
     ),
     bad(
       { sshHostCommands: [{ id: 'a', name: 'n', command: 5 }] },
@@ -644,7 +647,7 @@ jsonTester.run('settings-schema (types)', rule, {
     ),
     bad(
       { sshHostCommands: [{ id: 'a', name: 'n', command: 'c', startDirectory: 5 }] },
-      type('sshHostCommands[0].startDirectory', 'a string'),
+      type('sshHostCommands[0].startDirectory', 'a string that starts with "/" or "~/", or is "~"'),
     ),
     bad(
       { worktree: { symlinkDirectories: 'a', sparsePaths: [1] } },
@@ -1217,6 +1220,135 @@ jsonTester.run('settings-schema (shapes)', rule, {
       { theme: 'custom:a b' },
       oneOf('theme', 'a built-in theme, "custom:<slug>" or "custom:<plugin>:<slug>"'),
     ),
+  ],
+})
+
+// The field limits of an `sshHostCommands` entry:
+// https://code.claude.com/docs/en/settings-reference#sshhostcommands
+const SSH_ID =
+  'a string of up to 64 ASCII letters, digits, ".", "_" and "-", starting with a letter or digit'
+const SSH_NAME = 'a string on one line'
+const SSH_DIRECTORY = 'a string that starts with "/" or "~/", or is "~"'
+const sshEntry = (fields: object) => ({ id: 'a', name: 'n', command: 'c', ...fields })
+const ssh = (...entries: object[]) => ({ sshHostCommands: entries })
+const duplicate = (key: string) => err('duplicateId', { key })
+
+jsonTester.run('settings-schema (sshHostCommands limits)', rule, {
+  valid: [
+    // Each value at its limit.
+    ...ALL.map((filename) => ({
+      code: obj(
+        ssh(
+          sshEntry({ id: 'A'.repeat(64), name: 'n'.repeat(200), startDirectory: '/' }),
+          sshEntry({ id: '9._-', name: '', startDirectory: '~' }),
+          sshEntry({ id: 'b', name: '😀'.repeat(200), startDirectory: '~/work' }),
+          sshEntry({ id: 'c', startDirectory: '/srv/app' }),
+        ),
+      ),
+      filename,
+    })),
+    // The same id in two files is for the other file: the check reads one file.
+    { code: obj(ssh(sshEntry({ id: 'x' }))), filename: managed },
+    // A different id in `sshConfigs` is no clash.
+    {
+      code: obj({
+        ...ssh(sshEntry({ id: 'x' })),
+        sshConfigs: [{ id: 'y', name: 'n', sshHost: 'h' }],
+      }),
+      filename: project,
+    },
+    // Two keys of one name: the last counts.
+    {
+      code: '{"sshHostCommands": [{"id": "x", "name": "n", "command": "c"}, {"id": "y", "name": "n", "command": "c"}], "sshConfigs": [{"id": "x", "name": "n", "sshHost": "h"}], "sshConfigs": null}',
+      filename: project,
+    },
+    // A null list is no value.
+    { code: obj({ sshHostCommands: null, sshConfigs: null }), filename: project },
+    // The name: U+2028 and U+2029 are not a line end here.
+    ...['a\u2028b', 'a\u2029b'].map((name) => ({
+      code: obj(ssh(sshEntry({ name }))),
+      filename: project,
+    })),
+  ],
+  invalid: [
+    bad(ssh(sshEntry({ id: 5 })), type('sshHostCommands[0].id', SSH_ID)),
+    // Two ids of a wrong type are no clash: each has the type report only.
+    bad(
+      ssh(sshEntry({ id: 5 }), sshEntry({ id: 5 })),
+      type('sshHostCommands[0].id', SSH_ID),
+      type('sshHostCommands[1].id', SSH_ID),
+    ),
+    bad(ssh(sshEntry({ name: 5 })), type('sshHostCommands[0].name', SSH_NAME)),
+    bad(
+      ssh(sshEntry({ startDirectory: 5 })),
+      type('sshHostCommands[0].startDirectory', SSH_DIRECTORY),
+    ),
+    // The id: ASCII letters, digits, ".", "_" and "-", a letter or digit first, 64 at most.
+    ...['', '-a', '.a', '_a', 'a b', 'a/b', 'a\u00e9', 'a\n', 'A'.repeat(65)].map((id) =>
+      bad(ssh(sshEntry({ id })), format('sshHostCommands[0].id', SSH_ID)),
+    ),
+    // The name: one line, 200 code points at most.
+    bad(ssh(sshEntry({ name: 'a\nb' })), format('sshHostCommands[0].name', SSH_NAME)),
+    bad(ssh(sshEntry({ name: 'a\rb' })), format('sshHostCommands[0].name', SSH_NAME)),
+    bad(
+      ssh(sshEntry({ name: 'n'.repeat(201) })),
+      range('sshHostCommands[0].name', 'a string of at most 200 characters'),
+    ),
+    bad(
+      ssh(sshEntry({ name: '😀'.repeat(201) })),
+      range('sshHostCommands[0].name', 'a string of at most 200 characters'),
+    ),
+    // The start directory: "/" or "~/" first, or "~".
+    ...['work', './work', '~work', '~~', '', 'C:\\work'].map((startDirectory) =>
+      bad(
+        ssh(sshEntry({ startDirectory })),
+        format('sshHostCommands[0].startDirectory', SSH_DIRECTORY),
+      ),
+    ),
+    // An id that two entries share, in the list or across the two lists. The later one reports.
+    bad(
+      ssh(sshEntry({ id: 'x' }), sshEntry({ id: 'y' }), sshEntry({ id: 'x' })),
+      duplicate('sshHostCommands[2].id'),
+    ),
+    bad(
+      {
+        sshConfigs: [{ id: 'x', name: 'n', sshHost: 'h' }],
+        ...ssh(sshEntry({ id: 'x' })),
+      },
+      duplicate('sshHostCommands[0].id'),
+    ),
+    bad(
+      {
+        ...ssh(sshEntry({ id: 'x' })),
+        sshConfigs: [{ id: 'x', name: 'n', sshHost: 'h' }],
+      },
+      duplicate('sshConfigs[0].id'),
+    ),
+    bad(
+      {
+        ...ssh(sshEntry({ id: 'x' }), sshEntry({ id: 'x' })),
+        sshConfigs: [{ id: 'x', name: 'n', sshHost: 'h' }],
+      },
+      duplicate('sshHostCommands[1].id'),
+      duplicate('sshConfigs[0].id'),
+    ),
+    // A duplicate in a managed file and a drop-in reports too.
+    ...[managed, dropIn].map((filename) => ({
+      code: obj(ssh(sshEntry({ id: 'x' }), sshEntry({ id: 'x' }))),
+      filename,
+      errors: [duplicate('sshHostCommands[1].id')],
+    })),
+    // The message text.
+    {
+      code: obj(ssh(sshEntry({ id: 'x' }), sshEntry({ id: 'x' }))),
+      filename: project,
+      errors: [
+        {
+          message:
+            'The "id" at "sshHostCommands[1].id" is the same as an earlier "id" in "sshHostCommands" or "sshConfigs". Use an id that no other entry has.',
+        },
+      ],
+    },
   ],
 })
 
