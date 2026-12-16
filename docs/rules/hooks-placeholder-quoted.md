@@ -39,8 +39,9 @@ The rule also reads inside `$(...)` and a backtick pair. The text there has its 
 `$(cat "$CLAUDE_PROJECT_DIR"/x)` passes. The rule reports `$(cat $CLAUDE_PROJECT_DIR/x)`, also inside
 double quotes. bash splits the path in the substitution.
 
-Past 100 levels of substitutions, the rule stops (`MAX_NESTING`). Then it reports the first placeholder in a
-substitution of the last level, also in quotes.
+Past 100 levels of substitutions, the rule stops (`MAX_NESTING`). Then it reports the first placeholder in the text
+of a substitution at level 100. That text holds each deeper level. The report comes also in quotes, and after a
+backslash or a `$$`.
 
 ### What `claude plugin validate` reports
 

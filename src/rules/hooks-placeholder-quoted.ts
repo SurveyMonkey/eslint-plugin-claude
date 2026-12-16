@@ -38,8 +38,8 @@ function takenBefore(line: string, offset: number): boolean {
  *  characters delimit each mark, so a quoted text such as "0 0" cannot look like one.
  *
  *  A bare `$NAME` that a backslash escapes gets no mark. Bash does not expand it, so the path
- *  does not split. A bare `$NAME` after an odd run of `$` also gets no mark, because `$$` takes
- *  its `$`. Claude Code replaces `${NAME}` as plain text, before the shell runs. So a backslash
+ *  does not split. A bare `$NAME` whose `$` a `$$` takes also gets no mark (see `takenBefore`).
+ *  Claude Code replaces `${NAME}` as plain text, before the shell runs. So a backslash
  *  or a `$$` does not protect that form.
  *
  *  Out of quotes, the reader drops the backslash of a mark. In quotes, it keeps it. A `${...}` expansion does
@@ -88,14 +88,15 @@ interface Level {
   end: number
 }
 
-/** Each command substitution and backtick pair in `line`, at the level of `line`. A
+/** Each command substitution and backtick pair in `line`, at the level of `line`, and the end of
+ *  the text that the level reads. A
  *  nested one is in the text of its outer one. Single quotes, ANSI-C quotes `$'...'` and comments
  *  hide a substitution. In double quotes, bash reads `$'` as plain text.
  *  A `#` after a blank in a `${...}` expansion starts a comment here, to the next new line. That
  *  can miss a report. It gives no false report. In backticks, the shell removes a backslash before
  *  `$`, a backtick or a backslash. In double quotes, it also removes one before a double quote.
  *
- *  In double quotes, a `${...}` expansion holds quotes of its own (bash 5.3.9 probe). A `"` in it
+ *  In double quotes, a `${...}` expansion holds quotes of its own, as bash 5.3.9 shows. A `"` in it
  *  opens a new quote. A `'` in it starts a text to the next `'`, which holds a `"` and a `}`.
  *  The shell still runs a substitution in that text. A backslash there is plain text.
  *
@@ -103,7 +104,7 @@ interface Level {
  *  after the `)` of a subshell starts a comment.
  *
  *  `closingParen` cannot tell the `)` of a `case` pattern from the `)` that ends a substitution.
- *  So the level ends at the `$` of a `$(...)` whose text holds a `case` command (see `CASE`). */
+ *  So the level ends at the `$` of a `$(...)` whose text has a `CASE` match. */
 function substitutionsIn(line: string): Level {
   const inner: Substitution[] = []
   let quoted = false
@@ -135,6 +136,7 @@ function substitutionsIn(line: string): Level {
     } else if (char === '$' && line.charAt(i + 1) === "'" && !quoted) {
       i = ansiQuoteEnd(line, i + 1)
     } else if (char === '$' && quoted && !single && /^\{[^\s|]/.test(line.slice(i + 1, i + 3))) {
+      // The test of `opensExpansion` in `src/shell-words.ts`: `${ ` and `${|` open no expansion.
       braces++
       i++
     } else if (char === '}' && braces > 0 && !single) {
@@ -183,8 +185,8 @@ function substitutionsIn(line: string): Level {
 /** The first reference in `line` that sits outside quotes at its own level, or undefined. Bash
  *  splits the value of a reference in a command substitution, also when the substitution is in
  *  double quotes. So this function reads the line with `levelReference`, and then the text of each
- *  substitution at the next level. At each level, the rule reads no text from a `$(...)` with a
- *  `case` command on (see `substitutionsIn`).
+ *  substitution at the next level. At each level, the rule reads no text from the `$` of a
+ *  `$(...)` with a `CASE` match to the end of the level (see `substitutionsIn`).
  *
  *  Level `MAX_NESTING` reads no next level. So the rule fails closed there: the first reference
  *  in the text of a substitution of that level gets a report, also in quotes. */
