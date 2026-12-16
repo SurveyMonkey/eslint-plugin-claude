@@ -1144,6 +1144,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) :;; esac\n}" $X`,
       `echo "\${ case a in a) :;; es\\\nac }" $X`,
       `echo "\${ case a in esac }" $X`,
+      // A quote or a substitution in the word of the `case` command.
+      `echo "\${ case "a" in esac }" $X`,
+      `echo "\${ case \${ echo }; } in esac }" $X`,
       `echo "\${ case a in a) :; esac; echo $[1;;2]; }" $X`,
       `echo "\${ for case in a; do :; done }" $X`,
       `echo "\${ [[ case ]] }" $X`,
