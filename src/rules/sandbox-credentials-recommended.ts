@@ -1,7 +1,8 @@
-// The default read policy of the sandbox lets commands read credential files. Claude Code
-// protects only the entries that a source lists (docs/rules/sandbox-credentials-recommended.md).
-// The managed settings advice is to add entries for `~/.aws` and `~/.ssh`
-// (https://code.claude.com/docs/en/sandboxing#enforce-sandboxing-with-managed-settings).
+// From Claude Code v2.1.341, the sandbox hides `~/.aws`, `~/.ssh` and other credential locations
+// by default (https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default).
+// `sandbox.credentials.preset: "none"` turns that list off. Claude Code honors the key from user
+// and managed settings only (docs/rules/sandbox-credentials-recommended.md). So the rule reports
+// in two cases only: a managed source sets `preset` to "none", or `minVersion` is below 2.1.341.
 // These entries count: a `filesystem.denyRead` entry, a `credentials.files` entry, and a `Read`
 // deny rule that starts with `~` or `//`. Claude Code adds the `Read` deny rules to `denyRead`
 // (https://code.claude.com/docs/en/settings-reference#sandbox-filesystem). A `mask` entry counts
@@ -12,8 +13,10 @@
 // is `off` in `recommended`. `sandbox-filesystem-disabled-conflict` and `sandbox-weakening-options`
 // own `filesystem.disabled`, so the rule is silent there. The rule does not read `allowRead`.
 import type { JSONRuleDefinition } from '@eslint/json'
+import { HIDDEN_SINCE } from '../data/hidden-credentials.ts'
 import { docsUrl } from '../docs-url.ts'
 import type { ValueNode } from '../marketplace-json.ts'
+import { MIN_VERSION_SCHEMA, supportsBefore } from '../min-version.ts'
 import { SETTINGS_FILES } from '../permission-listener.ts'
 import { sandboxPath, valueAt } from '../permission-sandbox.ts'
 import {
@@ -69,31 +72,51 @@ function protectedPaths(objects: readonly SettingsObject[], isManaged: boolean):
   return [...stringsAt(objects, ['sandbox', 'filesystem', 'denyRead']), ...files, ...rules]
 }
 
-const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'open' }> = {
+/** True when a managed source turns the default list off: a file sets `preset` to "none", and
+ *  no file sets it to "standard". The rule does not read the merge order, so a "standard" in any
+ *  file makes it silent. */
+function presetNone(objects: readonly SettingsObject[], isManaged: boolean): boolean {
+  const presets = objects.map((object) => at(object, ['sandbox', 'credentials', 'preset']))
+  return isManaged && presets.includes('none') && !presets.includes('standard')
+}
+
+type MessageId = 'open' | 'presetNone'
+
+type Options = [{ minVersion?: string }]
+
+const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: MessageId }> = {
   meta: {
     type: 'suggestion',
     docs: {
-      description: 'Deny sandboxed commands the credential directories ~/.aws and ~/.ssh',
+      description:
+        'Deny sandboxed commands ~/.aws and ~/.ssh when Claude Code does not hide them by default',
       url: docsUrl(name),
     },
-    schema: [],
+    schema: [MIN_VERSION_SCHEMA],
+    defaultOptions: [{}],
     messages: {
-      open: 'The sandbox is on, and nothing in this source keeps sandboxed commands from reading {{directories}}. The default read policy still allows credential files. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths. A user settings file can hold them, and this rule cannot see it.',
+      open: 'Before Claude Code v{{since}}, the sandbox hides no credential location by default, and your minVersion is {{minVersion}}. Nothing in this source keeps sandboxed commands from reading {{directories}}. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths. A user settings file can hold them, and this rule cannot see it.',
+      presetNone:
+        'This managed source sets "sandbox.credentials.preset" to "none", so the sandbox does not hide credential locations by default. Nothing in this source keeps sandboxed commands from reading {{directories}}. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths, or remove the "none" value.',
     },
   },
   create(context) {
     if (isHiddenDropIn(context.filename)) {
       return {}
     }
+    const [{ minVersion }] = context.options
     const isManaged = kindOf(context.filename) === 'managed'
+    const old = supportsBefore(minVersion, HIDDEN_SINCE)
     return {
       Document(node) {
         const enabled = valueAt(node, ['sandbox', 'enabled'])
         const { objects, complete } = sourceOf(context.filename, context.sourceCode.text)
+        const none = presetNone(objects, isManaged)
         if (
           boolOf(at(objects[0], ['sandbox', 'enabled']), isManaged, true) !== true ||
           !complete ||
-          !sandboxOn(objects, isManaged)
+          !sandboxOn(objects, isManaged) ||
+          (!none && !old)
         ) {
           return
         }
@@ -110,8 +133,12 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'open' }> = {
         if (!lifted && open.length > 0) {
           context.report({
             node: enabled as ValueNode,
-            messageId: 'open',
-            data: { directories: open.map((dir) => `\`${dir}\``).join(' and ') },
+            messageId: none ? 'presetNone' : 'open',
+            data: {
+              directories: open.map((dir) => `\`${dir}\``).join(' and '),
+              minVersion: String(minVersion),
+              since: HIDDEN_SINCE,
+            },
           })
         }
       },

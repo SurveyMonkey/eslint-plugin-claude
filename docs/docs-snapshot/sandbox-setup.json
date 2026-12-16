@@ -107,12 +107,6 @@
       "text": "### Turn on sandboxing across projects\n\nTo turn sandboxing on across projects, add this setting to `~/.claude/settings.json`.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"enabled\": true\n  }\n}\n```\n\nTo use auto-allow, set both `sandbox.enabled` and `sandbox.autoAllowBashIfSandboxed` to `true`. The Bash sandboxing reference explains [which settings file applies](/docs/en/sandbox-reference#settings-files-for-sandbox-settings).\n\nYou can ask Claude to make these edits for you."
     },
     {
-      "heading": "Deny access to your credentials",
-      "id": "deny-access-to-your-credentials",
-      "hash": "603ade6ac03207d673e25e10b6352ddf8dda897725b7931a38314eb37a5819c4",
-      "text": "### Deny access to your credentials\n\nClaude Code v2.1.341 and later [hide common credential locations by default](/docs/en/sandbox-reference#credentials-hidden-by-default). Sandboxed commands can read your other credential files and see secrets you exported as environment variables. To limit that access, deny each file, folder, and variable in the [`sandbox.credentials`](/docs/en/settings-reference#sandbox-credentials) setting in `~/.claude/settings.json`.\n\nThis `sandbox.credentials` setting denies two credential locations and one variable.\n\n```json theme={null}\n{\n  \"sandbox\": {\n    \"credentials\": {\n      \"files\": [\n        {\"path\": \"~/.npmrc\", \"mode\": \"deny\"},\n        {\"path\": \"~/.kube\", \"mode\": \"deny\"}\n      ],\n      \"envVars\": [{\"name\": \"GITHUB_TOKEN\", \"mode\": \"deny\"}]\n    }\n  }\n}\n```\n\nAfter that, the sandbox hides the contents of a denied file or folder.\n\nTo block Claude's Read tool too, add a [`Read` deny rule](/docs/en/permissions#read-and-edit)."
-    },
-    {
       "heading": "Run a program outside the sandbox",
       "id": "run-a-program-outside-the-sandbox",
       "hash": "0e01b407c512b1ca828b34b5cd0242a042489d245215cd53ebc04ee90c9ab2d5",

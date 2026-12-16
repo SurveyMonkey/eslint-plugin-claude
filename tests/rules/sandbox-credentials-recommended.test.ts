@@ -1,11 +1,15 @@
-// The default read policy of the sandbox lets commands read credential files, and Claude Code
-// protects only the entries that a source lists. The docs advise `~/.aws` and `~/.ssh`:
-// https://code.claude.com/docs/en/sandboxing#enforce-sandboxing-with-managed-settings
+// From Claude Code v2.1.341, the sandbox hides `~/.aws`, `~/.ssh` and other credential locations
+// by default. `sandbox.credentials.preset: "none"` turns the list off, from user or managed
+// settings only:
+// https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default
+// https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset
 // https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denyread
-// The rule reads the project pair, or one managed source, from disk. A `filesystem.denyRead`
-// entry, a `credentials.files` entry and a `Read` deny rule all count. The `sandbox` example of
-// the settings reference denies `~/.aws/credentials` only, so it reports for `~/.ssh`. Claude Code
-// drops a `mask` entry and the key `filesystem.disabled` from the two project files.
+// So the rule reports only for a managed `preset: "none"`, or for a `minVersion` below 2.1.341.
+// Most cases below set `minVersion` to 2.1.300. The rule reads the project pair, or one managed
+// source, from disk. A `filesystem.denyRead` entry, a `credentials.files` entry and a `Read` deny
+// rule all count. The `sandbox` example of the settings reference denies `~/.pgpass` only, so
+// with an old `minVersion` it reports both directories. Claude Code drops a `mask` entry and the
+// key `filesystem.disabled` from the two project files.
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { repo } from '../agent-settings.test-support.ts'
@@ -17,20 +21,95 @@ const LOCAL = '.claude/settings.local.json'
 const MANAGED = 'managed-settings.json'
 const DROP_IN = 'managed-settings.d/10-a.json'
 const HIDDEN = 'managed-settings.d/.10-a.json'
+const OLD = [{ minVersion: '2.1.300' }]
 
 const file = (fields: object) => JSON.stringify(fields)
 const ON = { sandbox: { enabled: true } }
 const deny = (...paths: string[]) => ({
   sandbox: { enabled: true, filesystem: { denyRead: paths } },
 })
-const at = (root: string, name_: string, text: string) =>
-  lintJson(name, text, path.join(root, name_))
-const ids = (root: string, name_: string, fields: object | string) =>
-  at(root, name_, typeof fields === 'string' ? fields : file(fields)).map(
+const at = (root: string, name_: string, text: string, options: unknown[] = OLD) =>
+  lintJson(name, text, path.join(root, name_), options)
+const ids = (root: string, name_: string, fields: object | string, options: unknown[] = OLD) =>
+  at(root, name_, typeof fields === 'string' ? fields : file(fields), options).map(
     (message) => message.messageId,
   )
-const alone = (fields: object | string, name_ = PROJECT) => ids(repo({}), name_, fields)
-const message = (fields: object) => at(repo({}), PROJECT, file(fields))[0]?.message ?? ''
+const alone = (fields: object | string, name_ = PROJECT, options: unknown[] = OLD) =>
+  ids(repo({}), name_, fields, options)
+const message = (fields: object, name_ = PROJECT, options: unknown[] = OLD) =>
+  at(repo({}), name_, file(fields), options)[0]?.message ?? ''
+const preset = (value: unknown, fields: object = {}) => ({
+  sandbox: { enabled: true, ...fields, credentials: { preset: value } },
+})
+
+describe(`${name}: the locations that the sandbox hides by default`, () => {
+  it('is silent with no minVersion, in every kind of file', () => {
+    for (const name_ of [PROJECT, LOCAL, MANAGED, DROP_IN]) {
+      expect(alone(ON, name_, []), name_).toEqual([])
+    }
+  })
+
+  it('reports a minVersion below 2.1.341, and is silent from 2.1.341', () => {
+    for (const minVersion of ['2.1.300', '2.1.340', '2.0.999', '1.9.400']) {
+      expect(alone(ON, PROJECT, [{ minVersion }]), minVersion).toEqual(['open'])
+    }
+    for (const minVersion of ['2.1.341', '2.1.400', '2.2.0', '3.0.0']) {
+      expect(alone(ON, PROJECT, [{ minVersion }]), minVersion).toEqual([])
+    }
+  })
+
+  it('names the version in the message, and no default deny list claim', () => {
+    const text = message(ON, PROJECT, [{ minVersion: '2.1.300' }])
+    expect(text).toContain('v2.1.341')
+    expect(text).toContain('2.1.300')
+    expect(text).not.toContain('default read policy')
+  })
+
+  it('reports preset none in a managed file, with no minVersion', () => {
+    for (const name_ of [MANAGED, DROP_IN]) {
+      expect(alone(preset('none'), name_, []), name_).toEqual(['presetNone'])
+    }
+    const text = message(preset('none'), MANAGED, [])
+    expect(text).toContain('"none"')
+    expect(text).toContain('`~/.aws` and `~/.ssh`')
+  })
+
+  it('is silent for preset none in a project file, which Claude Code ignores there', () => {
+    for (const name_ of [PROJECT, LOCAL]) {
+      expect(alone(preset('none'), name_, []), name_).toEqual([])
+    }
+  })
+
+  it('is silent for preset standard, or a preset that is not the word none', () => {
+    for (const value of ['standard', 'None', true, null, ['none']]) {
+      expect(alone(preset(value), MANAGED, []), JSON.stringify(value)).toEqual([])
+    }
+  })
+
+  it('is silent for preset none when the source keeps both directories unreadable', () => {
+    const filesystem = { filesystem: { denyRead: ['~/.aws', '~/.ssh'] } }
+    expect(alone(preset('none', filesystem), MANAGED, [])).toEqual([])
+    const half = { filesystem: { denyRead: ['~/.aws'] } }
+    expect(message(preset('none', half), MANAGED, [])).toContain('`~/.ssh`')
+    expect(message(preset('none', half), MANAGED, [])).not.toContain('`~/.aws`')
+  })
+
+  it('gives one report when a managed preset none meets an old minVersion', () => {
+    expect(alone(preset('none'), MANAGED)).toEqual(['presetNone'])
+  })
+
+  it('reads the preset of each file of a managed source', () => {
+    const none = file({ sandbox: { credentials: { preset: 'none' } } })
+    const standard = file({ sandbox: { credentials: { preset: 'standard' } } })
+    expect(ids(repo({ [DROP_IN]: none }), MANAGED, ON, [])).toEqual(['presetNone'])
+    // A file that sets "standard" can override the "none" of another.
+    expect(ids(repo({ [DROP_IN]: standard }), MANAGED, preset('none'), [])).toEqual([])
+    // The rule does not read the merge order, so a "standard" in the linted file wins too.
+    expect(ids(repo({ [DROP_IN]: none }), MANAGED, preset('standard'), [])).toEqual([])
+    // A project file is not part of a managed source.
+    expect(ids(repo({ [PROJECT]: none }), MANAGED, ON, [])).toEqual([])
+  })
+})
 
 describe(`${name}: one file`, () => {
   it('reports the sandbox on with no entry, in every kind of file', () => {
@@ -41,7 +120,7 @@ describe(`${name}: one file`, () => {
 
   it('names the missing directories, at the value of enabled', () => {
     const text = '{\n  "sandbox": {\n    "enabled": true\n  }\n}'
-    const [report] = lintJson(name, text, '/repo/.claude/settings.json')
+    const [report] = lintJson(name, text, '/repo/.claude/settings.json', OLD)
     expect([report?.line, report?.column]).toEqual([3, 16])
     expect(report?.message).toContain('`~/.aws`')
     expect(report?.message).toContain('`~/.ssh`')
@@ -54,15 +133,18 @@ describe(`${name}: one file`, () => {
     expect(message(deny('~/.ssh'))).not.toContain('`~/.ssh`')
   })
 
-  it('reports the sandbox example of the settings reference, for the ssh directory', () => {
-    expect(
-      message({
-        sandbox: {
-          enabled: true,
-          filesystem: { allowWrite: ['/tmp/build'], denyRead: ['~/.aws/credentials'] },
-        },
-      }),
-    ).toContain('`~/.ssh`')
+  it('reports the sandbox example of the settings reference, for both directories', () => {
+    const example = {
+      sandbox: {
+        enabled: true,
+        autoAllowBashIfSandboxed: true,
+        excludedCommands: ['docker compose *'],
+        filesystem: { allowWrite: ['/tmp/build', '~/.kube'], denyRead: ['~/.pgpass'] },
+        network: { allowedDomains: ['github.com', '*.npmjs.org'] },
+      },
+    }
+    expect(message(example)).toContain('`~/.aws` and `~/.ssh`')
+    expect(alone(example, PROJECT, [])).toEqual([])
   })
 
   it('is silent when denyRead names both directories, or a path below them', () => {
