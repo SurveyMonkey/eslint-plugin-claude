@@ -530,7 +530,7 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
           if (pipe || background || piped || char === '\n') {
             keep()
           }
-          piped = pipe || (piped && char === '&' && text.charAt(i - 1) === '|')
+          piped = pipe || (char === '&' && text.charAt(i - 1) === '|')
           commandStart = names.length
         } else if (word !== '') {
           position = positionAfter(position, word)

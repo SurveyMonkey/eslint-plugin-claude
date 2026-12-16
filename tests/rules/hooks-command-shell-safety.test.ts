@@ -1813,6 +1813,7 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       `{ echo "\${x:-$'"'}"; echo $d; }`,
       `echo "\${x:-$'"'}"; echo $d; echo "\${x:-$'"'}"`,
       `true | cat\necho "\${x:-$'"'}"; echo $d`,
+      `true | cat & echo "\${x:-$'"'}"; echo $d`,
       // bash reads the text of a process substitution again, and runs no command of the line:
       // "unexpected EOF while looking for matching `}'".
       `cat <(echo "\${x:-$'"'}"); echo $d`,
