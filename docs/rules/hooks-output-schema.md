@@ -40,7 +40,7 @@ command prints as a literal, and reports these faults at the `command` string.
 | `classifierAsync`  | `classifierContext` from a handler with `async` or `asyncRewake`. Claude Code ignores the field in the response of a hook in the background.[^classifier]                                                                |
 | `policyBlock`      | A top-level `decision` of `"block"` in a `ConfigChange` handler whose matcher is exactly `policy_settings`. Claude Code ignores a block for that source.[^config-change]                                                 |
 
-The rule reports each fault once for a handler.
+The rule reports each fault once for a handler. It reports each field of `modelSwitch` and `skillShellBlock` once.
 
 ### What the other rules own
 

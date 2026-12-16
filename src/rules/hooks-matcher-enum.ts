@@ -8,19 +8,17 @@ import {
   REMOVED_MATCHER_VALUES,
 } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener, quotedList } from '../hooks-config.ts'
+import {
+  compileMatcher,
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+  isToolSpec,
+  quotedList,
+} from '../hooks-config.ts'
 
 const name = 'hooks-matcher-enum' as const
-
-/** The regular expression for `pattern`, or undefined when it does not compile.
- *  `hooks-matcher-syntax` reports that case. */
-function compile(pattern: string): RegExp | undefined {
-  try {
-    return new RegExp(pattern)
-  } catch {
-    return undefined
-  }
-}
 
 const rule: Rule.RuleModule = {
   meta: {
@@ -43,14 +41,21 @@ const rule: Rule.RuleModule = {
         if (matcher === undefined || known === undefined) {
           continue
         }
-        const segments = exactValues(matcher.value, NARROW_MATCHER_EVENTS.includes(event))
+        const narrow = NARROW_MATCHER_EVENTS.includes(event)
+        const segments = exactValues(matcher.value, narrow)
         const removed = REMOVED_MATCHER_VALUES.get(event) ?? []
-        // A matcher with another character is a regular expression. `*` does not compile, so it
-        // gets no report here.
+        // A matcher with another character is a regular expression. `*` means match-all. It
+        // does not compile, so it gets no report here. Keep it that way.
         if (segments === null) {
-          const expression = compile(matcher.value)
+          const expression = compileMatcher(matcher.value)
+          // `hooks-matcher-syntax` owns a wrong separator on a narrow event, and a tool name with
+          // a specifier. Each fault gets one report.
+          const owned =
+            (narrow && exactValues(matcher.value, false) !== null) ||
+            (event === 'PreSkillShellCommand' && isToolSpec(matcher.value))
           if (
             expression !== undefined &&
+            !owned &&
             ![...known, ...removed].some((value) => expression.test(value))
           ) {
             context.report({

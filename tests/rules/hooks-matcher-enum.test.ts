@@ -188,15 +188,19 @@ describe(`${name}: StopFailure`, () => {
     expect(ids('StopFailure', 'server_error|overloaded')).toEqual(['unknown'])
   })
 
-  it('reads a comma, a space or a hyphen as a regular expression that matches no value', () => {
+  it('leaves a comma, a space or a hyphen to hooks-matcher-syntax', () => {
     for (const matcher of [
       'rate_limit, server_error',
       'rate_limit,server_error',
       'rate-limit',
-      'bogus x',
+      'rate limit',
     ]) {
-      expect(ids('StopFailure', matcher), matcher).toEqual(['noMatch'])
+      expect(ids('StopFailure', matcher), matcher).toEqual([])
     }
+  })
+
+  it('reports a regular expression with another character that matches no value', () => {
+    expect(ids('StopFailure', 'bogus.*')).toEqual(['noMatch'])
   })
 
   it('is silent for a regular expression that matches a value', () => {
@@ -231,13 +235,31 @@ describe(`${name}: a regular expression`, () => {
   })
 
   it('is silent for a regular expression that matches only a removed value', () => {
+    // hooks-matcher-deprecated-value reports it, as for the exact form.
     expect(ids('SessionEnd', '^bypass_permissions_disabled$')).toEqual([])
     expect(ids('SessionStart', '^bypass_permissions_disabled$')).toEqual(['noMatch'])
   })
 
   it('is silent for a regular expression that matches only a value of a later version', () => {
+    // hooks-matcher-legacy-version reports it, as for the exact form.
     expect(ids('Notification', '^quota_auto_resume_stale$')).toEqual([])
     expect(ids('StopFailure', '^cloud_credential_error$')).toEqual([])
+  })
+
+  it('does not read a value of another event', () => {
+    expect(ids('SessionStart', '^manual$')).toEqual(['noMatch'])
+    expect(ids('PreCompact', '^startup$')).toEqual(['noMatch'])
+  })
+
+  it('leaves a tool name with a specifier to hooks-matcher-syntax', () => {
+    expect(ids('PreSkillShellCommand', 'Bash(rm *)')).toEqual([])
+    expect(ids('PreSkillShellCommand', 'PowerShell(Get-*)')).toEqual([])
+  })
+
+  it('reports at the matcher value', () => {
+    const text = '{\n  "hooks": {\n    "Setup": [{"matcher": "^x$", "hooks": []}]\n  }\n}'
+    const found = lintJson(name, text, FILES.project)
+    expect(found.map(({ line, column }) => [line, column])).toEqual([[3, 27]])
   })
 
   it('leaves a regular expression that does not compile to hooks-matcher-syntax', () => {

@@ -9,7 +9,13 @@ import {
   NO_MATCHER_EVENTS,
 } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener } from '../hooks-config.ts'
+import {
+  compileMatcher,
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+} from '../hooks-config.ts'
 import { isBelow } from '../min-version.ts'
 
 const name = 'hooks-matcher-legacy-version' as const
@@ -84,8 +90,25 @@ const rule: Rule.RuleModule = {
         }
         for (const since of MATCHER_VALUE_SINCE) {
           if (since.event === event && isBelow(minVersion, since.version)) {
-            for (const segment of exactValues(value, narrow) ?? []) {
+            const segments = exactValues(value, narrow)
+            for (const segment of segments ?? []) {
               if (since.values.includes(segment)) {
+                context.report({
+                  loc,
+                  messageId: 'value',
+                  data: { min: minVersion, segment, event, version: since.version },
+                })
+              }
+            }
+            // A regular expression counts when each current value that it matches is a value of
+            // this version. `hooks-matcher-enum` is silent for it.
+            if (segments === null) {
+              const expression = compileMatcher(value)
+              const matched = (MATCHER_VALUES.get(event) ?? []).filter((known) =>
+                expression?.test(known),
+              )
+              const [segment] = matched
+              if (segment !== undefined && matched.every((known) => since.values.includes(known))) {
                 context.report({
                   loc,
                   messageId: 'value',

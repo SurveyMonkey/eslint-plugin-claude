@@ -200,9 +200,16 @@ describe(`${name}: PreSkillShellCommand blocks`, () => {
     expect(run({ permissionDecision: 'ask' })).toEqual([
       'PreSkillShellCommand can only block. Claude Code blocks the command for permissionDecision "ask", the same as "deny".',
     ])
+    expect(run({ permissionDecision: 'defer' })).toEqual([
+      'PreSkillShellCommand can only block. Claude Code blocks the command for permissionDecision "defer", the same as "deny".',
+    ])
     expect(run({ updatedInput: {} })).toEqual([
       'PreSkillShellCommand can only block. Claude Code blocks the command for updatedInput, the same as "deny".',
     ])
+  })
+
+  it('is silent for a permissionDecision that is no string', () => {
+    expect(skill({ permissionDecision: ['ask'] })).toEqual([])
   })
 
   it('is silent for allow and deny, and for a top-level block', () => {
@@ -213,6 +220,7 @@ describe(`${name}: PreSkillShellCommand blocks`, () => {
 
   it('leaves a top-level permissionDecision to the level report', () => {
     expect(ids({ permissionDecision: 'ask' }, 'PreSkillShellCommand')).toEqual(['level'])
+    expect(ids({ updatedInput: {} }, 'PreSkillShellCommand')).toEqual(['level'])
   })
 
   it('is silent for the same fields on PreToolUse', () => {

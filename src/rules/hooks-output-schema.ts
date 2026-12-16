@@ -82,10 +82,9 @@ function faultsOf(
     }
     // `PreSkillShellCommand` can only block: Claude Code treats these like "deny".
     if (event === 'PreSkillShellCommand') {
+      const decision = specific.permissionDecision
       const blocked = [
-        ...(['ask', 'defer'].includes(String(specific.permissionDecision))
-          ? [`permissionDecision "${String(specific.permissionDecision)}"`]
-          : []),
+        ...(decision === 'ask' || decision === 'defer' ? [`permissionDecision "${decision}"`] : []),
         ...('updatedInput' in specific ? ['updatedInput'] : []),
       ]
       faults.push(

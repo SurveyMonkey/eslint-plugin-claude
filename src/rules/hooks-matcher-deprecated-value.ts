@@ -2,9 +2,15 @@
 // `bypass_permissions_disabled` was a SessionEnd reason. Claude Code removed it in v2.1.234.
 // `hooks-matcher-enum` makes no report for a removed value, so the two rules do not report the same segment.
 import type { Rule } from 'eslint'
-import { REMOVED_MATCHER_VALUES } from '../data/hook-events.ts'
+import { MATCHER_VALUES, REMOVED_MATCHER_VALUES } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener } from '../hooks-config.ts'
+import {
+  compileMatcher,
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+} from '../hooks-config.ts'
 
 const name = 'hooks-matcher-deprecated-value' as const
 
@@ -31,8 +37,22 @@ const rule: Rule.RuleModule = {
         if (matcher === undefined || removed === undefined) {
           continue
         }
-        // A matcher with another character is a regular expression, and the rule does not read it.
-        for (const segment of exactValues(matcher.value, false) ?? []) {
+        const segments = exactValues(matcher.value, false)
+        // A matcher with another character is a regular expression. It counts when it matches a
+        // removed value and no current value. `hooks-matcher-enum` is silent for it.
+        if (segments === null) {
+          const expression = compileMatcher(matcher.value)
+          const known = MATCHER_VALUES.get(event) ?? []
+          const segment = removed.find((value) => expression?.test(value))
+          if (segment !== undefined && !known.some((value) => expression?.test(value))) {
+            context.report({
+              loc: matcher.loc,
+              messageId: 'removed',
+              data: { segment, version: REMOVED_IN, event },
+            })
+          }
+        }
+        for (const segment of segments ?? []) {
           if (removed.includes(segment)) {
             context.report({
               loc: matcher.loc,

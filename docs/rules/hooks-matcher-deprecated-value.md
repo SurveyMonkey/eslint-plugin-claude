@@ -29,8 +29,10 @@ and does not send it. They tell you to drop it from `SessionEnd` matchers.[^sess
 value never runs.
 
 The rule reports at the `matcher` value, once for each such segment. It reads a matcher that holds exact-match
-characters only: letters, digits, `_`, `-`, spaces, `,` and `|`.[^patterns] It makes no report for a regular
-expression, because the rule cannot read which values it selects.
+characters: letters, digits, `_`, `-`, spaces, `,` and `|`.[^patterns] A matcher with another character is a
+regular expression. The rule tests it against each value of the event. It reports the expression once when it
+matches the removed value and no current value. `^bypass_.*` is an example. It makes no report for an
+expression that does not compile, because `hooks-matcher-syntax` reports it.
 
 [`hooks-matcher-enum`](hooks-matcher-enum.md) makes no report for this value, so the two rules do not
 report the same segment.

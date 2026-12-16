@@ -228,8 +228,21 @@ describe(`${name}: a value that a later version sends`, () => {
     expect(ids('PreToolUse', 'quota_auto_resume_fired', '2.1.100')).toEqual([])
   })
 
-  it('is silent for a regular expression and for a match-all matcher', () => {
-    expect(ids('Notification', 'quota_auto_resume_.*', '2.1.100')).toEqual([])
+  it('reports a regular expression that matches only values of the version', () => {
+    expect(ids('Notification', 'quota_auto_resume_.*', '2.1.100')).toEqual(['value'])
+    expect(ids('Notification', '^auth_storage_failure$', '2.1.287')).toEqual(['value'])
+    expect(ids('StopFailure', '^cloud_credential_error$', '2.1.266')).toEqual(['value'])
+    expect(ids('StopFailure', '^cloud_credential_error$', '2.1.267')).toEqual([])
+  })
+
+  it('is silent for a regular expression that matches another value too, or none', () => {
+    expect(ids('Notification', '^(idle_prompt|quota_auto_resume_stale)$', '2.1.100')).toEqual([])
+    expect(ids('StopFailure', '.*', '2.1.100')).toEqual([])
+    expect(ids('StopFailure', '^bogus$', '2.1.100')).toEqual([])
+    expect(ids('Notification', '(quota', '2.1.100')).toEqual([])
+  })
+
+  it('is silent for a match-all matcher', () => {
     expect(ids('StopFailure', undefined, '2.1.100')).toEqual([])
     expect(ids('StopFailure', '*', '2.1.100')).toEqual([])
   })
