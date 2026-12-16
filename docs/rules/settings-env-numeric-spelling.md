@@ -26,8 +26,12 @@ generated:
 
 A numeric variable, such as a timeout or a token budget, accepts scientific notation and digit
 separators. Claude Code reads `2e3` as 2000 and `64_000` as 64000.[^vars] Claude Code v2.1.211 made
-the integer variables accept these spellings. Before v2.1.208, an env var read only the mantissa of
-a scientific-notation value, so `1e6` became `1`. v2.1.208 fixed that. Read the 2.1.208 and 2.1.211 entries in the [changelog file](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md).[^changelog]
+the integer variables accept these spellings. Before v2.1.208, some integer variables read only the
+mantissa of a scientific-notation value, so `1e6` became `1`. v2.1.208 fixed that.
+
+The live docs page of the changelog is too large to keep as a snapshot in this repository. So the
+source map does not cite it. Read the 2.1.208 and 2.1.211 entries in the
+[changelog file](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md).[^changelog]
 
 The rule reports a string value that has one of these two shapes:
 

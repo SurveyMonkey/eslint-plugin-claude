@@ -57,8 +57,8 @@ describe(`${name}: spellings`, () => {
 
   it('says that a client before v2.1.211 does not accept the spelling', () => {
     const [message] = lint(env({ SOME_LIMIT: '1e6' }))
-    expect(message?.message).toContain('Before Claude Code v2.1.211, Claude Code does not accept')
-    expect(message?.message).not.toContain('much smaller number')
+    expect(message?.message).toContain('Claude Code before v2.1.211 does not accept')
+    expect(message?.message).not.toMatch(/smaller|such as 1\b/)
   })
 
   it('reports on the value', () => {
