@@ -11,6 +11,7 @@ describe('the discarded JSON output data', () => {
         'Elicitation',
         'ElicitationResult',
         'InstructionsLoaded',
+        'Interrupt',
         'MessageDisplay',
         'Notification',
         'PostCompact',
@@ -35,6 +36,7 @@ describe('the discarded JSON output data', () => {
     expect(all.sort()).toEqual(
       [
         'InstructionsLoaded',
+        'Interrupt',
         'PreCompact',
         'SessionEnd',
         'Setup',

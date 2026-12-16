@@ -19,11 +19,12 @@ const ids = (event: string, matcher: unknown, file = FILES.project) =>
   jsonIds(name, settings(hooks(event, [command()], matcher)), file)
 
 describe(`${name}: the value sets`, () => {
-  it('holds eleven events', () => {
+  it('holds twelve events', () => {
     expect([...MATCHER_VALUES.keys()].sort()).toEqual([
       'ConfigChange',
       'DirectoryAdded',
       'InstructionsLoaded',
+      'Interrupt',
       'Notification',
       'PostCompact',
       'PreCompact',
@@ -128,6 +129,22 @@ describe(`${name}: what the rule does not read`, () => {
     expect(ids('SessionEnd', 'bypass_permissions_disabled')).toEqual([])
     expect(ids('SessionEnd', 'logout|bypass_permissions_disabled')).toEqual([])
     expect(ids('SessionStart', 'bypass_permissions_disabled')).toEqual(['unknown'])
+  })
+})
+
+// The hooks reference, "Matcher patterns": "`Interrupt` | interrupt source | `user`, `session`,
+// `system`".
+describe(`${name}: Interrupt`, () => {
+  it('is silent for each source and for a list of sources', () => {
+    for (const matcher of ['user', 'session', 'system', 'user|system']) {
+      expect(ids('Interrupt', matcher), matcher).toEqual([])
+    }
+  })
+
+  it('reports a source in the wrong case, and a value that is not a source', () => {
+    expect(ids('Interrupt', 'User')).toEqual(['unknown'])
+    expect(ids('Interrupt', 'user|System')).toEqual(['unknown'])
+    expect(ids('Interrupt', 'esc')).toEqual(['unknown'])
   })
 })
 

@@ -36,6 +36,43 @@ describe(`${name}: async and asyncRewake`, () => {
     expect(ids('PostToolUse', command({ asyncRewake: true }))).toEqual([])
   })
 
+  // "Command hook fields": `async` and `asyncRewake` are "Ignored on `Interrupt`".
+  it('reports async and asyncRewake on an Interrupt command hook, once for each field', () => {
+    expect(ids('Interrupt', command({ async: true }))).toEqual(['asyncEvent'])
+    expect(ids('Interrupt', command({ asyncRewake: true }))).toEqual(['asyncEvent'])
+    expect(ids('Interrupt', command({ async: true, asyncRewake: true }))).toEqual([
+      'asyncEvent',
+      'asyncEvent',
+    ])
+  })
+
+  it('gives the Interrupt message in place of timeoutAsync and onFailureAsync', () => {
+    expect(ids('Interrupt', command({ async: true, timeout: 30 }))).toEqual(['asyncEvent'])
+    expect(ids('Interrupt', command({ async: true, onFailure: 'block' }))).toEqual(['asyncEvent'])
+    expect(ids('Interrupt', command({ asyncRewake: true, onFailure: 'block' }))).toEqual([
+      'asyncEvent',
+    ])
+  })
+
+  it('is silent on an Interrupt command hook that runs in the foreground', () => {
+    expect(ids('Interrupt', command())).toEqual([])
+    expect(ids('Interrupt', command({ async: false, timeout: 30 }))).toEqual([])
+    expect(ids('Interrupt', command({ onFailure: 'block' }))).toEqual([])
+  })
+
+  it('reports only asyncType on an Interrupt hook that is not a command', () => {
+    expect(ids('Interrupt', http({ async: true }))).toEqual(['asyncType'])
+  })
+
+  it('names the event and the field in the Interrupt message', () => {
+    const [message] = lintJson(
+      name,
+      settings(hooks('Interrupt', [command({ asyncRewake: true })])),
+      FILES.project,
+    )
+    expect(message?.message).toBe('Claude Code ignores "asyncRewake" on Interrupt.')
+  })
+
   it('says which field and which type in the message', () => {
     const [message] = lintJson(
       name,

@@ -18,6 +18,7 @@ const TABLE: ReadonlyMap<string, 'Yes' | 'No'> = new Map([
   ['TaskCompleted', 'Yes'],
   ['ConfigChange', 'Yes'],
   ['StopFailure', 'No'],
+  ['Interrupt', 'No'],
   ['PostToolUse', 'No'],
   ['PostToolUseFailure', 'No'],
   ['PostToolBatch', 'Yes'],
