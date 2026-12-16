@@ -830,6 +830,14 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line('d=$(jq -r .x); echo "$(rm -rf "$d")"')).toEqual(['destructive'])
   })
 
+  it('reads a variable after a "$(...)", a backtick pair or a $$ in double quotes (#1268)', () => {
+    // bash 5.3.9 splits `$X` after each quote, and not the `"$X"` partner.
+    for (const before of ['"$(true)"', '"`true`"', '"a$$"', '"$$(x)"']) {
+      expect(line(`echo ${before} $X`), before).toEqual(['unquoted'])
+      expect(line(`echo ${before} "$X"`), before).toEqual([])
+    }
+  })
+
   it(`does not end a $( early at a ) in a quote in a \${ cmd; } substitution (#1093)`, () => {
     // bash 5.3.9 prints `[)]`, then splits `$X` in the `$(`. If the scan ends the `$(` at the
     // `)` in the inner quote, the outer double quote holds `$X`.
