@@ -363,9 +363,13 @@ export interface LongImport {
 const IMPORT_DEPTH = 4
 
 /** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A size
- *  rule leaves it when an import loads it, so that it does not report a file twice. */
+ *  rule leaves it when an import loads it, so that it does not report a file twice. A
+ *  `.claude/CLAUDE.local.md` has no check of its own, because the size rules skip it. */
 function hasOwnSizeCheck(file: string): boolean {
   const kind = classifyMemoryFile(file)
+  if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
+    return false
+  }
   return kind === 'claude-md' || kind === 'claude-local' || kind === 'rule'
 }
 

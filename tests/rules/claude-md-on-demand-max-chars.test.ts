@@ -178,6 +178,13 @@ describe(`${RULE}: imports`, () => {
     )
   })
 
+  it('reports a .claude/CLAUDE.local.md that an import loads, as it has no check of its own', () => {
+    const files = { 'pkg/.claude/CLAUDE.local.md': big }
+    const messages = lint('pkg/CLAUDE.md', '@.claude/CLAUDE.local.md\n', files)
+    expect(ids(messages)).toEqual(['importTooLong'])
+    expect(messages[0]?.message).toContain('`pkg/.claude/CLAUDE.local.md`')
+  })
+
   it('reports a file that a chain of imports loads, at the import of the linted file', () => {
     const files = { 'pkg/a.md': '@b.md\n', 'pkg/b.md': big }
     const messages = lint('pkg/CLAUDE.md', '# Pkg\n\n@a.md\n', files)
