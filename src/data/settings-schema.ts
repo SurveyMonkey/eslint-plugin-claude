@@ -116,6 +116,7 @@ const BOOLEAN_KEYS = [
   'allowManagedHooksOnly',
   'allowManagedMcpServersOnly',
   'allowManagedPermissionRulesOnly',
+  'allowNestedModelAccessUnderForceLogin',
   'alwaysThinkingEnabled',
   'autoCompactEnabled',
   'autoMemoryEnabled',

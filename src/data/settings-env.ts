@@ -72,20 +72,26 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_ENABLE_SHARE_BUNDLE', '2.1.299'],
   ['CLAUDE_CODE_ENABLE_TODO_TOOLS', '2.1.233'],
   ['CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS', '2.1.311'],
+  ['CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS', '2.1.345'],
   ['CLAUDE_CODE_FORWARD_SUBAGENT_TEXT', '2.1.211'],
   ['CLAUDE_CODE_FULL_SIGN_IN_LINK', '2.1.330'],
   ['CLAUDE_CODE_GATEWAY_HINT_HEADERS', '2.1.273'],
   ['CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS', '2.1.269'],
   ['CLAUDE_CODE_GOAL_CHECKIN_MINUTES', '2.1.234'],
   ['CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS', '2.1.290'],
+  ['CLAUDE_CODE_IMAGE_THUMBNAILS', '2.1.346'],
   ['CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS', '2.1.217'],
   ['CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH', '2.1.280'],
   ['CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH', '2.1.217'],
+  ['CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY', '2.1.348'],
   ['CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION', '2.1.212'],
   ['CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS', '2.1.212'],
   ['CLAUDE_CODE_MCP_STARTUP_WAIT_MS', '2.1.274'],
   ['CLAUDE_CODE_MESSAGING_SOCKET', '2.1.224'],
   ['CLAUDE_CODE_MESSAGING_TOKEN', '2.1.228'],
+  ['CLAUDE_CODE_NEW_PAINTER', '2.1.341'],
+  ['CLAUDE_CODE_NEW_RENDERER', '2.1.326'],
+  ['CLAUDE_CODE_NEW_VIRTUAL_LIST', '2.1.341'],
   ['CLAUDE_CODE_NONBLOCKING_STDOUT', '2.1.261'],
   ['CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES', '2.1.285'],
   ['CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH', '2.1.214'],
@@ -95,6 +101,7 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_PLUGIN_DIR_WATCH', '2.1.287'],
   ['CLAUDE_CODE_PROJECT_DIR_NAME', '2.1.234'],
   ['CLAUDE_CODE_PROMPT_CACHE_TTL', '2.1.242'],
+  ['CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP', '2.1.348'],
   ['CLAUDE_CODE_RESTRICTED', '2.1.248'],
   ['CLAUDE_CODE_RESUME_HINT_COMMAND', '2.1.323'],
   ['CLAUDE_CODE_RESUME_INTERRUPTED_TURN_MAX_AGE_MS', '2.1.211'],
@@ -119,6 +126,7 @@ export const ENV_FIRST_VERSIONS: ReadonlyMap<string, string> = new Map<string, s
   ['CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS', '2.1.269'],
   ['CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS', '2.1.229'],
   ['CLAUDE_CODE_YOU_SHOULD_KNOW_DEBUG', '2.1.287'],
+  ['CLAUDE_GATEWAY_KEY_EXCHANGES', '2.1.348'],
   ['CLAUDE_PID', '2.1.214'],
   ['CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS', '2.1.242'],
   ['MCP_DISCOVERY_CACHE_STRIKES', '2.1.238'],
@@ -383,7 +391,8 @@ export function envValueForm(name: string): EnvForm | undefined {
 /** Variables that Claude Code ignores in the `env` block of every settings file. The settings
  *  reference names two kinds. Host platforms own the identity variables. Claude Code exports
  *  the others, or reads them from the launch environment only. The env vars reference names two
- *  more: `CLAUDE_CODE_RESUME_HINT_COMMAND` and `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME`.
+ *  more: `CLAUDE_CODE_RESUME_HINT_COMMAND`, `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` and
+ *  `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`.
  *  The export is for `tests/settings-env.test.ts`, which reads the names.
  *  @public */
 export const IGNORED_IN_EVERY_FILE: ReadonlySet<string> = new Set([
@@ -407,6 +416,7 @@ export const IGNORED_IN_EVERY_FILE: ReadonlySet<string> = new Set([
   'CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME',
   'CLAUDE_CODE_ATTRIBUTION_PROJECT',
   'CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR',
+  'CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP',
 ])
 
 /** Variables that Claude Code ignores in project and local settings. The user, managed and
@@ -462,6 +472,7 @@ export const IGNORED_IN_PROJECT_FILES: readonly (string | RegExp)[] = [
   // The env vars reference: Claude Code ignores them in project and local settings.
   'CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR',
   'CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION',
+  'CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS',
   // The variables that set the claude.ai sign-in.
   'CLAUDE_CODE_OAUTH_TOKEN',
   'CLAUDE_CODE_OAUTH_REFRESH_TOKEN',
