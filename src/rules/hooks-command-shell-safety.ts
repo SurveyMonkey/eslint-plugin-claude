@@ -86,8 +86,8 @@ const REDIRECT = /^\d*[<>]/
 const REDIRECT_OPERATOR = /^\d*[<>][<>&|]*[ \t]*$/
 
 /** Where a word is in a simple command, for the scan of `unquotedVariables`:
- *  - `start`: the first word of a command, or a word after a reserved word. A reserved word and
- *    `[[` count here.
+ *  - `start`: the first word of a command, or a word after a reserved word other than `for` and
+ *    `select`. A reserved word and `[[` count here.
  *  - `command`: a word after an assignment. It can be one more assignment, or the command name.
  *  - `declaration`: an argument of a declaration command. `NAME=value` is an assignment.
  *  - `argument`: an argument of another command. bash splits the value of `NAME=value`. */
@@ -102,10 +102,116 @@ function positionAfter(position: Position, word: string): Position {
   if (ASSIGNMENT.test(word)) {
     return 'command'
   }
+  if (position === 'start' && (word === 'for' || word === 'select')) {
+    // A name follows `for` and `select`. A reserved word there is a plain word.
+    return 'argument'
+  }
   if (position === 'start' && RESERVED.includes(word)) {
     return 'start'
   }
   return DECLARATIONS.includes(word) ? 'declaration' : 'argument'
+}
+
+/** Where the scan of `unquotedVariables` is in a `case` command (man bash, "Compound Commands"):
+ *  - `subject`: the word after `case`.
+ *  - `in`: the word `in`.
+ *  - `pattern`: the first word of a pattern list. An `esac` word there ends the command.
+ *  - `patterns`: the rest of a pattern list, to its `)`.
+ *  - `''`: out of a `case` command, or in the commands of an item.
+ *  bash splits no word in the first four. A `;;`, `;&` or `;;&` opens the next pattern list. As
+ *  for `inCase` in `src/shell-words.ts`, the state reads the words only. Unlike `inCase`, it keeps
+ *  no stack of nested `case` commands. */
+type CasePart = 'subject' | 'in' | 'pattern' | 'patterns' | ''
+
+/** The part of a `case` command after the word `word` at `position`, in the part `part`. The
+ *  shell removes each backslash and new line pair first, so `es\<nl>ac` is `esac`. */
+function casePartAfter(part: CasePart, position: Position, word: string): CasePart {
+  const plainWord = word.replaceAll('\\\n', '')
+  if (part === 'pattern') {
+    return plainWord === 'esac' ? '' : 'patterns'
+  }
+  if (part === 'subject') {
+    return 'in'
+  }
+  if (part === 'in') {
+    return 'pattern'
+  }
+  return part === '' && position === 'start' && plainWord === 'case' ? 'subject' : part
+}
+
+/** A here-document that a `<<` or `<<-` operator opens. bash reads its body after the next new line. */
+interface HereDocument {
+  delimiter: string
+  /** True when a part of the delimiter word is quoted. Then bash expands nothing in the body. */
+  quoted: boolean
+  /** True for `<<-`. bash removes the tabs at the start of each line, after it joins a backslash
+   *  and new line pair. */
+  strip: boolean
+}
+
+/** The here-document of the `<<` operator at `i` in `text`. The delimiter is the next word, after
+ *  quote removal (man bash, "Here Documents"). */
+function hereDocumentAt(text: string, i: number): HereDocument {
+  const strip = text.charAt(i + 2) === '-'
+  let j = i + (strip ? 3 : 2)
+  while (/[ \t]/.test(text.charAt(j))) {
+    j++
+  }
+  let delimiter = ''
+  let quoted = false
+  while (j < text.length && !/[\s;&|()<>]/.test(text.charAt(j))) {
+    const char = text.charAt(j)
+    if (char === '$' && /['"]/.test(text.charAt(j + 1))) {
+      // bash removes the `$` of `$'...'` and `$"..."`. The quote that follows it is a quote.
+      j++
+    } else if (char === '\\') {
+      // The shell removes a backslash and new line pair. Another backslash quotes the next character.
+      const next = text.charAt(j + 1)
+      quoted ||= next !== '\n'
+      delimiter += next === '\n' ? '' : next
+      j += 2
+    } else if (char === "'" || char === '"') {
+      const end = text.indexOf(char, j + 1)
+      const stop = end === -1 ? text.length : end
+      quoted = true
+      delimiter += text.slice(j + 1, stop)
+      j = stop + 1
+    } else {
+      delimiter += char
+      j++
+    }
+  }
+  return { delimiter, quoted, strip }
+}
+
+/** The body of the here-document `here` that starts at `start` in `text`: the index of its
+ *  delimiter line, and the index after that line. A line that is the delimiter alone ends the
+ *  body. With no such line, the body goes on to the end of the text. With an unquoted delimiter,
+ *  a backslash and new line pair joins two lines first. */
+function hereDocumentBody(
+  text: string,
+  start: number,
+  here: HereDocument,
+): { end: number; next: number } {
+  let lineStart = start
+  let logical = ''
+  for (let at = start; at <= text.length; ) {
+    const stop = text.indexOf('\n', at)
+    const end = stop === -1 ? text.length : stop
+    const part = text.slice(at, end)
+    at = end + 1
+    if (!here.quoted && /(?<!\\)(?:\\\\)*\\$/.test(part)) {
+      logical += part.slice(0, -1)
+      continue
+    }
+    logical += part
+    if ((here.strip ? logical.replace(/^\t+/, '') : logical) === here.delimiter) {
+      return { end: lineStart, next: at }
+    }
+    logical = ''
+    lineStart = at
+  }
+  return { end: text.length, next: text.length }
 }
 
 /** The end of a word: a blank, an operator or the end of the text. The shell removes each
@@ -150,6 +256,12 @@ function append(into: string[], from: readonly string[]): void {
  *  `${...}` expansion. As in `closingParen`, each parenthesis level has its own count of open `${`
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.
  *
+ *  The scan also skips the word and the patterns of a `case` command (`CasePart`), and the body
+ *  of a here-document. bash splits no word in them. It scans each `${ cmd; }` in a `case` word.
+ *  With an unquoted delimiter, the scan reads a body as text in double quotes, but a `"` in it is
+ *  plain text. So it scans each substitution in the body. `body` is true for that scan. A quoted
+ *  delimiter stops each expansion, so the scan skips the body.
+ *
  *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
  *  result in the rest of the text counts, also one in quotes:
  *  - `closingParen` can stop at its depth limit, also in a `${ cmd; }` (`nestsTooDeep`). That
@@ -158,16 +270,26 @@ function append(into: string[], from: readonly string[]): void {
  *  - A substitution or a backtick pair is deeper than `MAX_NESTING`. The scan reads each level
  *    with one more call, so this limit keeps the call stack small (#960).
  *  - `closingBrace` reads 101 levels of `"${ cmd; }"`, and stops at level 102. */
-function unquotedVariables(text: string, nesting = 0): string[] {
+function unquotedVariables(text: string, nesting = 0, body = false): string[] {
   const names: string[] = []
-  let quote = ''
+  // In the body of a here-document, the quote `<<` holds the whole text. No character ends it.
+  let quote = body ? '<<' : ''
   let test = false
   let wordStart = 0
   // The position of the word at `wordStart`, and the positions of the outer parenthesis levels.
   let position: Position = 'start'
   const positions: Position[] = []
-  // For each outer parenthesis level, true when it is a process substitution.
-  const substitutions: boolean[] = []
+  let casePart: CasePart = ''
+  // The here-documents of the line, in order. Their bodies start after the next new line.
+  const pending: HereDocument[] = []
+  // For each outer parenthesis level, `<` or `>` for a process substitution, `((` for an
+  // arithmetic command, `(=` for an array value, or `(` for another level. `arithmetic` counts
+  // the `((` levels.
+  const substitutions: string[] = []
+  let arithmetic = 0
+  // The open brackets of `$[...]` and of an assignment subscript. bash reads arithmetic in them,
+  // and a blank in them ends no word.
+  let subscript = 0
   // The open `${` expansions at this level, and the counts of the outer levels.
   let braces = 0
   const outer: number[] = []
@@ -180,9 +302,9 @@ function unquotedVariables(text: string, nesting = 0): string[] {
     const char = text.charAt(i)
     const before: boolean = boundary
     boundary = false
-    // True when no `${...}` expansion holds the scan, also through a process substitution in one.
-    // In an expansion, a blank ends no word, and `[[` starts no test.
-    const bare = braces === 0 && open === 0
+    // True when no `${...}` expansion or subscript holds the scan, also through a process
+    // substitution in an expansion. There, a blank ends no word, and `[[` starts no test.
+    const bare = braces === 0 && open === 0 && subscript === 0
     if (quote === "'") {
       quote = char === "'" ? '' : quote
     } else if (quote === '' && char === '$' && text.charAt(i + 1) === "'") {
@@ -219,8 +341,13 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         // The shell removes the pair, so the next word starts after the new line.
         wordStart = i + 1
       }
-    } else if (quote === '"' && char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
-      // bash 5.3 runs the commands of `${ cmd; }` in double quotes, and splits a variable in them.
+    } else if (
+      (quote !== '' || casePart !== '') &&
+      char === '$' &&
+      /^\{[\s|]/.test(text.slice(i + 1, i + 3))
+    ) {
+      // bash 5.3 runs the commands of `${ cmd; }` in double quotes, in the body of a
+      // here-document and in a word of a `case` command. It splits a variable in them.
       const end = nesting >= MAX_NESTING ? undefined : closingBrace(text, i + 1)
       // A `closingParen` in the substitution can stop at its limit. Then `closingBrace` gives the
       // length of the text, as for a `}` that is not there.
@@ -230,16 +357,31 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       }
       append(names, unquotedVariables(text.slice(i + 2, end), nesting + 1))
       i = end
-    } else if (quote === '"') {
-      quote = char === '"' ? '' : quote
+    } else if (quote !== '') {
+      quote = char === quote ? '' : quote
     } else if (char === '"' || char === "'") {
       quote = char
     } else if (char === '#' && before && braces === 0) {
-      // The comment ends before the next new line, which the next pass reads.
+      // The comment ends before the next new line, which the next pass reads. A comment is no
+      // word, so it does not change the part of a `case` command.
       const end = text.indexOf('\n', i)
       i = end === -1 ? text.length : end - 1
+      wordStart = i + 1
     } else if (char === '}' && braces > 0) {
       braces--
+    } else if (
+      char === '[' &&
+      (subscript > 0 ||
+        (position !== 'argument' &&
+          position !== 'declaration' &&
+          /^[A-Za-z_]\w*$/.test(text.slice(wordStart, i))))
+    ) {
+      // A subscript is an assignment at each position but `argument` and `declaration`. There, as
+      // in `declare a[1<<2]=1`, bash opens a here-document at `<<`. A `[` in a subscript nests,
+      // also in an expansion, as in `$[ ${a[1]} << 2 ]`.
+      subscript++
+    } else if (char === ']' && subscript > 0) {
+      subscript--
     } else if (bare && before && position === 'start' && wordAt(text, i, '[[')) {
       // bash reads `[[` as a test only as a whole word in command position.
       test = true
@@ -258,7 +400,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       const found = match === null ? result : ((match[1] ?? match[2]) as string)
       // A `NAME=` word is an assignment at each position but `argument`. There, bash splits it.
       const assignment = position !== 'argument' && ASSIGNMENT.test(text.slice(wordStart, i))
-      if (!test && found !== undefined && !assignment) {
+      // bash splits no word of a `case` command but the commands of its items.
+      if (!test && found !== undefined && !assignment && casePart === '') {
         names.push(found)
       }
       if (/^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
@@ -266,13 +409,27 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         // blank or a `|` after `${` opens a bash 5.3 substitution of commands, not an expansion.
         braces++
         i++
+      } else if (text.charAt(i + 1) === '[') {
+        subscript++
+        i++
       }
     } else {
       boundary = /[\s;|&<>]/.test(char)
+      // True when `char` is a `(` after `NAME=` or `NAME+=`. It opens an array value. The scan
+      // reads the word before the code below moves `wordStart`.
+      const array = char === '(' && /^[A-Za-z_]\w*\+?=$/.test(text.slice(wordStart, i))
       // A `&` or a `|` after `<` or `>` is a part of a redirect, as in `>&2` and `>|out`.
       const redirect = /[&|]/.test(char) && /[<>]/.test(text.charAt(i - 1))
       if (bare && /[\s;&|()]/.test(char) && !redirect) {
         const word = text.slice(wordStart, i)
+        if (word !== '' && !test && substitutions.at(-1) !== '(=') {
+          // In a `[[ ]]` test and in an array value, `case` is a plain word.
+          casePart = casePartAfter(casePart, position, word)
+        }
+        if (char === ';' && arithmetic === 0 && /[;&]/.test(text.charAt(i + 1))) {
+          // `;;`, `;&` or `;;&` ends a case item. In `for ((;;))`, `;;` is two `;` of arithmetic.
+          casePart = 'pattern'
+        }
         if (/[;&|\n]/.test(char)) {
           position = 'start'
         } else if (word !== '') {
@@ -281,7 +438,13 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         // The target of a redirect operator is a part of the redirect word.
         wordStart = /[ \t]/.test(char) && REDIRECT_OPERATOR.test(word) ? wordStart : i + 1
       }
-      if (char === '(' && (braces === 0 || /[<>]/.test(text.charAt(i - 1)))) {
+      if (casePart.startsWith('pattern') && /[()]/.test(char) && braces === 0) {
+        // A `(` before a pattern is optional, and after it `esac` is a pattern. A `)` ends the
+        // pattern list, and the commands of the item follow it. Neither changes a parenthesis level.
+        casePart = char === ')' ? '' : 'patterns'
+        position = 'start'
+        boundary = true
+      } else if (char === '(' && (braces === 0 || /[<>]/.test(text.charAt(i - 1)))) {
         // In an expansion, a parenthesis is plain text, unless it starts a process substitution.
         outer.push(braces)
         open += braces === 0 ? 0 : 1
@@ -292,16 +455,51 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         // the same way, so the first element of `a=(b=$X)` gets no report.
         const substitution = /[<>]/.test(text.charAt(i - 1))
         positions.push(substitution ? position : 'start')
-        substitutions.push(substitution)
+        const kind = substitution
+          ? text.charAt(i - 1)
+          : array
+            ? '(='
+            : text.charAt(i + 1) === '('
+              ? '(('
+              : '('
+        substitutions.push(kind)
+        arithmetic += kind === '((' ? 1 : 0
         position = 'start'
       } else if (char === ')' && braces === 0) {
         braces = outer.pop() ?? 0
         open -= braces === 0 ? 0 : 1
-        // A `)` with no `(`, as in a case pattern, ends the pattern. A command follows it.
+        // After a `)` with no `(`, as in `echo a)`, a command follows.
         position = positions.pop() ?? 'start'
+        const kind = substitutions.pop() ?? '('
+        arithmetic -= kind === '((' ? 1 : 0
         // `)` ends a word, so `]]` or a comment can follow it, as in `[[ (a)]]`. A process
         // substitution is a part of a word, so `#` after `<(a)` starts no comment.
-        boundary = substitutions.pop() !== true
+        boundary = kind.startsWith('(')
+      }
+      if (
+        char === '<' &&
+        bare &&
+        arithmetic === 0 &&
+        text.charAt(i + 1) === '<' &&
+        text.charAt(i - 1) !== '<' &&
+        text.charAt(i + 2) !== '<'
+      ) {
+        // `<<` or `<<-` opens a here-document. `<<<` is a here-string, and opens no body. In an
+        // `((` command, in `$[...]` and in the subscript of an assignment (`subscript`), `<<` is
+        // a shift. `bare` is false in the last two.
+        pending.push(hereDocumentAt(text, i))
+      }
+      if (char === '\n' && pending.length > 0) {
+        // bash splits no word in a body. With an unquoted delimiter, it runs each substitution
+        // in the body, and splits a variable in the substitution.
+        for (const here of pending.splice(0)) {
+          const { end, next } = hereDocumentBody(text, i + 1, here)
+          if (!here.quoted) {
+            append(names, unquotedVariables(text.slice(i + 1, end), nesting, true))
+          }
+          i = next - 1
+        }
+        wordStart = i + 1
       }
     }
   }
