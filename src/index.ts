@@ -381,6 +381,7 @@ import * as settingsEnvShadowed from './rules/settings-env-shadowed.ts'
 import * as settingsEnvValueFormat from './rules/settings-env-value-format.ts'
 import * as settingsExtraKnownMarketplacesDirectory from './rules/settings-extra-known-marketplaces-directory.ts'
 import * as settingsExtraKnownMarketplacesKeyMatchesName from './rules/settings-extra-known-marketplaces-key-matches-name.ts'
+import * as settingsExtraKnownMarketplacesNotAllowed from './rules/settings-extra-known-marketplaces-not-allowed.ts'
 import * as settingsExtraKnownMarketplacesSchema from './rules/settings-extra-known-marketplaces-schema.ts'
 import * as settingsFileSize from './rules/settings-file-size.ts'
 import * as settingsFooterlinksPattern from './rules/settings-footerlinks-pattern.ts'
@@ -939,6 +940,10 @@ const modules = [
     target: settingsStrictKnownMarketplacesSkillsDir.target,
     default: settingsStrictKnownMarketplacesSkillsDir.default,
   },
+  {
+    target: settingsExtraKnownMarketplacesNotAllowed.target,
+    default: settingsExtraKnownMarketplacesNotAllowed.default,
+  },
   { target: claudeMdAgentsMdShadowed.target, default: claudeMdAgentsMdShadowed.default },
   { target: claudeMdAgentsMdVariant.target, default: claudeMdAgentsMdVariant.default },
   { target: claudeMdExcludesPattern.target, default: claudeMdExcludesPattern.default },
@@ -1462,6 +1467,7 @@ const recommended: Record<RuleName, Severity> = {
   'settings-marketplace-key-alias': 'warn',
   'settings-marketplace-skip-lfs': 'warn',
   'settings-strict-known-marketplaces-skills-dir': 'warn',
+  'settings-extra-known-marketplaces-not-allowed': 'warn',
   'claude-md-agents-md-shadowed': 'error',
   'claude-md-agents-md-variant': 'error',
   'claude-md-excludes-pattern': 'error',

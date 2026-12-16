@@ -399,6 +399,7 @@ it('gives each rule a doc and a URL that names it', () => {
     'settings-env-value-format',
     'settings-extra-known-marketplaces-directory',
     'settings-extra-known-marketplaces-key-matches-name',
+    'settings-extra-known-marketplaces-not-allowed',
     'settings-extra-known-marketplaces-schema',
     'settings-file-size',
     'settings-footerlinks-pattern',

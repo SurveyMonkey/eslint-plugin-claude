@@ -6397,6 +6397,53 @@
       "hash": "bcc8db0fcd9624e73f3f5a5cc760100d5bb60e8ee1c2d7bb9debf792afcd3ea7"
     }
   ],
+  "settings-extra-known-marketplaces-not-allowed": [
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Make force-enabled plugin hooks harder to edit",
+      "hash": "ebd75118c77e4c316e94514603bf2f50edddd2f44e02b19d5b734444bfa5cc9d"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "strictKnownMarketplaces",
+      "hash": "e766b5eaa9da1a18d98c5446dfcb7806ad75a7cb27dd266fa696049187023250"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Allowed source types",
+      "hash": "5ebce196ec78a3665a51097250ed9076225a8f1655fd898075593433321f2a60"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Owner wildcards",
+      "hash": "de827431bbbb5b1d5ef6d4677150a2d2b496ef12724a59acb62f7c6775c35420"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Exact matching",
+      "hash": "88b901b851668e84dc23fc33857f9e795569d111be4534201dee42b5ebf0fbc7"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/managed-settings",
+      "heading": "Keys that fail closed",
+      "hash": "9048dd4262617803cb15459dd3ad4c8fe6b73b27d8291c6f53d3bcd3b05778be"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/managed-settings",
+      "heading": "Split a file-based policy across teams",
+      "hash": "90f8519bb4f8c5dc729549142ee52b9da58d619b759d1fbe32fb1ee654f8fb06"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Marketplace key aliases",
+      "hash": "35ece94adc1a1fe87cb4e3f3d72cdc3672832bbb341f4c7681ec5e016feec6be"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "managedSourcesBehavior",
+      "hash": "fd3d90945025cc2f2de5c61a5c380ca02a8e46d55372ceb715472ed5a35c9fb9"
+    }
+  ],
   "settings-extra-known-marketplaces-schema": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",

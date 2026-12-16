@@ -23,14 +23,14 @@ with fixtures that show it reports and stays silent when it must. Its ID in a co
 
 ## Summary
 
-- **460 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
-  and not-built rows. 343 rules go in `recommended`: 204 at `error` and 139 at
+- **461 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
+  and not-built rows. 344 rules go in `recommended`: 204 at `error` and 140 at
   `warn`. 117 rules ship `off`, and `strict` turns them on at `warn`.
-- **Silent failure is the largest category.** 144 rules have the category `no-op`. The file loads,
+- **Silent failure is the largest category.** 145 rules have the category `no-op`. The file loads,
   but Claude Code ignores a key, a hook or a whole file with no error. 77 more rules catch a
   file that fails to load. A lint rule is the only feedback for most of these.
 - **`claude plugin validate` covers little of this.** 16 rules are `partial`: validate reports
-  some of their cases. The other 444 it does not report at all. Validate runs only on plugin and
+  some of their cases. The other 445 it does not report at all. Validate runs only on plugin and
   marketplace directories. It does not read `.claude/` in a project, settings, `.mcp.json`,
   `.lsp.json` or CLAUDE.md.
 - **Every rule cites the docs.** Each row links to the page and heading that source it.
@@ -120,7 +120,7 @@ It is in the Subagents and output styles group.
 | Category | `meta.type` | Meaning | Rules |
 |----------|-------------|---------|-------|
 | `load` | `problem` | The file or component fails to load, or Claude Code shows an error. | 77 |
-| `no-op` | `problem` | The config loads, but Claude Code ignores it with no error. | 144 |
+| `no-op` | `problem` | The config loads, but Claude Code ignores it with no error. | 145 |
 | `security` | `problem` | Committed config that grants access, runs a command or leaks a secret. | 46 |
 | `consistency` | `problem` | Two files or entries disagree, collide or shadow each other. | 32 |
 | `portability` | `problem` | The config fails on one OS, one version range or with one other setting. | 41 |
@@ -138,7 +138,7 @@ A `limit` rule with a number takes it as an optional rule option, with the docs 
   [Claude Code docs](https://code.claude.com/docs), for any team. A rule goes here only when the
   Claude Code docs are its source.
 - `strict` extends `recommended`, then turns on at `warn` each rule that is still off. So every
-  one of the 460 rules is on. A rule keeps its `recommended` severity where one is set. Use
+  one of the 461 rules is on. A rule keeps its `recommended` severity where one is set. Use
   `strict` to test the full set, not as a CI gate.
 
 A rule outside `recommended` ships `off`, and only `strict` turns it on. The Preset column in
@@ -172,14 +172,14 @@ A few rules differ from the table on purpose. Each one says why in its group's n
 | Subagents and output styles | 17 | 16 | 11 | 44 |
 | Hooks | 20 | 17 | 21 | 58 |
 | Plugin manifest and layout | 24 | 18 | 9 | 51 |
-| Marketplace manifest | 25 | 13 | 3 | 41 |
+| Marketplace manifest | 25 | 14 | 3 | 42 |
 | CLAUDE.md, rules and memory | 12 | 11 | 16 | 39 |
 | Settings | 18 | 20 | 15 | 53 |
 | Permissions and sandbox | 38 | 20 | 22 | 80 |
 | MCP and LSP servers | 34 | 11 | 11 | 56 |
-| **Total** | **204** | **139** | **117** | **460** |
+| **Total** | **204** | **140** | **117** | **461** |
 
-By severity, 204 rules are `error` and 256 are `warn`: the 139 `recommended` `warn` rules and
+By severity, 204 rules are `error` and 257 are `warn`: the 140 `recommended` `warn` rules and
 the 117 `off` rules that `strict` turns on at `warn`.
 
 The `Validate` column in each table says whether `claude plugin validate` already reports part
@@ -563,7 +563,7 @@ These rules lint `claude plugin eval` suites (`evals/` or the `experimental.eval
 
 ### Marketplace manifest
 
-Covers `.claude-plugin/marketplace.json` (top level, entries, plugin sources, reserved names, cross-file checks against each entry's `plugin.json`), and the marketplace and plugin keys in committed settings files (`extraKnownMarketplaces`, `enabledPlugins`, the policy lists, and related keys). 41 rules: 25 error and 13 warn in `recommended`, and 3 `off`. In the Validate column, `partial` means the docs say `claude plugin validate` reports some of the sub-checks (Notes say which), and `–` means it reports none.
+Covers `.claude-plugin/marketplace.json` (top level, entries, plugin sources, reserved names, cross-file checks against each entry's `plugin.json`), and the marketplace and plugin keys in committed settings files (`extraKnownMarketplaces`, `enabledPlugins`, the policy lists, and related keys). 42 rules: 25 error and 14 warn in `recommended`, and 3 `off`. In the Validate column, `partial` means the docs say `claude plugin validate` reports some of the sub-checks (Notes say which), and `–` means it reports none.
 
 | Rule | Checks | Preset | Severity | Category | Validate | Docs |
 |------|--------|--------|----------|----------|----------|------|
@@ -608,6 +608,7 @@ Covers `.claude-plugin/marketplace.json` (top level, entries, plugin sources, re
 | `settings-known-marketplaces-policy-schema` | In managed settings files, each `strictKnownMarketplaces` and `blockedMarketplaces` entry is a source object: `github` (`repo`), `git` (`url`), `url` (`url`), `file` and `directory` (absolute `path`), `hostPattern`, `pathPattern` (valid regex), or `skills-dir`. A `repo` wildcard is only `owner/*`. No `npm` entry (matches nothing). `pluginTrustMessage` is a string. The rule reads the managed files and the alias `allowedMarketplaces` (only when the canonical key is not set). It checks the required fields of each type. It checks that `ref` and `path` of `github` and `git` are strings. A `file` or `directory` `path` is absolute in a POSIX or a Windows form. `npm` gets its own report, because it parses and matches nothing (marketplace reference, "Marketplace sources"). A `repo` with a `*` that is not `<owner>/*` gets one report. No option. Not checked: a path target (out of the repository); a pattern that is unanchored; a key that is not an array; `headers`, `sparsePaths`, `headersHelper` and `skipLfs`; the form of a `repo` with no `*`; a hidden drop-in, which Claude Code ignores. A `settings` entry has no field check, because the settings reference gives it no row and the marketplace reference marks no field as required. | recommended | error | no-op | – | [^settings-reference-allowed-source-types] [^settings-reference-owner-wildcards] [^plugins-marketplace-reference-marketplace-sources] [^plugins-org-allowlist-with-strictknownmarketplaces] [^settings-reference-plugintrustmessage] |
 | `settings-known-marketplaces-pattern-anchored` | In a managed settings file, a `hostPattern` of `strictKnownMarketplaces` (or `allowedMarketplaces`) starts with `^` and ends with `$`. A `pathPattern` starts with `^`, except the value `.*` that the docs show as an allow-all. Unanchored patterns match anywhere and widen the allowlist. A `$` after an odd number of backslashes is no anchor. The rule checks each top-level `|` branch for its anchors. Not checked: `blockedMarketplaces`, where an unanchored pattern blocks more and widens nothing, and a pattern that does not compile, which `settings-known-marketplaces-policy-schema` reports. | recommended | warn | security | – | [^settings-reference-allowed-source-types] [^plugins-org-allowlist-with-strictknownmarketplaces] |
 | `settings-strict-known-marketplaces-skills-dir` | In the merged managed source, a `strictKnownMarketplaces` list (or `allowedMarketplaces`) includes `{ "source": "skills-dir" }`, or else skills-directory plugins do not load. An empty list gets a report, because the docs say that any allowlist stops them [^settings-reference-allowed-source-types]. A value that is present and not a list, such as `{}` or `"x"`, gets a report with its own message. Claude Code enforces such a value as an empty allowlist until the value is fixed. So no marketplace source is admitted ("Keys that fail closed"). A `null` removes the key and gets none. The lists of `managed-settings.json` and the drop-ins combine, so an entry in any of them is enough. No report when a `blockedMarketplaces` list has the entry, when a file sets `managedSourcesBehavior` to `merge`, when a file sets `strictPluginOnlyCustomization` to a lock, or when a sibling file cannot be read. A lock is `true`, an array that names a kind, or a value that is not a Boolean, an array or `null`, such as `"false"`. That value reads as `true` from v2.1.282. `false`, `null`, an empty array and an array with no kind still get a report. | recommended | warn | practice | – | [^plugins-org-keep-skills-directory-plugins-loading] [^plugins-marketplace-reference-source-values-valid-only-in-policy-lists] [^plugins-loading-skills-directory-plugins-blocked-by-managed-settings] [^settings-reference-strictpluginonlycustomization] [^managed-settings-keys-that-fail-closed] |
+| `settings-extra-known-marketplaces-not-allowed` | (cross-file) In the merged managed source, each `extraKnownMarketplaces` entry of the linted file (or `additionalMarketplaces`) has a source that an entry of the `strictKnownMarketplaces` list (or `allowedMarketplaces`) matches. Else Claude Code refuses to register the marketplace [^settings-reference-make-force-enabled-plugin-hooks-harder-to-edit]. The lists of all files combine. A match is exact for `github`, `git` (`repo` or `url`, `ref` and `path`), `url`, `file` and `directory`, an owner wildcard `<owner>/*` (case-sensitive owner, exact `ref`, a `path` only when the entry sets one), or a `pathPattern` regex that matches anywhere in a `file` or `directory` `path`. An invalid entry, such as the `repo` `*` or `acme-corp/tools-*`, and a regex that does not compile, match nothing. One report on each marketplace name. No option. No report when a `hostPattern` entry that compiles is next to a `github`, `git` or `url` source, because the rule does not match a host; when no file sets a list, or each sets `null`; when a list is not an array; for a `settings` or `npm` source, or a source with fields of the wrong type; when a file sets `managedSourcesBehavior` to `merge`; when a sibling file cannot be read; in a hidden drop-in. The rule assumes v2.1.277 or later, where Claude Code strips an invalid entry and keeps the rest. `claude plugin validate` 2.1.348 gave no report for a plugin that holds this pair in `settings.json` and in `managed-settings.json` (2026-12-15). | recommended | warn | no-op | – | [^settings-reference-make-force-enabled-plugin-hooks-harder-to-edit] [^settings-reference-strictknownmarketplaces] [^settings-reference-allowed-source-types] [^settings-reference-owner-wildcards] [^settings-reference-exact-matching] [^managed-settings-keys-that-fail-closed] [^managed-settings-split-a-file-based-policy-across-teams] |
 | `settings-plugin-suggestion-marketplaces-source` | (cross-file) Each `pluginSuggestionMarketplaces` name other than `claude-plugins-official` has its source declared in the merged managed settings, in `extraKnownMarketplaces` or `strictKnownMarketplaces`. The rule reads the merged file source (round 11 ruling 2). That is the linted file, the sibling `managed-settings.json`, and each sibling `managed-settings.d/*.json` file that is not hidden. Any `strictKnownMarketplaces` entry, or its alias `allowedMarketplaces`, declares every name, because an entry is a source pattern. The report is on the name. No option. No report with `managedSourcesBehavior: "merge"` in the source. No report when a sibling cannot be read or does not parse to an object. Not checked: a value that is not an array of strings; a hidden drop-in. | recommended | error | no-op | – | [^settings-reference-pluginsuggestionmarketplaces] |
 
 #### Marketplace manifest: notes
@@ -1398,6 +1399,8 @@ Other names a rule may contain:
 [^settings-reference-syncclaudeaiplugins]: [All settings: syncClaudeAiPlugins](https://code.claude.com/docs/en/settings-reference#syncclaudeaiplugins)
 [^settings-exceptions-to-managed-settings-precedence]: [Settings files and precedence: Exceptions to managed settings precedence](https://code.claude.com/docs/en/settings#exceptions-to-managed-settings-precedence)
 [^settings-reference-allowed-source-types]: [All settings: Allowed source types](https://code.claude.com/docs/en/settings-reference#allowed-source-types)
+[^settings-reference-exact-matching]: [All settings: Exact matching](https://code.claude.com/docs/en/settings-reference#exact-matching)
+[^settings-reference-make-force-enabled-plugin-hooks-harder-to-edit]: [All settings: Make force-enabled plugin hooks harder to edit](https://code.claude.com/docs/en/settings-reference#make-force-enabled-plugin-hooks-harder-to-edit)
 [^plugins-org-allowlist-with-strictknownmarketplaces]: [Manage Claude Code plugins for your organization: Allowlist with strictKnownMarketplaces](https://code.claude.com/docs/en/plugins/org#allowlist-with-strictknownmarketplaces)
 [^settings-reference-plugintrustmessage]: [All settings: pluginTrustMessage](https://code.claude.com/docs/en/settings-reference#plugintrustmessage)
 [^plugins-org-keep-skills-directory-plugins-loading]: [Manage Claude Code plugins for your organization: Keep skills-directory plugins loading](https://code.claude.com/docs/en/plugins/org#keep-skills-directory-plugins-loading)
