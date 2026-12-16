@@ -2849,6 +2849,11 @@ const TREE: Record<string, string> = {
   }),
   // `sandbox-domain-duplicate`: a domain with and without the final dot.
   ...settingsFiles('wdu', { sandbox: { network: { allowedDomains: ['a.com', 'a.com.'] } } }),
+  // `sandbox-env-scrub-voided`: the scrub in `env` turns auto-allow off.
+  ...settingsFiles('wes', {
+    env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1' },
+    sandbox: { enabled: true, autoAllowBashIfSandboxed: true },
+  }),
   // `sandbox-platform-limits` reports only with its options `platforms` and `minVersion`, and the
   // configs set no option, so it has no tree.
   // `sandbox-weakening-options`: a Boolean option that removes isolation.
@@ -3748,6 +3753,7 @@ const WARN_RULES = [
   { name: 'permissions-ignore-patterns', files: [...PROJECT_FILES, ...MANAGED_FILES] },
   { name: 'sandbox-credentials-mask-fallback', files: [...PROJECT_FILES, ...MANAGED_FILES] },
   { name: 'sandbox-domain-duplicate', files: [...PROJECT_FILES, ...MANAGED_FILES] },
+  { name: 'sandbox-env-scrub-voided', files: [...PROJECT_FILES, ...MANAGED_FILES] },
   { name: 'sandbox-platform-limits', files: [...PROJECT_FILES, ...MANAGED_FILES] },
   { name: 'sandbox-weakening-options', files: [...PROJECT_FILES, ...MANAGED_FILES] },
 ]
@@ -5184,6 +5190,7 @@ const EXPECTED = [
     ['wwm', 'permissions-webfetch-mid-wildcard'],
     ['wip', 'permissions-ignore-patterns'],
     ['wdu', 'sandbox-domain-duplicate'],
+    ['wes', 'sandbox-env-scrub-voided'],
     ['wwo', 'sandbox-weakening-options'],
     ['wcm', 'permissions-bash-colon-star-mid'],
     ['wcs', 'permissions-bash-colon-star-suffix'],
@@ -5503,6 +5510,14 @@ const STRICT_ONLY = [
   'packages/wdu/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/wdu/managed-settings.d/10-a.json: claude/sandbox-settings-without-enabled@1',
   'packages/wdu/managed-settings.json: claude/sandbox-settings-without-enabled@1',
+  'packages/wes/.claude/settings.json: claude/sandbox-credentials-recommended@1',
+  'packages/wes/.claude/settings.json: claude/sandbox-unsandboxed-retry@1',
+  'packages/wes/.claude/settings.local.json: claude/sandbox-credentials-recommended@1',
+  'packages/wes/.claude/settings.local.json: claude/sandbox-unsandboxed-retry@1',
+  'packages/wes/managed-settings.d/10-a.json: claude/sandbox-credentials-recommended@1',
+  'packages/wes/managed-settings.d/10-a.json: claude/sandbox-unsandboxed-retry@1',
+  'packages/wes/managed-settings.json: claude/sandbox-credentials-recommended@1',
+  'packages/wes/managed-settings.json: claude/sandbox-unsandboxed-retry@1',
   'packages/wmf/.claude/settings.json: claude/sandbox-settings-without-enabled@1',
   'packages/wmf/.claude/settings.local.json: claude/sandbox-settings-without-enabled@1',
   'packages/wmf/managed-settings.d/10-a.json: claude/sandbox-settings-without-enabled@1',

@@ -91,6 +91,29 @@ describe(`${name}: a file that Claude Code reads the key from`, () => {
 })
 
 describe(`${name}: what is not a conflict`, () => {
+  // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so `disabled`
+  // switches off no entry. `sandbox-env-scrub-voided` reports `disabled` there:
+  // https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled
+  it('is silent when the scrub in env voids disabled, in each managed file', () => {
+    const code = {
+      env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1' },
+      ...sandbox({ disabled: true, denyRead: ['~/.aws'] }, { files: [DENY_FILE] }),
+    }
+    for (const file of MANAGED_FILES) {
+      expect(ids(code, file), file).toEqual([])
+    }
+    expect(ids({ ...code, env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 'TRUE' } })).toEqual([])
+  })
+
+  it('reports when the scrub is off, not an on word, or not in env', () => {
+    const base = sandbox({ disabled: true, denyRead: ['~/.aws'] })
+    for (const value of ['0', 'false', '', 1]) {
+      const code = { env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: value }, ...base }
+      expect(ids(code), String(value)).toEqual(['conflict'])
+    }
+    expect(ids({ env: { OTHER: '1' }, ...base })).toEqual(['conflict'])
+  })
+
   it('is silent for disabled with no entry that it switches off', () => {
     expect(ids(sandbox({ disabled: true }))).toEqual([])
     expect(ids(sandbox({ disabled: true, allowWrite: ['./out'], denyWrite: ['/etc'] }))).toEqual([])

@@ -346,6 +346,7 @@ import * as sandboxDomainBroad from './rules/sandbox-domain-broad.ts'
 import * as sandboxDomainDuplicate from './rules/sandbox-domain-duplicate.ts'
 import * as sandboxDomainOverlap from './rules/sandbox-domain-overlap.ts'
 import * as sandboxDomainSyntax from './rules/sandbox-domain-syntax.ts'
+import * as sandboxEnvScrubVoided from './rules/sandbox-env-scrub-voided.ts'
 import * as sandboxExcludedCommandsBroad from './rules/sandbox-excluded-commands-broad.ts'
 import * as sandboxExcludedCommandsSyntax from './rules/sandbox-excluded-commands-syntax.ts'
 import * as sandboxFilesystemDisabledConflict from './rules/sandbox-filesystem-disabled-conflict.ts'
@@ -734,6 +735,7 @@ const modules = [
     default: sandboxCredentialsMaskFallback.default,
   },
   { target: sandboxDomainDuplicate.target, default: sandboxDomainDuplicate.default },
+  { target: sandboxEnvScrubVoided.target, default: sandboxEnvScrubVoided.default },
   { target: sandboxPlatformLimits.target, default: sandboxPlatformLimits.default },
   { target: sandboxWeakeningOptions.target, default: sandboxWeakeningOptions.default },
   { target: permissionsBashGluedWildcard.target, default: permissionsBashGluedWildcard.default },
@@ -1358,6 +1360,7 @@ const recommended: Record<RuleName, Severity> = {
   'permissions-ignore-patterns': 'warn',
   'sandbox-credentials-mask-fallback': 'warn',
   'sandbox-domain-duplicate': 'warn',
+  'sandbox-env-scrub-voided': 'warn',
   'sandbox-platform-limits': 'warn',
   'sandbox-weakening-options': 'warn',
   'permissions-bash-glued-wildcard': 'off',

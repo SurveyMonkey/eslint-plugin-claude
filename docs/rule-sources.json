@@ -5532,6 +5532,48 @@
       "hash": "83e93b8ac712b0479586fa4082355be78294ec7202f187f86e89767394e13681"
     }
   ],
+  "sandbox-env-scrub-voided": [
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Variables",
+      "hash": "90bf94d57d43d2c7a430eb81c047bb80356d95f7af76fc604985f84f7d65fca3"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Set variables in settings files",
+      "hash": "83d7638f1288ac12bf078291fad8e9ee752d87a2ba81348b37ad0f73bd8142d6"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Precedence",
+      "hash": "4f15b856c794d8eda7685547ff33fd32093b1a391233e12f012fad2406e37bb6"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.filesystem.disabled",
+      "hash": "8913e8265097675f8cc42887d0c6cee5152c988180c2401b5983fb8b4e5f657c"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.autoAllowBashIfSandboxed",
+      "hash": "82def0141f1781d17d5afc49c7ef7089d24d2cfddae17a64d73236da6330fdae"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.allowNestedUserNamespaces",
+      "hash": "fae27010c0f6a71bd654c912ed0f3dabfdbb41121cfe70adc5d7092df5f61e82"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.excludedCommands",
+      "hash": "64f7729ee11f821f88e45479b6d7cce7af11296140240c0f32ec6476be757137"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/managed-settings",
+      "heading": "Invalid values inside sandbox",
+      "hash": "83e93b8ac712b0479586fa4082355be78294ec7202f187f86e89767394e13681"
+    }
+  ],
   "sandbox-excluded-commands-broad": [
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
