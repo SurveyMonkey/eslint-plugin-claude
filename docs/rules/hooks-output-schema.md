@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-output-schema, a heuristic that reports JSON output of a hook that has a field at the wrong level, a wrong hookEventName, a decision other than block, suppressOutput, a field that PreModelSwitch does not accept, classifierContext from a background hook, or a block for policy_settings.
+description: The ESLint rule claude/hooks-output-schema, a heuristic that reports JSON output of a hook that has a field at the wrong level, a wrong hookEventName, a decision other than block, suppressOutput, a field that PreModelSwitch does not accept, ask, defer or updatedInput on PreSkillShellCommand, classifierContext from a background hook, or a block for policy_settings.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -35,6 +35,7 @@ command prints as a literal, and reports these faults at the `command` string.
 | `eventNameMissing` | A `hookSpecificOutput` with no `hookEventName`. The docs say that it "requires a `hookEventName` field set to the event name".[^json-output]                                                                             |
 | `decision`         | A top-level `decision` other than `"block"`. "The only value for `decision` is `"block"`".[^decision]                                                                                                                    |
 | `suppress`         | The field `suppressOutput`. The table gives it the text "Has no effect".[^json-output]                                                                                                                                   |
+| `skillShellBlock`  | On `PreSkillShellCommand`: `permissionDecision` of `"ask"` or `"defer"`, or `updatedInput`, in `hookSpecificOutput`. The event can only block, and Claude Code blocks the command as it does for `"deny"`.[^preskill]    |
 | `modelSwitch`      | On `PreModelSwitch`: `permissionDecision` of `"defer"`, `updatedInput` or `additionalContext` in `hookSpecificOutput`. The event does not accept them.[^model-switch]                                                    |
 | `classifierAsync`  | `classifierContext` from a handler with `async` or `asyncRewake`. Claude Code ignores the field in the response of a hook in the background.[^classifier]                                                                |
 | `policyBlock`      | A top-level `decision` of `"block"` in a `ConfigChange` handler whose matcher is exactly `policy_settings`. Claude Code ignores a block for that source.[^config-change]                                                 |

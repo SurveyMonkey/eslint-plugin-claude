@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, for the twelve events with a fixed set of matcher values.
+description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, or a regular expression that matches no value, for the twelve events with a fixed set of matcher values.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -49,11 +49,17 @@ the exact set is narrower: letters, digits, `_` and `|`, and only `|` separates.
 report in these cases:
 
 - The matcher is omitted, empty or `*`. Each means match-all.[^patterns]
-- The matcher holds any other character. Claude Code reads it as a regular expression. The rule cannot
-  read which values it selects.
+- The matcher holds any other character, and it is not a valid regular expression.
+  [`hooks-matcher-syntax`](hooks-matcher-syntax.md) reports it.
 - The value is `bypass_permissions_disabled` on `SessionEnd`. Claude Code removed it in v2.1.234.[^sessionend]
   The docs tell you to drop it, and that is a deprecation, not an unknown value.
 - The event has no fixed set, or it is not a known event.
+
+A matcher with any other character is a regular expression.[^patterns] Claude Code tests it with
+`RegExp.prototype.test`, which matches anywhere in the value.[^patterns] The rule tests the expression
+against each value of the event. It reports at the `matcher` value when the expression matches none. The
+expression `^(startu|resum)$` on `SessionStart` is an example. A value that Claude Code removed also counts
+as a match, as in the exact form.
 
 The rule reads the same files as [`hooks-config-schema`](hooks-config-schema.md). It reads no hidden file in
 `managed-settings.d/`, no plugin agent, and no `hooks.json` that Claude Code does not read.
@@ -77,6 +83,18 @@ Pass:
   "hooks": {
     "SessionStart": [
       { "matcher": "startup|resume", "hooks": [{ "type": "command", "command": "./setup.sh" }] }
+    ]
+  }
+}
+```
+
+Fail, a regular expression that matches no value:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "^(startu|resum)$", "hooks": [{ "type": "command", "command": "./setup.sh" }] }
     ]
   }
 }
