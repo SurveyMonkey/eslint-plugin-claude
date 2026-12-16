@@ -91,8 +91,8 @@ describe(`${name}: a file that Claude Code reads the key from`, () => {
 })
 
 describe(`${name}: what is not a conflict`, () => {
-  // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so the entries
-  // hold. `sandbox-env-scrub-voided` reports `disabled` there:
+  // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so `disabled`
+  // switches off no entry. `sandbox-env-scrub-voided` reports `disabled` there:
   // https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-disabled
   it('is silent when the scrub in env voids disabled, in each managed file', () => {
     const code = {

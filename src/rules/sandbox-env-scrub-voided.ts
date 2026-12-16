@@ -4,11 +4,13 @@
 //   - On Linux and WSL2, it ignores the whole `excludedCommands` list. The option `platforms`
 //     turns this part on, as in `sandbox-platform-limits`.
 //   - It ignores a `true` in `allowNestedUserNamespaces` from every source.
-//   - The scrub turns auto-allow off, so a `true` in `autoAllowBashIfSandboxed` has no effect.
-// A settings `env` entry sets the variable. An on value is `1`, `true`, `yes` or `on`, in any
-// casing. The rule reads the variable and the keys in one file. A project or local file cannot
-// set `filesystem.disabled` or a `true` in `allowNestedUserNamespaces`, so the rule reads those
-// two keys in the managed files only. `settings-key-scope` reports them in a project file.
+//   - The scrub turns auto-allow off, so a `true` in `autoAllowBashIfSandboxed` does not remove
+//     the permission prompt.
+// A settings `env` entry sets the variable. An on value is `1`, `true`, `yes` or `on`, with any
+// letter case. The rule reads the variable and the keys in one file. A project or local file
+// cannot set `filesystem.disabled`. It cannot set a `true` in `allowNestedUserNamespaces` either.
+// So the rule reads those two keys in the managed files only. `settings-key-scope` reports them
+// in a project file.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { PLATFORMS } from '../data/platforms.ts'
 import { isEnvOn } from '../data/settings-env.ts'
@@ -25,7 +27,8 @@ type MessageId = 'disabled' | 'excluded' | 'nested' | 'autoAllow'
 const LINUX_LIKE = ['linux', 'wsl']
 
 /** True when the `env` block of `document` sets `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` to an on
- *  value. `sandbox-filesystem-disabled-conflict` reads it too, so one fault gets one report. */
+ *  value. `sandbox-filesystem-disabled-conflict` reads it too: Claude Code then ignores
+ *  `disabled`, so that rule has no fault to report. */
 export function scrubIsOn(document: DocumentNode): boolean {
   const value = valueAt(document, ['env', 'CLAUDE_CODE_SUBPROCESS_ENV_SCRUB'])
   return value?.type === 'String' && isEnvOn(value.value)
@@ -36,7 +39,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: [{ platforms?: string[] }]; Messag
     meta: {
       type: 'problem',
       docs: {
-        description: 'Do not set a sandbox key that CLAUDE_CODE_SUBPROCESS_ENV_SCRUB voids',
+        description:
+          'Do not set a sandbox key that Claude Code ignores while CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is on',
         url: docsUrl(name),
       },
       schema: [
@@ -62,7 +66,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: [{ platforms?: string[] }]; Messag
         nested:
           'Claude Code ignores a `true` in "sandbox.allowNestedUserNamespaces" while `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` is on in "env". Remove the key, or remove the variable.',
         autoAllow:
-          '`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` in "env" turns auto-allow off, so "sandbox.autoAllowBashIfSandboxed" has no effect. Remove the key, or remove the variable.',
+          '`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` in "env" turns auto-allow off, so a `true` in "sandbox.autoAllowBashIfSandboxed" does not remove the permission prompt. Remove the key, or remove the variable.',
       },
     },
     create(context) {

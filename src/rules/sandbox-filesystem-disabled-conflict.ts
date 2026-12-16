@@ -40,8 +40,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
         const isOn =
           (disabled?.type === 'Boolean' && disabled.value) ||
           (disabled?.type === 'String' && disabled.value === 'true')
-        // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so the
-        // entries hold. `sandbox-env-scrub-voided` reports `disabled` there.
+        // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so
+        // `disabled` switches off no entry. `sandbox-env-scrub-voided` reports `disabled` there.
         if (disabled === undefined || !isOn || scrubIsOn(node)) {
           return
         }

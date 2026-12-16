@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/sandbox-env-scrub-voided, which reports a sandbox key that Claude Code ignores while the same settings file sets CLAUDE_CODE_SUBPROCESS_ENV_SCRUB to an on value in env, such as filesystem.disabled, autoAllowBashIfSandboxed, allowNestedUserNamespaces, and excludedCommands on Linux and WSL2 with the option platforms.
+description: The ESLint rule claude/sandbox-env-scrub-voided, which reports a sandbox key that Claude Code ignores while the same settings file sets CLAUDE_CODE_SUBPROCESS_ENV_SCRUB to an on value in env. The keys are filesystem.disabled, autoAllowBashIfSandboxed, allowNestedUserNamespaces, and excludedCommands on Linux and WSL2 with the option platforms.
 owner: brianespinosa
 created: 2026-12-15
 related_issues: [1387]
@@ -12,7 +12,7 @@ generated:
 
 # claude/sandbox-env-scrub-voided
 
-📝 Do not set a sandbox key that CLAUDE_CODE_SUBPROCESS_ENV_SCRUB voids.
+📝 Do not set a sandbox key that Claude Code ignores while CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is on.
 
 ⚠️ This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
 
@@ -28,15 +28,15 @@ The rule skips a hidden drop-in in `managed-settings.d`, because Claude Code ign
 
 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` removes credentials from the environments of the subprocesses that Claude Code
 starts.[^vars] A settings file sets the variable with an entry in its `env` block.[^files] An on value is `1`, `true`,
-`yes` or `on`, in any casing.[^vars] While the variable is on, Claude Code does not honor four sandbox keys. The rule
+`yes` or `on`, with any letter case.[^vars] While the variable is on, Claude Code does not honor four sandbox keys. The rule
 reports each key at its value:
 
-| Key                         | What the docs say                                                                                              | Files               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `filesystem.disabled`       | Claude Code ignores the key. The rule reports a `true`.[^disabled]                                             | managed             |
-| `autoAllowBashIfSandboxed`  | The scrub turns auto-allow off. The rule reports a `true`.[^auto]                                              | project and managed |
-| `allowNestedUserNamespaces` | Claude Code ignores a `true` from every source.[^userns]                                                       | managed             |
-| `excludedCommands`          | On Linux and WSL2, Claude Code ignores the whole list. The rule reports a list with a string entry.[^excluded] | project and managed |
+| Key                         | What the docs say                                                                                              | Files                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `filesystem.disabled`       | Claude Code ignores the key. The rule reports a `true`.[^disabled]                                             | managed                    |
+| `autoAllowBashIfSandboxed`  | The scrub turns auto-allow off. The rule reports a `true`.[^auto]                                              | project, local and managed |
+| `allowNestedUserNamespaces` | Claude Code ignores a `true` from every source.[^userns]                                                       | managed                    |
+| `excludedCommands`          | On Linux and WSL2, Claude Code ignores the whole list. The rule reports a list with a string entry.[^excluded] | project, local and managed |
 
 A quoted `"true"` counts as `true` in a managed file.[^managed]
 
@@ -45,20 +45,7 @@ file cannot set a `true` in `allowNestedUserNamespaces` either.[^userns] So the 
 files only. [`settings-key-scope`](settings-key-scope.md) reports them in a project file.
 
 [`sandbox-filesystem-disabled-conflict`](sandbox-filesystem-disabled-conflict.md) makes no report for a `disabled` that
-this rule reports. So one fault gets one report.
-
-### The option `platforms`
-
-No file shows the platform of a team. So the `excludedCommands` part needs the option `platforms`, with `linux` or `wsl`.
-With no such value, the part makes no report. The `recommended` and `strict` configs set no option. The value `wsl` means
-WSL2, as in [`sandbox-platform-limits`](sandbox-platform-limits.md).
-
-### Not checked
-
-The rule reads the variable and the key in one file. The docs say that the scrub applies to the session. But `env`
-values of two files follow settings precedence, and a file of higher precedence can set the variable to an off
-value.[^precedence] The rule does not read the user file of a developer, or the shell. A variable in one file and a key in
-another file get no report.
+this rule reports, because Claude Code ignores `disabled` there.
 
 The rule reads the last of two keys of one name, as `JSON.parse` does.
 
@@ -83,6 +70,22 @@ Pass, in `.claude/settings.json`:
   }
 }
 ```
+
+### The option `platforms`
+
+No file shows the platform of a team. So the `excludedCommands` part needs the option `platforms`, with `linux` or `wsl`.
+With no such value, the part makes no report. The `recommended` and `strict` configs set no option. The value `wsl` means
+WSL2, as in [`sandbox-platform-limits`](sandbox-platform-limits.md).
+
+### Not checked
+
+The rule reads the variable and the key in one file. The docs say that the scrub applies to the session.[^userns] But
+`env` values of two files follow settings precedence. A file of higher precedence can set the variable to an off
+value.[^precedence] The rule does not read the user file of a developer, or the shell. A variable in one file and a key in
+another file get no report.
+
+The rule reads `.claude/settings.json` as a project file, also in a repository that holds a user `~/.claude` tree. So a
+user file gets no report for `filesystem.disabled` or `allowNestedUserNamespaces`.
 
 ## Usage
 
