@@ -1109,6 +1109,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) :;; a|}) echo $X;; esac; }"`,
       `echo "\${ case a in a) :;; (}) echo $X;; esac; }"`,
       `echo "\${ case a in(a) :;; }) echo $X;; esac; }"`,
+      // A substitution in a pattern ends at its own `)`.
+      `echo "\${ case a in a) :;; $(echo a)|}) echo $X;; esac; }"`,
+      // A lone `;` in an item ends no item, so a `}` after `echo` is text.
+      `echo "\${ case a in a) :; echo }; echo $X;; esac; }"`,
       // After the optional `(`, `esac` is a pattern.
       `echo "\${ case a in a) :;; (esac) :;; }) echo $X;; esac; }"`,
       // `;&` and `;;&` also end an item.

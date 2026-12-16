@@ -340,7 +340,7 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
           if (word === 'case') {
             // In an expansion, the `}` of the expansion ends the level, and drops this command.
             cases.push('subject')
-          } else if (word === 'esac' && cases.length > 0) {
+          } else if (word === 'esac') {
             // The last item of a `case` command needs no `;;`.
             cases.pop()
           }
