@@ -1262,11 +1262,22 @@ jsonTester.run('settings-schema (sshHostCommands limits)', rule, {
       code: '{"sshHostCommands": [{"id": "x", "name": "n", "command": "c"}, {"id": "y", "name": "n", "command": "c"}], "sshConfigs": [{"id": "x", "name": "n", "sshHost": "h"}], "sshConfigs": null}',
       filename: project,
     },
-    // A null id and a null list are no value.
+    // A null list is no value.
     { code: obj({ sshHostCommands: null, sshConfigs: null }), filename: project },
+    // The name: U+2028 and U+2029 are not a line end here.
+    ...['a\u2028b', 'a\u2029b'].map((name) => ({
+      code: obj(ssh(sshEntry({ name }))),
+      filename: project,
+    })),
   ],
   invalid: [
     bad(ssh(sshEntry({ id: 5 })), type('sshHostCommands[0].id', SSH_ID)),
+    // Two ids of a wrong type are no clash: each has the type report only.
+    bad(
+      ssh(sshEntry({ id: 5 }), sshEntry({ id: 5 })),
+      type('sshHostCommands[0].id', SSH_ID),
+      type('sshHostCommands[1].id', SSH_ID),
+    ),
     bad(ssh(sshEntry({ name: 5 })), type('sshHostCommands[0].name', SSH_NAME)),
     bad(
       ssh(sshEntry({ startDirectory: 5 })),

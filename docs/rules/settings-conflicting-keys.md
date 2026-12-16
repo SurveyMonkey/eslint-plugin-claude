@@ -50,7 +50,7 @@ ignores it.
 
 ### Pairs that the rule narrows
 
-The rule checks less than the pair names suggest for three pairs. For each, the other key can be in a
+The rule checks less than the pair names suggest for four pairs. For each, the other key can be in a
 file that the rule does not read. The rule makes no report that the docs do not support.
 
 - **`viewMode: "focus"` without `tui`.** The `tui` key has no default value. Claude Code
@@ -69,7 +69,6 @@ file that the rule does not read. The rule makes no report that the docs do not 
   the key to `true`. It makes none when the file sets `channelsEnabled` to a value of another
   type. In a project or local file, `settings-key-scope` reports `allowedChannelPlugins`, so this
   rule makes no second report.
-
 - **`allowedAdminConsoleOrgUUIDs` with `forceLoginOrgUUID`.** Both keys are managed-only keys.
   The rule reports the key when this file or a sibling of the managed source sets
   `forceLoginOrgUUID`. A sibling that sets it to `null` does not count. When the rule cannot read
@@ -86,8 +85,9 @@ no report when a sibling sets `viewMode`, `tui`, `spinnerTipsEnabled`, `disableW
 
 ### What the rule does not check
 
-- A key in a file outside the managed source. A sibling that the rule cannot read gives no report
-  for the two pairs above.
+- A key in a file outside the managed source. For `vimInsertModeRemaps` and
+  `allowedChannelPlugins`, a sibling that the rule cannot read gives no report. For
+  `allowedAdminConsoleOrgUUIDs`, the rule then counts only the key of this file.
 - A later file that turns a key off. A later drop-in can replace a single value of this file. The
   rule does not check the order of the files.
 - A value of a wrong type. `settings-schema` is for that. A pair applies only when each key has the

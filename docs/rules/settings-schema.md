@@ -91,7 +91,7 @@ last review. The kinds of value are below.
   `fileSuggestion` need `type: "command"` and `command`. `modelPicker` rows need `model`.
   `modelPricing` rows need `input`, `output`, `cacheRead` and `cacheWrite`.
   `footerLinksRegexes` rows need `type`, `pattern` and `url`. `sshConfigs` rows need `id`, `name`
-  and `sshHost`. `sshHostCommands` rows need `id`, `name` and `command`. The `id` of a row is up to 64 ASCII letters, digits, `.`, `_` and `-`, with a letter or digit first. It is unique across `sshHostCommands` and `sshConfigs` of one file. The `name` is one line of up to 200 characters. The `startDirectory` starts with `/` or `~/`, or is `~`.[^ssh] `allowedChannelPlugins`
+  and `sshHost`. `sshHostCommands` rows need `id`, `name` and `command`. An `id` has 1 to 64 characters. Use ASCII letters, digits, `.`, `_` and `-`. The first character is a letter or digit. An `id` is unique across `sshHostCommands` and `sshConfigs` of one file. A `name` is one line of up to 200 code points. A `startDirectory` starts with `/` or `~/`, or is `~`.[^ssh] `allowedChannelPlugins`
   rows are `{marketplace, plugin}`, or a `plugin@marketplace` string. `strictPluginOnlyCustomization` is `true` or an array of strings,
   because Claude Code ignores a name that it does not know. `policyHelper` needs `path`.
   `forceLoginOrgUUID` and `allowedAdminConsoleOrgUUIDs` are a UUID or an array of UUIDs.

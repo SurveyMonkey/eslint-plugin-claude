@@ -68,6 +68,10 @@ jsonTester.run('settings-project-value-ignored (valid)', rule, {
       code: obj({ disableRemoteControl: 'false' }),
       filename,
     })),
+    // Only a boolean `false` counts.
+    ...PROJECT_FILES.flatMap((filename) =>
+      [null, 0, ''].map((value) => ({ code: obj({ disableRemoteControl: value }), filename })),
+    ),
     // The self-hosted prefix is `ccpool_`, with the underscore.
     ...PROJECT_FILES.map((filename) => ({
       code: obj({ remote: { defaultEnvironmentId: 'ccpoolx' } }),

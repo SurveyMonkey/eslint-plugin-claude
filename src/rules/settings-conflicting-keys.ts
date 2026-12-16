@@ -1,7 +1,8 @@
 // Two settings keys in one file where one voids the other
-// (docs/rules/settings-conflicting-keys.md). A pair needs both keys in the linted file. Two
+// (docs/rules/settings-conflicting-keys.md). A pair needs both keys in the linted file. Three
 // checks need a key that a sibling file of the same managed source can set. The rule reads the
-// siblings for these checks. A `null` value removes a key, so it counts as no key.
+// siblings for these checks. Two of them stay silent when a sibling sets the key. The admin
+// console check reports when a sibling sets the key. A `null` value removes a key, so it counts as no key.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { COMMAND_OBJECT_KEYS } from '../data/settings-keys.ts'
 import { docsUrl } from '../docs-url.ts'

@@ -27,6 +27,7 @@ export type ValueSpec =
   | { kind: 'literal'; value: boolean | number | string }
   | {
       kind: 'string'
+      /** The most code points that a value has. */
       maxLength?: number
       /** The words, the form, or both, that a value must fit. A string with no `form` is any text. */
       form?: {
