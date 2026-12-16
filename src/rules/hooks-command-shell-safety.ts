@@ -262,7 +262,7 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         const word = text.slice(wordStart, i)
         if (/[;&|\n]/.test(char)) {
           position = 'start'
-        } else if (/\s/.test(char) && word !== '') {
+        } else if (word !== '') {
           position = positionAfter(position, word)
         }
         // The target of a redirect operator is a part of the redirect word.

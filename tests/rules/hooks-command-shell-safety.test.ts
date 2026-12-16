@@ -96,6 +96,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'A=1 cmd B=$X',
       'command export A=$X',
       'command A=$X',
+      // `set -x` shows `echo export A=a b` and `'!' B=a b`. A declaration command or a reserved
+      // word in an argument, or after an assignment, is a plain word.
+      'echo export A=$X',
+      'A=1 ! B=$X',
       'cat <(true) a=$X',
       'for i in a=$X; do :; done',
       // `2` after `>&` is a part of the redirect, so `cmd` is still the command name.
@@ -112,6 +116,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     for (const text of [
       'A=$X cmd',
       'A=1 B=$X cmd',
+      'A=1  B=$X cmd',
+      'cat <(A=$X cmd)',
       'export A=$X',
       'local A=$X',
       'declare A=$X',
