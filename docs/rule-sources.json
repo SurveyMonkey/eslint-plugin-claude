@@ -1289,11 +1289,6 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "PreSkillShellCommand",
       "hash": "b26f6296f5fd5870f308bf0ee9eaddaf25f5eaa9dde4f2a64e89125d126cd888"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "Interrupt",
-      "hash": "f80973765468e2f9f42dd8aba811cc87618dd3012c78d2ec4a61af005f66c48a"
     }
   ],
   "hooks-http-env-allowlist": [
@@ -1408,11 +1403,6 @@
       "url": "https://code.claude.com/docs/en/hooks",
       "heading": "SessionEnd",
       "hash": "12f1a1ef0825f36ad01ae1bafa8e6c8453269646d6c0b3c7ab10c476b7bfa2ef"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/hooks",
-      "heading": "Interrupt",
-      "hash": "f80973765468e2f9f42dd8aba811cc87618dd3012c78d2ec4a61af005f66c48a"
     }
   ],
   "hooks-matcher-legacy-version": [

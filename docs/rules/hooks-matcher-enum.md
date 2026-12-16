@@ -41,7 +41,9 @@ runs. The rule reports at the `matcher` value, once for each value that is not i
 | `PreSkillShellCommand`      | `Bash`, `PowerShell`                                                                                                                                                                                                                                                                                                          |
 | `Interrupt`                 | `user`, `session`, `system`                                                                                                                                                                                                                                                                                                   |
 
-The matcher of `Interrupt` selects the interrupt source.[^interrupt] The rule reads a matcher that holds exact-match characters only. These are letters, digits, `_`, `-`,
+The matcher of `Interrupt` selects the interrupt source.[^patterns]
+
+The rule reads a matcher that holds exact-match characters only. These are letters, digits, `_`, `-`,
 spaces, `,` and `|`.[^patterns] It splits the matcher at `|` and `,`, and checks each value. For `StopFailure`
 the exact set is narrower: letters, digits, `_` and `|`, and only `|` separates.[^patterns] The rule makes no
 report in these cases:
@@ -93,4 +95,3 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^patterns]: [Hooks reference: Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns)
 [^sessionend]: [Hooks reference: SessionEnd](https://code.claude.com/docs/en/hooks#sessionend)
-[^interrupt]: [Hooks reference: Interrupt](https://code.claude.com/docs/en/hooks#interrupt)
