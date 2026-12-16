@@ -1713,6 +1713,80 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 })
 
+describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () => {
+  /** The name in each report for the command `text`. */
+  const names = (text: string) =>
+    lintJson(
+      name,
+      settings(hooks('Stop', [command({ command: text })])),
+      '/repo/.claude/settings.json',
+    ).map(({ message }) => /uses (\S+) with/.exec(message)?.[1])
+
+  // For each probe, set `d='a b'`, and put `printf '<%s>'` in place of `echo`. bash 5.3.9 has
+  // `extquote` on. Where bash splits `$d`, it prints `<a><b>` for it. Else it prints `<a b>`.
+  it(`reports a variable after a quote that holds a " or a }`, () => {
+    for (const text of [
+      // bash prints `<''><a><b>`, and `<'}'><a><b>` for the next line.
+      `echo "\${x:-'"'}" $d`,
+      `echo "\${x:-'}'}" $d`,
+      // Another operator, and a nested expansion: bash prints `<>` and `<''>` first.
+      `echo "\${x#'"'}" $d`,
+      `echo "\${x:-\${y:-'"'}}" $d`,
+      // An ANSI-C quote, and a nested double quote: bash prints `<a>` first.
+      `echo "\${x:-$'a'}" $d`,
+      `echo "\${x:-"a"}" $d`,
+      // In a substitution: bash prints `<<''><a><b>>`.
+      `echo $(echo "\${x:-'"'}" $d)`,
+      `echo "$(echo "\${x:-'"'}" $d)"`,
+      `echo "\${ echo "\${x:-'"'}" $d; }"`,
+    ]) {
+      expect(names(text), text).toEqual(['$d'])
+    }
+  })
+
+  it('reports a variable in a substitution in the quote, which bash runs', () => {
+    // bash prints `<'<a><b>'>` for each line.
+    for (const text of [
+      `echo "\${x:-'$(echo $d)'}"`,
+      `echo "\${x:-'\`echo $d\`'}"`,
+      `echo "\${x:-$'$(echo $d)'}"`,
+    ]) {
+      expect(names(text), text).toEqual(['$d'])
+    }
+  })
+
+  it('is silent for a quoted variable after the quote, or in it', () => {
+    for (const text of [
+      // bash prints `<a b>` for `$d` on each line.
+      `echo "\${x:-a}" "$d"`,
+      `echo "\${x:-'"'}" "$d"`,
+      `echo "\${x:-'}'}" "$d"`,
+      `echo "\${x:-$'a'}" "$d"`,
+      `echo "\${x:-"a"}" "$d"`,
+      `echo "\${ echo "\${x:-'"'}" "$d"; }"`,
+      // bash prints `<a b>`, `<'a b'>` and `<'<a b>'>`.
+      `echo "\${x:-"$d"}"`,
+      `echo "\${x:-'$d'}"`,
+      `echo "\${x:-'$(echo "$d")'}"`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+
+  it('is silent for a quote that bash refuses, because the command does not run', () => {
+    // bash prints "bad substitution: no closing `}' in "${x:-"}"" for the first line, and the same
+    // with `'` for the second. It prints "unexpected EOF while looking for matching `''" for the
+    // third.
+    for (const text of [
+      `echo "\${x:-$'"'}" $d`,
+      `echo "\${x:-$'\\''}" $d`,
+      `echo "\${x:-'a}" $d`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+})
+
 describe(`${name}: rm on a variable`, () => {
   it('reports rm with a recursive flag on an unquoted variable', () => {
     for (const text of [

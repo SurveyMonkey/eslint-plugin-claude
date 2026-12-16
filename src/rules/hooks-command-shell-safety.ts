@@ -24,8 +24,10 @@ import {
   closingParen,
   commandsOf,
   commandWordAt,
+  expansionQuoteEnd,
   MAX_NESTING,
   nestsTooDeep,
+  opensExpansionQuote,
   tickEnd,
 } from '../shell-words.ts'
 
@@ -295,6 +297,10 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
   const outer: number[] = []
   // The number of outer levels with an open expansion. `bare` reads it in constant time.
   let open = 0
+  // The open `${` expansions in the current double quote, and the counts of the outer quotes, as
+  // in `quoteEnd` of `src/shell-words.ts`.
+  let quoteBraces = 0
+  const quoteOuter: number[] = []
   // True when the next character starts a word. The shell removes each backslash and new line
   // pair first, so a pair does not change `boundary`.
   let boundary = true
@@ -357,6 +363,30 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       }
       append(names, unquotedVariables(text.slice(i + 2, end), nesting + 1))
       i = end
+    } else if (quote === '"' && quoteBraces > 0 && opensExpansionQuote(text, i)) {
+      // A quote in an expansion in double quotes. bash splits no variable in it, but it runs a
+      // substitution in it. So the scan reads the quote as the body of a here-document.
+      const end = expansionQuoteEnd(text, i)
+      if (end === undefined) {
+        // bash refuses the word, so the command does not run.
+        break
+      }
+      append(names, unquotedVariables(text.slice(text.indexOf("'", i) + 1, end), nesting, true))
+      i = end
+    } else if (quote === '"' && char === '$' && /^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
+      quoteBraces++
+      i++
+    } else if (quote === '"' && char === '}' && quoteBraces > 0) {
+      quoteBraces--
+    } else if (quote === '"' && char === '"' && quoteBraces + quoteOuter.length > 0) {
+      // A `"` in an expansion opens a new quote. The `"` that ends that quote gives back the
+      // expansions of the outer quote.
+      if (quoteBraces > 0) {
+        quoteOuter.push(quoteBraces)
+        quoteBraces = 0
+      } else {
+        quoteBraces = quoteOuter.pop() as number
+      }
     } else if (quote !== '') {
       quote = char === quote ? '' : quote
     } else if (char === '"' || char === "'") {
