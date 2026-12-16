@@ -34,7 +34,7 @@ const name = 'hooks-command-shell-safety' as const
 /** A script that is not a shell script, by its extension. */
 const OTHER_LANGUAGE = /\.(?:py|js|mjs|cjs|ts|rb|ps1|bat|cmd)$/i
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|da|k)?sh\b/
-/** The name after `${`: a variable, a positional parameter or `@` or `*`. An operator can follow it.
+/** The name after `${`: a variable (with an optional `!`), a positional parameter, `@` or `*`. An operator can follow it.
  *  A `#` after `${` gives a length, as in `${#NAME}`, so the pattern does not match it.
  *  A `!` before a variable name gives an indirect expansion, as in `${!NAME}`. The name keeps the `!`.
  *  The list of names, `${!PREFIX*}` or `${!PREFIX@}`, does not match: a name holds no blank and no glob. */
@@ -212,7 +212,7 @@ const variablesIn = (word: string) =>
 const plain = (variable: string) => variable.replace(/^!/, '')
 
 /** The variable that `rm` with a recursive flag deletes in `text`, or undefined. A variable counts when it is
- *  outside quotes or holds hook input. The match is by name, so `${!X}` and `$X` have the same name. */
+ *  outside quotes or holds hook input. The match is by name, and not by value. The rule does not follow the indirection, so `${!X}` and `$X` have the same name. */
 function destroyedVariable(text: string, unquoted: string[]): string | undefined {
   const outside = unquoted.map(plain)
   const derived = [...text.matchAll(DERIVED)].map((match) => (match[1] ?? match[2]) as string)

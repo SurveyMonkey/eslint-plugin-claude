@@ -171,6 +171,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(variable(`echo \${!X}`)).toEqual([['unquoted', `\${!X}`]])
     expect(variable(`echo \${!X:-x}`)).toEqual([['unquoted', `\${!X}`]])
     expect(variable(`echo \${!m[@]}`)).toEqual([['unquoted', `\${!m}`]])
+    // bash 5.3.9 splits `${!X@Q}`: indirection and then a transform.
+    expect(variable(`echo \${!X@Q}`)).toEqual([['unquoted', `\${!X}`]])
     const [message] = lintJson(
       name,
       settings(hooks('PostToolUse', [command({ command: `rm -rf \${!X}` })], 'Write')),
@@ -196,13 +198,14 @@ describe(`${name}: an unquoted variable in the command`, () => {
 
   it('matches an indirect expansion in rm by the name (#1314)', () => {
     expect(line(`rm -rf "\${!X}"; echo $X`)).toEqual(['destructive'])
-    expect(line(`rm -rf $X; echo \${!X}`)).toEqual(['destructive'])
+    expect(line(`rm -rf "$X"; echo \${!X}`)).toEqual(['destructive'])
+    expect(line(`F=$(jq -r .x); rm -rf '\${F'`)).toEqual([])
     expect(line(`F=$(jq -r .x); rm -rf "\${!F}"`)).toEqual(['destructive'])
     expect(line(`rm -rf "\${!X}"`)).toEqual([])
   })
 
   it('reads a name in a nested brace expansion for rm (#1315)', () => {
-    // After `Z='a b'; unset Q`, bash 5.3.9 prints `[a b]` for each form in double quotes.
+    // After `unset X Z; Y='a b'`, bash 5.3.9 prints `[a b]` for each form in double quotes.
     expect(line(`Y=$(jq -r .a); rm -rf "\${X:-$Y}"`)).toEqual(['destructive'])
     expect(line(`Y=$(jq -r .a); rm -rf "\${X:-\${Y}}"`)).toEqual(['destructive'])
     expect(line(`Y=$(jq -r .a); rm -rf "\${X:-\${Z:-$Y}}"`)).toEqual(['destructive'])
