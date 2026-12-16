@@ -1780,11 +1780,14 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
   it('is silent for a quote that bash refuses, because the command does not run', () => {
     // bash prints "bad substitution: no closing `}' in "${x:-"}"" for the first line, and the same
     // with `'` for the second. It prints "unexpected EOF while looking for matching `''" for the
-    // third.
+    // other lines. A quote with no end hides a later substitution too.
     for (const text of [
       `echo "\${x:-$'"'}" $d`,
       `echo "\${x:-$'\\''}" $d`,
       `echo "\${x:-'a}" $d`,
+      `echo "\${x:-'a}" $(echo $d)`,
+      `echo "\${x:-$'a}" $(echo $d)`,
+      `echo "\${x:-$'a} $(echo $d)`,
     ]) {
       expect(names(text), text).toEqual([])
     }
