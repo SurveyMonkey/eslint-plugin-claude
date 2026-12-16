@@ -256,6 +256,10 @@ describe(`${name}: a regular expression`, () => {
     expect(ids('PreSkillShellCommand', 'PowerShell(Get-*)')).toEqual([])
   })
 
+  it('reports a tool name with a specifier on another event, where hooks-matcher-syntax is silent', () => {
+    expect(ids('SessionStart', 'Bash(rm *)')).toEqual(['noMatch'])
+  })
+
   it('reports at the matcher value', () => {
     const text = '{\n  "hooks": {\n    "Setup": [{"matcher": "^x$", "hooks": []}]\n  }\n}'
     const found = lintJson(name, text, FILES.project)

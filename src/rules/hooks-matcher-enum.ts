@@ -49,7 +49,7 @@ const rule: Rule.RuleModule = {
         if (segments === null) {
           const expression = compileMatcher(matcher.value)
           // `hooks-matcher-syntax` owns a wrong separator on a narrow event, and a tool name with
-          // a specifier. Each fault gets one report.
+          // a specifier. Each fault gets one report. The rule reads the values after the fix.
           const owned =
             (narrow && exactValues(matcher.value, false) !== null) ||
             (event === 'PreSkillShellCommand' && isToolSpec(matcher.value))
