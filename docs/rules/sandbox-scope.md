@@ -12,7 +12,7 @@ generated:
 
 # claude/sandbox-scope
 
-📝 Do not put a mask entry or a hidden-credential allowRead entry in a project or local settings file.
+📝 Do not put a mask entry, or an allowRead entry for a hidden credential, in a project or local settings file.
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
@@ -40,17 +40,19 @@ path inside one.[^allowread] The rule reports each such string entry of `sandbox
 `hiddenRead`.
 
 The hidden locations are `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`,
-`~/.terraform.d/credentials.tfrc.json`, `~/.terraformrc` and `~/.gnupg`.[^hidden] The docs do not give the paths of the
-sign-in token files of Claude Code, so the rule does not check them.
+`~/.terraform.d/credentials.tfrc.json`, `~/.terraformrc` and `~/.gnupg`.[^hidden] The docs give no path for the sign-in
+token files of Claude Code. So the rule does not check them.
 
-- The sandbox does not hide `known_hosts`, `allowed_signers` and `*.pub` files in `~/.ssh`. An entry for one of these, directly
-  in `~/.ssh`, gets no report. `~/.ssh/*.pub` also gets no report.
-- The rule reads `/Users/<name>`, `/home/<name>`, `/root` and `//` as the home directory forms of the sandbox path
-  prefixes.[^prefixes]
+- The sandbox does not hide `known_hosts`, `allowed_signers` and up to 100 `*.pub` files in `~/.ssh`.[^hidden] An entry for
+  one of these, directly in `~/.ssh`, gets no report. The rule does not count the `*.pub` files. `~/.ssh/*.pub` also gets no
+  report.
+- The rule reads `/Users/<name>`, `/home/<name>` and `/root` as a home directory, also after the `//` prefix.[^prefixes] The
+  docs do not give these forms. The rule reads the home directory of any user in this form.
 - A path with no prefix, or with `./`, is relative to the project, so it names no hidden location.[^prefixes]
 - A path above a location, such as `~` or `~/.config`, gets no report.
+- The rule does not match wildcards. An entry such as `~/.a*` gets no report. The docs do not say if Claude Code ignores it.
 
-The rule does not read the version. A Claude Code before v2.1.341 hides no location, so such an entry has no effect there too.
+The rule does not read the version. So it also reports such an entry for a Claude Code before v2.1.341.
 
 ### One report for one fault
 

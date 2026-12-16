@@ -36,7 +36,7 @@ So the rule reports in two cases only:
   is `presetNone`.
 - The option `minVersion` is below 2.1.341. An older Claude Code hides no credential location. The message ID is `open`.
 
-In each case, the rule reports a file that sets `sandbox.enabled` to `true` when its source keeps `~/.aws` or `~/.ssh`
+In each case, the rule reports a file that sets `sandbox.enabled` to `true`. The source must also keep `~/.aws` or `~/.ssh`
 readable. The report is on the `enabled` value of the file, and names the directories that are open. The other file of the
 pair does not report. These count as protection of a directory:
 
@@ -58,6 +58,10 @@ forms count. The rule does not read `allowRead`, which can open a part of a deni
 
 - A `preset` in a project or local file. Claude Code ignores it there, and
   [`settings-key-scope`](settings-key-scope.md) reports it.[^preset]
+- The merge order of a managed source. A later file can set `"none"` over a `"standard"`, but the rule is silent when any
+  file of the source sets `"standard"`.
+- The other cases that leave a hidden location readable: an `allowRead` or `allowWrite` entry for it, and
+  `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on Linux and WSL2.[^hidden]
 - The Claude Desktop sessions that leave the locations readable.[^hidden] No settings file shows which session runs.
 - A user settings file. It is outside the repository (ADR 001, Decision 14), and a user `denyRead` or `credentials` entry
   applies to every project.[^credentials] The rule is `off` in `recommended` for that reason.

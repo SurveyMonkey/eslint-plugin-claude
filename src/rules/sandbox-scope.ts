@@ -22,7 +22,7 @@ type MessageId = 'mask' | 'hiddenRead'
 
 const LISTS = ['files', 'envVars']
 
-/** A home directory in the absolute forms of the sandbox path prefixes. */
+/** The absolute path of a home directory, for any user. The docs do not give these forms. */
 const HOME = /^(?:\/Users\/[^/]+|\/home\/[^/]+|\/root)(?=\/|$)/
 
 /** True when the `allowRead` entry `entry` names a hidden location or a path inside one. The
@@ -49,7 +49,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
     type: 'problem',
     docs: {
       description:
-        'Do not put a mask entry or a hidden-credential allowRead entry in a project or local settings file',
+        'Do not put a mask entry, or an allowRead entry for a hidden credential, in a project or local settings file',
       url: docsUrl(name),
     },
     schema: [],

@@ -1,5 +1,5 @@
 // The lists are literal copies of "Credentials hidden by default" of the Bash sandboxing
-// reference. The counts and the shapes catch a slip in a copy.
+// reference. The test holds a second copy, so it catches an edit of one copy without the other.
 import { describe, expect, it } from 'vitest'
 import {
   HIDDEN_CREDENTIAL_PATHS,
