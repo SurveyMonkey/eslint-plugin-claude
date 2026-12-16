@@ -1,7 +1,7 @@
 // The expected values come from the env vars reference
 // (https://code.claude.com/docs/en/env-vars#variables): a numeric variable accepts scientific
-// notation and digit separators, as in `2e3` and `64_000`, and "before v2.1.211, these spellings
-// could silently set a much smaller value, such as `1e6` setting a timeout to 1".
+// notation and digit separators, as in `2e3` and `64_000`. The changelog gives the versions
+// (https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md, entries 2.1.208 and 2.1.211).
 import path from 'node:path'
 import json from '@eslint/json'
 import { Linter } from 'eslint'
@@ -53,6 +53,12 @@ describe(`${name}: spellings`, () => {
       expect(message?.messageId, value).toBe('spelling')
       expect(message?.message, value).toContain(`"${value}" of "SOME_LIMIT"`)
     }
+  })
+
+  it('says that a client before v2.1.211 does not accept the spelling', () => {
+    const [message] = lint(env({ SOME_LIMIT: '1e6' }))
+    expect(message?.message).toContain('Before Claude Code v2.1.211, Claude Code does not accept')
+    expect(message?.message).not.toContain('much smaller number')
   })
 
   it('reports on the value', () => {

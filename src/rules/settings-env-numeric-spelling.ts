@@ -49,7 +49,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: 'spelling' }>
     defaultOptions: [{}],
     messages: {
       spelling:
-        'The value "{{value}}" of "{{name}}" is not in plain digits. Claude Code before v2.1.211 reads this spelling as a much smaller number, such as 1, and the option "minVersion" names such a client. Write plain digits.',
+        'The value "{{value}}" of "{{name}}" is not in plain digits. Before Claude Code v2.1.211, Claude Code does not accept this spelling, and the option "minVersion" names such a client. Write plain digits.',
     },
   },
   create(context) {
