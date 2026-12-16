@@ -1735,6 +1735,8 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       // An ANSI-C quote, and a nested double quote: bash prints `<a>` first.
       `echo "\${x:-$'a'}" $d`,
       `echo "\${x:-"a"}" $d`,
+      `echo "\${x:-"\${y:-"a"}"}" $d`,
+      `echo "\${x:-"\${y:-"'"}"}" $d`,
       // In a substitution: bash prints `<<''><a><b>>`.
       `echo $(echo "\${x:-'"'}" $d)`,
       `echo "$(echo "\${x:-'"'}" $d)"`,
@@ -1763,6 +1765,8 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       `echo "\${x:-'}'}" "$d"`,
       `echo "\${x:-$'a'}" "$d"`,
       `echo "\${x:-"a"}" "$d"`,
+      `echo "\${x:-"\${y:-"a"}"}" "$d"`,
+      `echo "\${x:-"\${y:-"'"}"}" "$d"`,
       `echo "\${ echo "\${x:-'"'}" "$d"; }"`,
       // bash prints `<a b>`, `<'a b'>` and `<'<a b>'>`.
       `echo "\${x:-"$d"}"`,

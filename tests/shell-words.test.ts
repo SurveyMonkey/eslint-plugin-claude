@@ -603,6 +603,11 @@ describe('scanCommands', () => {
     expect(commandsOf(`echo "\${x:-"a b"}" "\${x:-"'"}" $d`)).toEqual([
       ['echo', `\${x:-a b}`, `\${x:-'}`, '$d'],
     ])
+    // Two levels of a new quote: bash prints `[a b]`, then `[a][b]`. In the inner quote, a `'` is
+    // text: bash prints `[']`, then `[a][b]`.
+    expect(commandsOf(`echo "\${x:-"\${y:-"a b"}"}" "\${x:-"\${y:-"'"}"}" $d`)).toEqual([
+      ['echo', `\${x:-\${y:-a b}}`, `\${x:-\${y:-'}}`, '$d'],
+    ])
     // Out of an expansion, a `'` is text: bash prints `[']`.
     expect(commandsOf(`echo "$x'" $d`)).toEqual([['echo', "$x'", '$d']])
     // In a substitution in the quote, the pair holds the `"` too: bash prints `[[''][a][b]]`.
