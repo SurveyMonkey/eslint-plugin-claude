@@ -111,7 +111,7 @@ const rule: Rule.RuleModule = {
         if (segments === null) {
           const matched = matchedValues(event, compileMatcher(value))
           const laterValues = later.flatMap((since) => since.values)
-          if (matched.length > 0 && matched.every((known) => laterValues.includes(known))) {
+          if (matched.every((known) => laterValues.includes(known))) {
             for (const since of later) {
               const [segment] = matched.filter((known) => since.values.includes(known))
               if (segment !== undefined) {
