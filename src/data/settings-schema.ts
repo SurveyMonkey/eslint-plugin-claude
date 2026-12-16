@@ -456,11 +456,14 @@ const SHAPES: Record<string, ValueSpec> = {
     items: {
       kind: 'object',
       fields: {
-        id: STRING,
-        name: STRING,
+        id: shaped(
+          /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,
+          'a string of up to 64 ASCII letters, digits, ".", "_" and "-", starting with a letter or digit',
+        ),
+        name: shaped(/^[^\r\n]*$/, 'a string on one line', 200),
         command: STRING,
         sshIdentityFile: STRING,
-        startDirectory: STRING,
+        startDirectory: shaped(/^(?:~$|~?\/)/, 'a string that starts with "/" or "~/", or is "~"'),
       },
       required: ['id', 'name', 'command'],
     },

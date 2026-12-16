@@ -27,6 +27,7 @@ type MessageId =
   | 'autoMode'
   | 'timeZone'
   | 'channels'
+  | 'adminConsole'
 
 /** The views that `viewMode` takes. A value outside them is for `settings-schema`. */
 const VIEWS = ['default', 'verbose', 'focus']
@@ -95,6 +96,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
         '"defaultMode": "auto" has no effect while "disableAutoMode" is "disable". Sessions start in "default" mode.',
       timeZone: '"timeZone" has no effect while "timeFormat" is "24-hour-utc". Times stay in UTC.',
       channels: '"allowedChannelPlugins" has no effect unless "channelsEnabled" is true.',
+      adminConsole:
+        '"allowedAdminConsoleOrgUUIDs" has no effect while the same managed source sets "forceLoginOrgUUID". Claude Code ignores the key there.',
     },
   },
   create(context) {
@@ -189,6 +192,19 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
           !siblings.some((fields) => fields.channelsEnabled === true)
         ) {
           report(setMember(body, 'allowedChannelPlugins'), 'channels')
+        }
+
+        // Both keys are managed-only. The source is the file and its siblings. A sibling that the
+        // rule cannot read can set `forceLoginOrgUUID`, so only a key of this file counts then.
+        const admin = setMember(body, 'allowedAdminConsoleOrgUUIDs')
+        if (
+          isManaged &&
+          admin !== undefined &&
+          (setMember(body, 'forceLoginOrgUUID') !== undefined ||
+            (siblings !== UNREADABLE &&
+              siblings.some((fields) => (fields.forceLoginOrgUUID ?? null) !== null)))
+        ) {
+          report(admin, 'adminConsole')
         }
       },
     }

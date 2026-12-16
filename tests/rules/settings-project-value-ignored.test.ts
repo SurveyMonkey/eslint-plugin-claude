@@ -61,6 +61,13 @@ jsonTester.run('settings-project-value-ignored (valid)', rule, {
       }),
       filename,
     })),
+    // `disableRemoteControl: true` applies from any file. A managed `false` is valid.
+    ...PROJECT_FILES.map((filename) => ({ code: obj({ disableRemoteControl: true }), filename })),
+    ...MANAGED_FILES.map((filename) => ({ code: obj({ disableRemoteControl: false }), filename })),
+    ...PROJECT_FILES.map((filename) => ({
+      code: obj({ disableRemoteControl: 'false' }),
+      filename,
+    })),
     // The self-hosted prefix is `ccpool_`, with the underscore.
     ...PROJECT_FILES.map((filename) => ({
       code: obj({ remote: { defaultEnvironmentId: 'ccpoolx' } }),
@@ -180,6 +187,16 @@ jsonTester.run('settings-project-value-ignored (invalid)', rule, {
             messageId: 'cannotTurnOff' as const,
             data: { key: 'isolatePeerMachines' },
             ...span('{"isolatePeerMachines": false}', 'false'),
+          },
+        ],
+      },
+      {
+        code: '{"disableRemoteControl": false}',
+        filename,
+        errors: [
+          {
+            messageId: 'remoteControlOff' as const,
+            ...span('{"disableRemoteControl": false}', 'false'),
           },
         ],
       },
@@ -340,6 +357,16 @@ jsonTester.run('settings-project-value-ignored (invalid)', rule, {
         {
           message:
             'A project or local settings file cannot turn off "isolatePeerMachines". Claude Code applies a true from any file, so "false" here has no effect.',
+        },
+      ],
+    },
+    {
+      code: '{"disableRemoteControl": false, "model": "m"}',
+      filename: project,
+      errors: [
+        {
+          message:
+            'A project or local settings file cannot turn off "disableRemoteControl". Claude Code applies a true from any file, so "false" here has no effect. This applies on Claude Code v2.1.339 or later.',
         },
       ],
     },

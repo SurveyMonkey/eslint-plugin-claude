@@ -31,6 +31,10 @@ type MessageId =
   | 'outOfRange'
   | 'badFormat'
   | 'missingField'
+  | 'duplicateId'
+
+/** The keys whose entries share one `id` space. */
+const SSH_LISTS = ['sshHostCommands', 'sshConfigs']
 
 /** A fault, before it is reported. */
 interface Fault {
@@ -113,6 +117,8 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
       outOfRange: 'The value of "{{key}}" must be {{expected}}.',
       badFormat: 'The value of "{{key}}" must be {{expected}}.',
       missingField: '"{{key}}" needs the field "{{field}}".',
+      duplicateId:
+        'The "id" at "{{key}}" is the same as an earlier "id" in "sshHostCommands" or "sshConfigs". Use an id that no other entry has.',
     },
   },
   create(context) {
@@ -153,7 +159,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
         const { form, maxLength } = spec
         if (form && !(form.oneOf?.includes(node.value) || form.pattern?.test(node.value))) {
           fault(node, form.oneOf === undefined ? 'badFormat' : 'notOneOf', form.expected)
-        } else if (maxLength !== undefined && node.value.length > maxLength) {
+        } else if (maxLength !== undefined && [...node.value].length > maxLength) {
           fault(node, 'outOfRange', `a string of at most ${maxLength} characters`)
         }
       } else if (spec.kind === 'number' && node.type === 'Number') {
@@ -229,6 +235,29 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
               context.report({ node, messageId, data })
             }
           }
+        }
+
+        // An `id` is unique across both lists of the file. The later entry reports.
+        const ids: { node: ValueNode; key: string }[] = []
+        for (const list of SSH_LISTS) {
+          const entries = lastMember(document.body, list)?.value
+          if (entries?.type === 'Array') {
+            entries.elements.forEach(({ value }, index) => {
+              const id = lastMember(value, 'id')?.value
+              if (id?.type === 'String') {
+                ids.push({ node: id, key: `${list}[${index}].id` })
+              }
+            })
+          }
+        }
+        const seen = new Set<string>()
+        for (const { node, key } of ids.sort(
+          (a, b) => a.node.loc.start.offset - b.node.loc.start.offset,
+        )) {
+          if (seen.has((node as { value: string }).value)) {
+            context.report({ node, messageId: 'duplicateId', data: { key } })
+          }
+          seen.add((node as { value: string }).value)
         }
       },
     }
