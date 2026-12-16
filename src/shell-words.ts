@@ -359,7 +359,7 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
         if (part === 'body' && char === ';' && /[;&]/.test(text.charAt(i + 1))) {
           // `;;`, `;&` or `;;&` ends an item. A pattern list comes next.
           cases[cases.length - 1] = 'pattern'
-        } else if (char === ')' && part?.startsWith('pattern') === true) {
+        } else if (char === ')' && part === 'patterns') {
           // A `)` ends the pattern list. The commands of the item come next.
           cases[cases.length - 1] = 'body'
         }
