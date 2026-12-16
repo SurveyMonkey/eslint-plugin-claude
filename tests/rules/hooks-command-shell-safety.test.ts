@@ -160,7 +160,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '[[x $X',
       'echo [[ $X',
       'A=1 [[ $X ]]',
-      `\${x:- [[ } $X`,
+      // `set -x` shows `A=' [[ '` and `a b`: a `[[` in an expansion is text.
+      `A=\${x:- [[ } $X`,
       '[[ a ]] && echo $X',
     ]) {
       expect(line(text), text).toEqual(['unquoted'])
@@ -180,7 +181,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '[[\t$X ]]',
       '[[ a]] == $X ]]',
       '[[ ]]a == $X ]]',
-      `[[ \${x:- ]]} == $X ]]`,
+      `[[ \${x:- ]] } == $X ]]`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
     }
