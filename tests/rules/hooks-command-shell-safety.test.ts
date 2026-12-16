@@ -83,12 +83,13 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
-  // bash 5.3.9 runs each case of the next three tests with X="a b". `p` prints each argument in
+  // bash 5.3.9 runs each case of the next four tests with X="a b". `p` prints each argument in
   // brackets, and `set -x` shows the words of a command.
   it('reports an assignment-shaped argument, which splits (#1327)', () => {
     // bash prints `[a=a][b]`, `[B=a][b]` and `[/dev/fd/63][a=a][b]`. For `env`, it gives
     // `env: b: No such file or directory`. A declaration command after `command` keeps no
-    // assignment: `command export C=$X; p "$C"` prints `[a]` (man bash, "Simple Command Expansion").
+    // assignment: `command export C=$X; p "$C"` prints `[a]`. man bash ("PARAMETERS") gives the
+    // assignment form after `command` only in posix mode.
     for (const text of [
       `printf '[%s]' a=$X`,
       'make CC=$CC',
@@ -96,8 +97,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'A=1 cmd B=$X',
       'command export A=$X',
       'command A=$X',
-      // `set -x` shows `echo export A=a b` and `'!' B=a b`. A declaration command or a reserved
-      // word in an argument, or after an assignment, is a plain word.
+      // `set -x` shows `echo export A=a b` and `'!' B=a b`. A declaration command in an argument
+      // is a plain word. A reserved word after an assignment is a plain word too.
       'echo export A=$X',
       'A=1 ! B=$X',
       'cat <(true) a=$X',
@@ -107,6 +108,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '>&2 cmd a=$X',
       // A process substitution with `>` is an argument too.
       'cmd >(true) a=$X',
+      // An escaped blank is a part of the word, so `\ A=$X` is no assignment. bash prints
+      // ` A=a: command not found`.
+      '\\ A=$X cmd',
+      'A=1 \\ B=$X cmd',
+      // After a redirect operator, the next word is its target. bash prints `ambiguous redirect`.
+      'A=1 > \\\nB=$X cmd',
     ]) {
       expect(line(text), text).toEqual(['unquoted'])
     }
@@ -162,7 +169,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'if :; then :; elif A=$X cmd; then :; fi',
       'while :; do A=$X cmd; done',
       'until A=$X cmd; do :; done',
-      // The shell removes a backslash and new line pair, so the word after it is in position.
+      // The shell removes a backslash and new line pair, so the word after it keeps its position.
       'A=1 \\\n  B=$X cmd',
       'A=1 \\\nB=$X cmd',
     ]) {
@@ -171,8 +178,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 
   it('opens a [[ test only at a [[ word in command position (#1328)', () => {
-    // `set -x` shows `'x.[[' a b`, `'[[x' a b`, `echo '[[' a b`, `'[[' a b ']]'` and `'[[' c d`
-    // (with F="c d"). The `]]` of `a]]` or `]]a` is in a word, so it does not end the test.
+    // `set -x` shows `'x.[[' a b`, `'[[x' a b`, `echo '[[' a b` and `'[[' a b ']]'`. The `]]` of
+    // `a]]` or `]]a` is in a word, so it does not end the test.
     for (const text of [
       'echo a[[ $X',
       'x.[[ $X',
@@ -204,6 +211,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'true && \\\n  [[ -n $X ]]',
       'if :; then [[ $X ]]; fi',
       'until [[ $X ]]; do :; done',
+      // `set -x` shows `[[ ]]a == a b ]]`: after the pair, `]]` and `a` make one word.
+      '[[ ]]\\\na == $X ]]',
+      // `$(echo a)]]` is one word, so it does not end the test (bash prints no error).
+      '[[ $(echo a)]] == $X ]]',
+      // A case pattern ends at `)`, so `[[` after it opens a test.
+      'case a in a)[[ $X ]];; esac',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
     }
@@ -221,6 +234,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '[[ a ]]\necho $X',
       '[[ (a)]] && echo $X',
       '[[ ( -n a )]] && echo $X',
+      // The shell removes each backslash and new line pair, so `]]` and `&&` touch.
+      '[[ -n a ]]\\\n&& echo $X',
+      '[[ -n a ]]\\\n\\\n&& echo $X',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
@@ -228,6 +244,16 @@ describe(`${name}: an unquoted variable in the command`, () => {
 
   it('reports a hash inside a word, which starts no comment', () => {
     expect(line('echo a#$FILE')).toEqual(['unquoted'])
+    // bash 5.3.9 prints `[/dev/fd/63#y][a][b]` for each, with X="a b".
+    expect(line("printf '[%s]' <(true)#y $X")).toEqual(['unquoted'])
+    expect(line("printf '[%s]' >(true)#y $X")).toEqual(['unquoted'])
+  })
+
+  it('starts a comment after a ) that ends a word', () => {
+    // bash 5.3.9 prints only `a`, and runs no `printf`: `#x` starts a comment.
+    expect(line("(echo a)#x; printf '[%s]' $X")).toEqual([])
+    // A case pattern ends at `)`. bash 5.3.9 runs no `printf`.
+    expect(line("case a in a)#c printf '[%s]' $X\n;; esac")).toEqual([])
   })
 
   it('reports $@ and $*, which split like any variable', () => {

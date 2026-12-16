@@ -108,9 +108,14 @@ function positionAfter(position: Position, word: string): Position {
   return DECLARATIONS.includes(word) ? 'declaration' : 'argument'
 }
 
-/** True when `word` is at `i` in `text` as a whole word: a blank, an operator or the end follows it. */
-const wordAt = (text: string, i: number, word: string) =>
-  text.startsWith(word, i) && /^(?:$|[\s;&|()<>])/.test(text.charAt(i + word.length))
+/** The end of a word: a blank, an operator or the end of the text. The shell removes each
+ *  backslash and new line pair first, so a pair can come before it. */
+const WORD_END = /(?:\\\n)*(?:$|[\s;&|()<>])/y
+/** True when `word` is at `i` in `text` as a whole word. */
+function wordAt(text: string, i: number, word: string): boolean {
+  WORD_END.lastIndex = i + word.length
+  return text.startsWith(word, i) && WORD_END.test(text)
+}
 /** A variable that gets a value from `jq` or `cat`, which read the hook input, or from `read`. */
 const DERIVED =
   /(?:^|[\s;])([A-Za-z_]\w*)=\$\([^)\n]*\b(?:cat|jq)\b|\bread\s+(?:-\w+\s+)*([A-Za-z_]\w*)/g
@@ -136,8 +141,8 @@ function append(into: string[], from: readonly string[]): void {
 /** The names of the variables outside quotes in the shell text `text`. The scan skips an assignment value, a
  *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. An assignment is a `NAME=value` word
  *  before the command name or after a declaration command. A test starts at a `[[` word in command
- *  position (`positionAfter`). It scans the inside of a substitution or a
- *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
+ *  position (`positionAfter`). It scans the inside of a substitution or a backtick pair on its
+ *  own, with a new quote level. This is also true for a bash 5.3 substitution
  *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
  *  form as plain text at the same level. There, bash splits the result of `${| cmd; }`, so the
  *  scan adds the name `{| cmd; }` for it. In a backtick pair, a comment ends at the
@@ -161,6 +166,8 @@ function unquotedVariables(text: string, nesting = 0): string[] {
   // The position of the word at `wordStart`, and the positions of the outer parenthesis levels.
   let position: Position = 'start'
   const positions: Position[] = []
+  // For each outer parenthesis level, true when it is a process substitution.
+  const substitutions: boolean[] = []
   // The open `${` expansions at this level, and the counts of the outer levels.
   let braces = 0
   const outer: number[] = []
@@ -283,15 +290,18 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         // A process substitution keeps the position of the outer command. After a subshell or a
         // function name, the next word is in command position. The scan reads an array value in
         // the same way, so the first element of `a=(b=$X)` gets no report.
-        positions.push(/[<>]/.test(text.charAt(i - 1)) ? position : 'start')
+        const substitution = /[<>]/.test(text.charAt(i - 1))
+        positions.push(substitution ? position : 'start')
+        substitutions.push(substitution)
         position = 'start'
       } else if (char === ')' && braces === 0) {
         braces = outer.pop() ?? 0
         open -= braces === 0 ? 0 : 1
         // A `)` with no `(`, as in a case pattern, ends the pattern. A command follows it.
         position = positions.pop() ?? 'start'
-        // `)` ends a word, so `]]` can follow it, as in `[[ (a)]]`.
-        boundary = true
+        // `)` ends a word, so `]]` or a comment can follow it, as in `[[ (a)]]`. A process
+        // substitution is a part of a word, so `#` after `<(a)` starts no comment.
+        boundary = substitutions.pop() !== true
       }
     }
   }
