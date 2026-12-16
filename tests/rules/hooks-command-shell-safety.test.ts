@@ -1155,6 +1155,21 @@ describe(`${name}: an unquoted variable in the command`, () => {
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
+    // bash 5.3.9 prints `<><a b>` for each line, so `"$X"` is in quotes. If the scan finds no
+    // end of the substitution, it reads the rest of the text at the inner level, and `$X` is out
+    // of quotes there.
+    for (const text of [
+      `echo "\${ case a in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;;\n}) :;; esac; }" "$X"`,
+      `echo "\${ case a in (}) :;; esac; }" "$X"`,
+      `echo "\${ case a in (esac) :;; esac; }" "$X"`,
+      `echo "\${ case a in $(echo a)|}) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;& }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) case b in }) :;; esac;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) { :; };; }) :;; esac; }" "$X"`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual([])
+    }
   })
 
   it(`counts each variable after a \${ cmd; } substitution past the limit`, () => {
