@@ -67,23 +67,31 @@ file, or that holds its `.claude/` folder. So, with no `.git`, only a project ru
   rule reads the `CLAUDE.md` files at the top of that subfolder as files that load at launch,
   and does not report them.
 
-The rule can also report a file that loads at launch through an import. An example is a
-subfolder `CLAUDE.md` that the root `CLAUDE.md` imports. The rule does not find which other
-files import the linted file.
+An import loads a file with the file that imports it.[^import] So a file that a `CLAUDE.md`,
+`.claude/CLAUDE.md` or `CLAUDE.local.md` of the start folder imports loads at launch. An
+example is a subfolder `CLAUDE.md` that the root `CLAUDE.md` imports. The rule follows the
+imports of these three files to four hops. It stays silent on a file that they load, and on the
+imports of that file. `claude-md-startup-max-chars` reports the file at the import. If a chain of
+these imports holds a path that the rule cannot read, the rule makes no report. That path can
+import the linted file. An example is an import from `~/`.
 
 Not checked:
 
 - A `.claude/CLAUDE.local.md` in any folder, as the linted file. Claude Code does not load it
   from that place, and `claude-md-location` reports it. The rule follows no import from it.
-  When an import loads it, the rule reports it at the import.
+  When an import loads it, the rule reports it at the import. The rule also skips a linted file
+  that is a link to such a file.
+- A file that a start folder `CLAUDE.md` file imports, and the imports of that file. They load
+  at launch, and `claude-md-startup-max-chars` reports them at the import.
 - The files in `~/.claude/rules/`, which are out of the repository (ADR 001, Decision 14). The
   rule follows no import into that folder.
 - The imports of a rule file. The docs name the imports of a `CLAUDE.md` or `CLAUDE.local.md`
   file only.
 - An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. The rule lints
-  it on its own, or it loads at launch. If your ESLint config ignores that file, as ESLint
-  ignores `node_modules/`, no check reads it. A `.claude/CLAUDE.local.md` is not in this
-  group, because this rule and `claude-md-startup-max-chars` do not lint it on its own.
+  it on its own, or `claude-md-startup-max-chars` reports it. If your ESLint config ignores
+  that file, as ESLint ignores `node_modules/`, no check reads it. A `.claude/CLAUDE.local.md`
+  is not in this group, because this rule and `claude-md-startup-max-chars` do not lint it on
+  its own.
 - An imported file that the rule cannot read, or that is out of the repository.
 - A byte order mark at the start of the linted file. ESLint removes it before the rule runs, so
   the rule counts one character fewer than `wc -m`.
