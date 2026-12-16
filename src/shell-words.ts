@@ -157,6 +157,20 @@ export function ansiQuoteEnd(text: string, start: number): number {
   return text.length
 }
 
+/** The index of the `]` that ends the `[` at `open` in `text`, or the length of `text`. bash reads
+ *  `$[ ... ]` as one word, so a blank, a `;;` and a `case` word in it do not change the command. */
+function bracketEnd(text: string, open: number): number {
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    depth += text.charAt(i) === '[' ? 1 : 0
+    depth -= text.charAt(i) === ']' ? 1 : 0
+    if (depth === 0) {
+      return i
+    }
+  }
+  return text.length
+}
+
 /** A reserved word after which bash reads a `{` or a `}` as a reserved word too (bash 5.3.9 probe).
  *  After `function` and `coproc`, a name can come first. After `time`, an option can come first. */
 const BEFORE_BRACE = new Set([
@@ -217,12 +231,13 @@ function casePartAfter(part: CasePart, word: string): CasePart | undefined {
  *
  *  The reader reads a `case` command (`CasePart`). In its word and its patterns, a brace is text.
  *  So a `}` pattern after `;;` or a new line does not end the substitution. After `esac`, a `}`
- *  can end it. A `case` command can be in the commands of an item. A `case` word after `for` or
- *  `select`, or in a `[[ ]]` test, is a plain word.
+ *  can end it. A `case` command can be in the commands of an item. A `case` word after `for`,
+ *  `select` or `function`, or in a `[[ ]]` test, opens no `case` command.
  *
  *  The reader does not know a here-document, as the other readers of this module do not. So a
- *  `}` at the start of a line in a here-document ends the substitution. A `case` word there opens
- *  a `case` command, and then a `}` can be text. */
+ *  `}` at the start of a line in a here-document ends the substitution. A `case` word or a `;;`
+ *  there changes the part of a `case` command. Then the reader can miss the `}` that ends the
+ *  substitution, and the result is the length of `text`. */
 export function closingBrace(text: string, open: number, nesting = 0): number | undefined {
   if (nesting > MAX_NESTING) {
     return undefined
@@ -230,8 +245,9 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
   // One item for each open brace.
   const levels: ('expansion' | 'group' | 'substitution')[] = []
   // `boundary` is true at the start of a word, for a comment. `command` is true where a reserved
-  // word can start. `word` holds a word that started where `command` was true, in a `[[ ]]` test
-  // or in a part of a `case` command that is not a body, else undefined. A quote, a backslash, a backtick or a `$` in a word makes it `PLAIN`.
+  // word can start. `word` holds a word that started where `command` was true or in a `[[ ]]`
+  // test, else undefined. It also holds each word of a `case` command before a body. A quote, a
+  // backslash, a backtick or a `$` in a word makes it `PLAIN`.
   // `previous` is the last word that `word` held.
   let boundary = true
   let command = true
@@ -239,7 +255,8 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
   let previous: string | undefined
   // True in a `[[ ]]` test. There, the reader reads each word, to find the `]]`.
   let test = false
-  // The open `case` commands at this level, as in the `inCase` state of `scanCommands`. The last
+  // The open `case` commands at this level. The model is the `inCase` state of `scanCommands`, but
+  // here each command has a part, and `esac` ends the command. The last
   // item is the innermost command. A brace starts a new level, and keeps the commands of the outer
   // level until it ends.
   let cases: CasePart[] = []
@@ -279,6 +296,8 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
       i = tickEnd(text, i)
     } else if (char === '$' && text.charAt(i + 1) === "'") {
       i = ansiQuoteEnd(text, i + 1)
+    } else if (char === '$' && text.charAt(i + 1) === '[') {
+      i = bracketEnd(text, i + 1)
     } else if (char === '$' && opensSubstitution(text, i)) {
       // A nested substitution of commands. A command can start in it.
       push('substitution')
@@ -321,7 +340,9 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
       i = closingParen(text, i, nesting)
     } else {
       boundary = /[\s;|&<>]/.test(char)
-      if (/[\s;&|)]/.test(char)) {
+      // In a word or a pattern of a `case` command, a `<` or a `>` also ends a word, as in
+      // `esac>/dev/null`.
+      if (/[\s;&|)]/.test(char) || (reading && /[<>]/.test(char))) {
         // The end of a word. With no `word`, a blank keeps `command`.
         if (word !== undefined && test) {
           // In a `[[ ]]` test, only the `]]` word matters. A `}` can come after it.
@@ -337,7 +358,9 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
           command = next === undefined
           word = undefined
         } else if (word !== undefined) {
-          if (word === 'case') {
+          if (previous === 'function') {
+            // `function case` and `function esac` give a function its name.
+          } else if (word === 'case') {
             // In an expansion, the `}` of the expansion ends the level, and drops this command.
             cases.push('subject')
           } else if (word === 'esac') {
