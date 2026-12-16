@@ -5,6 +5,8 @@
 // - the files that such a file imports;
 // - a rule file in the `.claude/rules/` of a subfolder;
 // - a rule file with `paths` in the project `.claude/rules/`.
+// Claude Code does not load a `.claude/CLAUDE.local.md`, in any folder. The rule skips it, and
+// the imports that it holds.
 // The home of a file is its folder, or the folder that holds its `.claude/`. The start folder is
 // the git top above the home, else the home, as in `claude-md-combined-size`. The docs check the
 // size with `wc -m`, so the rule counts one character for each code point. It makes no report
@@ -62,9 +64,14 @@ const rule: MarkdownRuleDefinition<{
     if (kind !== 'claude-md' && kind !== 'claude-local' && kind !== 'rule') {
       return {}
     }
+    const file = path.resolve(context.filename)
+    // Claude Code does not load a `CLAUDE.local.md` in `.claude/`, and `claude-md-location`
+    // reports it. The rule follows no import of it either.
+    if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
+      return {}
+    }
     const [{ max }] = context.options
     const { sourceCode } = context
-    const file = path.resolve(context.filename)
     const home = memoryHome(file)
     const nested = !isStartFolder(home)
     let scoped = false

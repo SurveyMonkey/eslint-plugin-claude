@@ -219,10 +219,18 @@ describe(`${RULE}: imports`, () => {
     const files = {
       'pkg/CLAUDE.md': big,
       'pkg/CLAUDE.local.md': big,
+      'pkg/.claude/CLAUDE.md': big,
       '.claude/rules/r.md': big,
     }
-    const code = '@pkg/CLAUDE.md @pkg/CLAUDE.local.md @.claude/rules/r.md\n'
+    const code = '@pkg/CLAUDE.md @pkg/CLAUDE.local.md @pkg/.claude/CLAUDE.md @.claude/rules/r.md\n'
     expect(lint('CLAUDE.md', code, files)).toEqual([])
+  })
+
+  it('reports a .claude/CLAUDE.local.md that an import loads, as it has no check of its own', () => {
+    const files = { '.claude/CLAUDE.local.md': big }
+    const messages = lint('CLAUDE.md', '@.claude/CLAUDE.local.md\n', files)
+    expect(ids(messages)).toEqual(['importTooLong'])
+    expect(messages[0]?.message).toContain('`.claude/CLAUDE.local.md`')
   })
 
   it('does not follow the imports of a rule file', () => {

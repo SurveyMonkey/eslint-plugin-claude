@@ -91,6 +91,18 @@ describe(`${RULE}: the files that load on demand`, () => {
     expect(lint('CLAUDE.md', `${SCOPED}${chars(40001)}`)).toEqual([])
   })
 
+  it('stays silent on a .claude/CLAUDE.local.md in any folder, which Claude Code does not load', () => {
+    expect(lint('pkg/.claude/CLAUDE.local.md', chars(40001))).toEqual([])
+    expect(lint('.claude/CLAUDE.local.md', chars(40001))).toEqual([])
+    // The silent file does not load its imports either.
+    const files = { 'pkg/.claude/big.md': chars(40001) }
+    expect(lint('pkg/.claude/CLAUDE.local.md', '@big.md\n', files)).toEqual([])
+  })
+
+  it('still reports a CLAUDE.local.md beside the .claude/ folder, at 40,001 characters', () => {
+    expect(ids(lint('pkg/CLAUDE.local.md', chars(40001)))).toEqual(['tooLong'])
+  })
+
   it('reports a rule file in the .claude/rules/ of a subfolder, with or without paths', () => {
     expect(ids(lint('pkg/.claude/rules/a.md', chars(40001)))).toEqual(['tooLong'])
     expect(ids(lint('pkg/.claude/rules/deep/a.md', `${SCOPED}${chars(40001)}`))).toEqual([
@@ -166,6 +178,13 @@ describe(`${RULE}: imports`, () => {
     )
   })
 
+  it('reports a .claude/CLAUDE.local.md that an import loads, as it has no check of its own', () => {
+    const files = { 'pkg/.claude/CLAUDE.local.md': big }
+    const messages = lint('pkg/CLAUDE.md', '@.claude/CLAUDE.local.md\n', files)
+    expect(ids(messages)).toEqual(['importTooLong'])
+    expect(messages[0]?.message).toContain('`pkg/.claude/CLAUDE.local.md`')
+  })
+
   it('reports a file that a chain of imports loads, at the import of the linted file', () => {
     const files = { 'pkg/a.md': '@b.md\n', 'pkg/b.md': big }
     const messages = lint('pkg/CLAUDE.md', '# Pkg\n\n@a.md\n', files)
@@ -215,9 +234,11 @@ describe(`${RULE}: imports`, () => {
     const files = {
       'pkg/sub/CLAUDE.md': big,
       'pkg/sub/CLAUDE.local.md': big,
+      'pkg/sub/.claude/CLAUDE.md': big,
       '.claude/rules/r.md': big,
     }
-    const code = '@sub/CLAUDE.md @sub/CLAUDE.local.md @../.claude/rules/r.md\n'
+    const code =
+      '@sub/CLAUDE.md @sub/CLAUDE.local.md @sub/.claude/CLAUDE.md @../.claude/rules/r.md\n'
     expect(lint('pkg/CLAUDE.md', code, files)).toEqual([])
   })
 
