@@ -86,8 +86,8 @@ const REDIRECT = /^\d*[<>]/
 const REDIRECT_OPERATOR = /^\d*[<>][<>&|]*[ \t]*$/
 
 /** Where a word is in a simple command, for the scan of `unquotedVariables`:
- *  - `start`: the first word of a command, or a word after a reserved word. A reserved word and
- *    `[[` count here.
+ *  - `start`: the first word of a command, or a word after a reserved word other than `for` and
+ *    `select`. A reserved word and `[[` count here.
  *  - `command`: a word after an assignment. It can be one more assignment, or the command name.
  *  - `declaration`: an argument of a declaration command. `NAME=value` is an assignment.
  *  - `argument`: an argument of another command. bash splits the value of `NAME=value`. */
