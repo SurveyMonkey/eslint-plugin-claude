@@ -338,6 +338,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // After `|`, `esac` is a pattern. `set -x` shows no command, so the case ends at the last `esac`.
       'case y in x|esac) :;; $X) :;; esac',
       `case \${| REPLY=x; } in y) ;; esac`,
+      // A `)` in an expansion ends no pattern. The pattern `${x:-a) $Y}` matches `"a) c d"`.
+      `case y in \${x:-a) $Y}) :;; esac`,
       // A case pattern ends at `)`, and a reserved word opens command position.
       'case a in a) A=$X cmd;; esac',
     ]) {
