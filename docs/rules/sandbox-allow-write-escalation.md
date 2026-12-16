@@ -46,8 +46,8 @@ relative to the project and gets no report.
 ### What the rule does not report
 
 - The docs examples `~/.kube` and `/tmp/build`, and a project path such as `./build`.[^configure]
-- A startup file of the working directory (`./.zshrc`). The sandbox already denies writes to it, and an `allowWrite` entry
-  does not lift that.[^protected]
+- A startup file of the working directory (`./.zshrc`). The docs name `.zshrc` as a file where a sandboxed write can fail,
+  so an `allowWrite` entry does not help.[^protected]
 - `denyWrite`, `allowRead` and `Edit` rules.
 - An entry with a wildcard in the name. The rule reads the path as written.
 

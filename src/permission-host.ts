@@ -3,7 +3,7 @@
 // literal or a hostname. They differ in the port: a `WebFetch` rule has none, and a sandbox entry
 // can end in `:<port>`. Each caller handles the port, and uses these checks for the rest
 // (https://code.claude.com/docs/en/permissions#webfetch and
-// https://code.claude.com/docs/en/sandboxing#ipv6-addresses-in-domain-lists).
+// https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains).
 
 const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//
 const IPV6_LITERAL = /^\[[0-9A-Fa-f:.]+\]$/

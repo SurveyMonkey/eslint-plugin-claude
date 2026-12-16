@@ -1,9 +1,9 @@
 // Allow rules in settings do not pre-approve a write to a protected path, an `allowWrite` entry
-// cannot lift a protected path of the sandbox, and no allow rule approves `rm` or `rmdir` on a
+// can write a protected path of the sandbox, and no allow rule approves `rm` or `rmdir` on a
 // critical path:
 // https://code.claude.com/docs/en/permission-modes#protected-paths
 // https://code.claude.com/docs/en/permission-modes#critical-paths
-// https://code.claude.com/docs/en/sandboxing#protected-paths
+// https://code.claude.com/docs/en/sandbox-reference#protected-paths
 // `Write(path)` rules are for `permissions-path-rule-tool`, so this rule reads `Edit` rules only.
 import { describe, expect, it } from 'vitest'
 import { lintJson } from '../rule-tester.test-support.ts'
@@ -335,24 +335,16 @@ describe(`${name}: an allow rule for rm or rmdir`, () => {
 describe(`${name}: sandbox.filesystem.allowWrite`, () => {
   it('reports the entry that is a protected path of the sandbox, in a project or local file', () => {
     for (const file of PROJECT_FILES) {
-      expect(ids(write('.claude/skills'), file), file).toEqual(['protectedSandbox'])
+      expect(ids(write('.claude/settings.json'), file), file).toEqual(['protectedSandbox'])
     }
   })
 
   it('reports each protected path of the sandbox, and a path beneath one', () => {
     for (const entry of [
       '.claude/settings.json',
-      '.claude/settings.local.json',
-      '.claude/skills',
-      './.claude/agents/',
-      '.claude/commands',
-      '.claude/hooks/**',
-      '.claude/workflows',
-      '.claude/scheduled_tasks.json',
+      './.claude/settings.local.json',
       '.mcp.json',
-      '.bashrc',
       '.zshrc',
-      '.gitconfig',
       '.vscode',
       '.idea/workspace.xml',
       '.git/hooks',
@@ -363,11 +355,28 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
     }
   })
 
-  it('says that an allowWrite entry cannot lift the protection, and names the path', () => {
-    const [message] = lint(write('./.claude/skills/'))
-    expect(message?.message).toContain('`./.claude/skills/`')
-    expect(message?.message).toContain('`.claude/skills`')
-    expect(message?.message).toContain('cannot lift')
+  it('is silent for a path that the sandbox docs do not name', () => {
+    for (const entry of [
+      '.claude/skills',
+      './.claude/agents/',
+      '.claude/commands',
+      '.claude/hooks/**',
+      '.claude/workflows',
+      '.claude/scheduled_tasks.json',
+      '.bashrc',
+      '.gitconfig',
+    ]) {
+      expect(ids(write(entry)), entry).toEqual([])
+    }
+  })
+
+  it('says that writes can fail, tells the person to edit the file, and names the path', () => {
+    const [message] = lint(write('./.git/hooks/'))
+    expect(message?.message).toContain('`./.git/hooks/`')
+    expect(message?.message).toContain('`.git/hooks`')
+    expect(message?.message).toContain('can fail')
+    expect(message?.message).toContain('edit it yourself')
+    expect(message?.message).not.toContain('cannot lift')
   })
 
   it('reports each entry once, at its line, column and end', () => {
@@ -391,7 +400,7 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
       '.',
       './',
       '.claude/projects',
-      '.claude/skills-cache',
+      '.claude/settings.json.bak',
     ]) {
       expect(ids(write(entry)), entry).toEqual([])
     }
@@ -405,26 +414,31 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
 
   it('is silent for a path that is not relative to the project', () => {
     for (const entry of [
-      '~/.claude/skills',
+      '~/.claude/settings.json',
       '/tmp/build',
       '//tmp/build',
-      '/repo/.claude/skills',
-      '/.claude/skills',
-      '//.claude/skills',
+      '/repo/.claude/settings.json',
+      '/.claude/settings.json',
+      '//.claude/settings.json',
     ]) {
       expect(ids(write(entry)), entry).toEqual([])
     }
   })
 
   it('is silent for an entry with a wildcard, which the sandbox may skip', () => {
-    for (const entry of ['.claude/skills/*', '.vscode/*.json', '.git/hoo?s', '.claude/[s]kills']) {
+    for (const entry of [
+      '.claude/skills/*',
+      '.vscode/*.json',
+      '.git/hoo?s',
+      '.claude/[s]ettings.json',
+    ]) {
       expect(ids(write(entry)), entry).toEqual([])
     }
   })
 
   it('is silent in a managed file, where the docs do not say what a relative path means', () => {
     for (const file of MANAGED_FILES) {
-      expect(ids(write('.claude/skills'), file), file).toEqual([])
+      expect(ids(write('.claude/settings.json'), file), file).toEqual([])
     }
   })
 
@@ -433,8 +447,8 @@ describe(`${name}: sandbox.filesystem.allowWrite`, () => {
       ids({
         sandbox: {
           filesystem: {
-            denyWrite: ['.claude/skills'],
-            allowRead: ['.claude/skills'],
+            denyWrite: ['.claude/settings.json'],
+            allowRead: ['.claude/settings.json'],
             denyRead: ['.git/hooks'],
           },
         },

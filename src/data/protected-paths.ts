@@ -1,9 +1,10 @@
 // The paths that Claude Code protects from an allow rule. Source: the
 // "Protected paths" section of the permission modes page
 // (https://code.claude.com/docs/en/permission-modes#protected-paths) and the
-// "Protected paths" section of the sandboxing page
-// (https://code.claude.com/docs/en/sandboxing#protected-paths), checked on
-// Claude Code 2.1.296 on 2026-10-10. Review these lists on or before
+// "Configuration files that sandboxed writes can fail on" section of the
+// sandbox reference
+// (https://code.claude.com/docs/en/sandbox-reference#protected-paths), checked
+// on 2026-12-15. Review these lists on or before
 // 2027-03-29, the `stale_after` date of docs/rules-inventory.md. A path is a
 // list of segments, and each name is case-sensitive.
 
@@ -78,24 +79,15 @@ export const PROTECTED_FILES: readonly string[] = [
   '.claude.json',
 ]
 
-/** The paths of the working directory that the sandbox keeps write-denied
- *  while a command runs. An `allowWrite` entry cannot lift them. The sandbox
- *  list is not the list of the permission check. The docs name `.bashrc` and
- *  `.zshrc` as the shell startup files, and `hooks` and `config` inside
- *  `.git`. */
+/** The paths of the working directory that the sandbox docs name as files
+ *  where a sandboxed write can fail. The sandbox list is not the list of the
+ *  permission check. The docs give examples only ("such files include"), so
+ *  this list holds the named paths and no others. */
 export const SANDBOX_PROTECTED_PATHS: readonly (readonly string[])[] = [
   ['.claude', 'settings.json'],
   ['.claude', 'settings.local.json'],
-  ['.claude', 'skills'],
-  ['.claude', 'agents'],
-  ['.claude', 'commands'],
-  ['.claude', 'hooks'],
-  ['.claude', 'workflows'],
-  ['.claude', 'scheduled_tasks.json'],
   ['.mcp.json'],
-  ['.bashrc'],
   ['.zshrc'],
-  ['.gitconfig'],
   ['.vscode'],
   ['.idea'],
   ['.git', 'hooks'],

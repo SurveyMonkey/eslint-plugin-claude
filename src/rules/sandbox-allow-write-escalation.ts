@@ -5,9 +5,9 @@
 // lead to code execution in other contexts
 // (https://code.claude.com/docs/en/sandboxing#security-limitations). The rule cannot read
 // `$PATH`, so it uses the usual directories. Both examples of the docs, `~/.kube` and
-// `/tmp/build`, stay silent. A project path is relative, and the sandbox already protects a
-// startup file of the working directory, so those get no report. The prefix table of the docs has
-// no `$HOME` form, so `$HOME/.zshrc` is a path relative to the project.
+// `/tmp/build`, stay silent. A project path is relative, and the docs say that a sandboxed
+// write to a startup file of the working directory can fail, so those get no report. The prefix
+// table of the docs has no `$HOME` form, so `$HOME/.zshrc` is a path relative to the project.
 import type { JSONRuleDefinition } from '@eslint/json'
 import { docsUrl } from '../docs-url.ts'
 import { SETTINGS_FILES } from '../permission-listener.ts'

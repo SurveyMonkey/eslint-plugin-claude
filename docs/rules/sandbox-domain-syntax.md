@@ -29,14 +29,14 @@ It reads no hidden drop-in, because Claude Code ignores it.
 
 An entry is a domain, a wildcard pattern such as `*.example.com`, or an IP literal. It can end in `:port`. An entry with no port
 matches every port.[^allowed] `deniedDomains` has the same wildcard, port and IPv6 syntax.[^denied] A person writes an IPv6
-literal in brackets, as `[::1]` or `[::1]:443`. The bracketed form needs Claude Code v2.1.229 or later.[^ipv6]
+literal in brackets, as `[::1]` or `[::1]:443`.[^ipv6] Claude Code v2.1.229 made the bracketed form the rule.[^changelog]
 
 The rule makes one report for an entry, for the first fault in this order:
 
 1. **A scheme**, as in `https://github.com`.
 2. **A path, a query or a fragment**, as in `github.com/anthropics`. The rule reports any `/`, `?` or `#`.
-3. **An IPv6 address with no brackets**, as `::1` or `::1:443`. Claude Code cannot tell it from a host and a port. A deny list
-   blocks each reading, and an allow list can drop the entry.[^ipv6]
+3. **An IPv6 address with no brackets**, as `::1` or `::1:443`. Claude Code cannot tell it from a host and a port. Claude Code
+   enforces such an ambiguous spelling fail-closed, and `claude doctor` flags it.[^changelog][^ipv6]
 4. **Text that is not a host**: an empty host, or a host with white space, `@` or `\`, or text with a `:` that is not a port
    separator. An IPv6 literal with a wildcard inside the brackets, such as `[*::1]`, is in this group.
 5. **A `*` that matches nothing**: a `*` that is not a leading `*.` and not the whole host, as in `example.*`, `a.*.com` or
@@ -102,4 +102,5 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^allowed]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
 [^denied]: [All settings: sandbox.network.deniedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-denieddomains)
 [^ipv6]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
+[^changelog]: [Claude Code changelog: 2.1.229](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
 [^managed]: [Deploy managed settings: Invalid values inside sandbox](https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox)

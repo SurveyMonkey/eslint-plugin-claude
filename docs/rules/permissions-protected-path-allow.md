@@ -55,17 +55,19 @@ The rule is silent in these cases:
 - The pattern starts with `//`, and the next segment is not `**`. The rule cannot tell which directory it names.
 
 **An `allowWrite` entry for a protected path of the sandbox.** The sandbox denies writes to the files from which Claude
-Code loads configuration and code. "An `allowWrite` entry can't lift a protected path."[^sandbox][^allowwrite]
+Code loads configuration and code. The docs say that a sandboxed write to such a file "can fail", and to "edit it
+yourself".[^sandbox][^allowwrite]
 
 The rule reads `sandbox.filesystem.allowWrite` in a project or local file. It reports an entry that is at or under one
-of these paths:
+of these paths. They are the paths that the docs name:
 
-- `.claude/settings.json`, `.claude/settings.local.json`, `.claude/skills`, `.claude/agents` and `.claude/commands`
-- `.claude/hooks`, `.claude/workflows` and `.claude/scheduled_tasks.json`
-- `.mcp.json`, `.bashrc`, `.zshrc`, `.gitconfig`, `.vscode` and `.idea`
+- `.claude/settings.json` and `.claude/settings.local.json`
+- `.mcp.json`, `.zshrc`, `.vscode` and `.idea`
 - `.git/hooks` and `.git/config`
 
-The sandbox list is not the list of the permission check, so the rule keeps the two lists apart. It stays silent in
+The docs list these as examples ("such files include"). The rule reads no path that the docs do not name. So an entry
+such as `.claude/skills` or `.bashrc` gets no report from this rule. The sandbox list is not the list of the permission
+check, so the rule keeps the two lists apart. It stays silent in
 these cases:
 
 - The entry is above a protected path, as in `.claude`. It also allows other paths, so it has some effect.

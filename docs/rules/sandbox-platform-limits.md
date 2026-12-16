@@ -54,10 +54,10 @@ drop-in.
 
 `minVersion` is the oldest Claude Code version that reads your files, as `major.minor.patch`.
 
-| `minVersion` below | What the rule reports                                                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `2.1.224`          | A `denyRead` or `denyWrite` entry that ends in `/`. Before v2.1.224, Claude Code passed the slash to the sandbox, and Claude could still read or write paths under the entry.[^prefixes]                  |
-| `2.1.229`          | A bracketed IPv6 entry, such as `[::1]`, in `allowedDomains` or `deniedDomains`, and in a `WebFetch(domain:...)` rule of `allow` or `deny`. The bracketed form needs v2.1.229 or later.[^allowed] [^ipv6] |
+| `minVersion` below | What the rule reports                                                                                                                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2.1.224`          | A `denyRead` or `denyWrite` entry that ends in `/`. Before v2.1.224, Claude Code passed the slash to the sandbox, and Claude could still read or write paths under the entry.[^prefixes]                                                              |
+| `2.1.229`          | A bracketed IPv6 entry, such as `[::1]`, in `allowedDomains` or `deniedDomains`, and in a `WebFetch(domain:...)` rule of `allow` or `deny`. The changelog gives v2.1.229 as the version that made the bracketed form the rule.[^allowed] [^changelog] |
 
 ### The part that needs both options
 
@@ -141,6 +141,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^brackets]: [All settings: Directory names with brackets, braces, or parentheses](https://code.claude.com/docs/en/settings-reference#directory-names-with-brackets-braces-or-parentheses)
 [^unix]: [All settings: sandbox.network.allowUnixSockets](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowunixsockets)
 [^allowed]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
-[^ipv6]: [All settings: sandbox.network.allowedDomains](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains)
+[^changelog]: [Claude Code changelog: 2.1.229](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
 [^enforce]: [Require Bash sandboxing for your organization: Choose a rollout option for Windows computers](https://code.claude.com/docs/en/sandbox-admin-config#plan-for-native-windows)
 [^wsl]: [Set up Bash sandboxing: Prerequisites](https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2)

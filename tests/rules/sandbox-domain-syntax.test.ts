@@ -1,7 +1,6 @@
 // An entry of `sandbox.network.allowedDomains` or `deniedDomains` is a domain, a wildcard pattern
 // or an IP literal, with an optional `:port` suffix. A person writes an IPv6 literal in brackets:
 // https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains
-// https://code.claude.com/docs/en/sandboxing#ipv6-addresses-in-domain-lists
 // A managed file withholds `allowedDomains` while `deniedDomains` has an entry that is not valid:
 // https://code.claude.com/docs/en/managed-settings#invalid-values-inside-sandbox
 import { describe, expect, it } from 'vitest'
