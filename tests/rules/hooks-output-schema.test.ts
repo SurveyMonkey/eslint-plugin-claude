@@ -166,6 +166,60 @@ describe(`${name}: PreModelSwitch`, () => {
   })
 })
 
+// "PreSkillShellCommand decision control": `permissionDecision: "ask"` or `"defer"`, or any
+// `updatedInput`, "Claude Code blocks the command the same way as deny".
+describe(`${name}: PreSkillShellCommand blocks`, () => {
+  const skill = (fields: Record<string, unknown>, event = 'PreSkillShellCommand') =>
+    ids(specific(event, fields), 'PreSkillShellCommand')
+
+  it('reports ask, defer and updatedInput', () => {
+    expect(skill({ permissionDecision: 'ask' })).toEqual(['skillShellBlock'])
+    expect(skill({ permissionDecision: 'defer' })).toEqual(['skillShellBlock'])
+    expect(skill({ updatedInput: { command: 'x' } })).toEqual(['skillShellBlock'])
+    expect(skill({ permissionDecision: 'ask' }, 'PreToolUse')).toEqual(['skillShellBlock'])
+  })
+
+  it('reports each field once', () => {
+    expect(skill({ permissionDecision: 'ask', updatedInput: {} })).toEqual([
+      'skillShellBlock',
+      'skillShellBlock',
+    ])
+  })
+
+  it('names the field and says that the command is blocked', () => {
+    const run = (fields: Record<string, unknown>) =>
+      lintJson(
+        name,
+        settings(
+          hooks('PreSkillShellCommand', [
+            command({ command: echo(specific('PreSkillShellCommand', fields)) }),
+          ]),
+        ),
+        '/repo/.claude/settings.json',
+      ).map((message) => message.message)
+    expect(run({ permissionDecision: 'ask' })).toEqual([
+      'PreSkillShellCommand can only block. Claude Code blocks the command for permissionDecision "ask", the same as "deny".',
+    ])
+    expect(run({ updatedInput: {} })).toEqual([
+      'PreSkillShellCommand can only block. Claude Code blocks the command for updatedInput, the same as "deny".',
+    ])
+  })
+
+  it('is silent for allow and deny, and for a top-level block', () => {
+    expect(skill({ permissionDecision: 'allow' })).toEqual([])
+    expect(skill({ permissionDecision: 'deny' })).toEqual([])
+    expect(ids({ decision: 'block', reason: 'r' }, 'PreSkillShellCommand')).toEqual([])
+  })
+
+  it('leaves a top-level permissionDecision to the level report', () => {
+    expect(ids({ permissionDecision: 'ask' }, 'PreSkillShellCommand')).toEqual(['level'])
+  })
+
+  it('is silent for the same fields on PreToolUse', () => {
+    expect(ids(specific('PreToolUse', { permissionDecision: 'ask', updatedInput: {} }))).toEqual([])
+  })
+})
+
 describe(`${name}: classifierContext`, () => {
   const note = specific('PostToolUse', { classifierContext: 'staging' })
 
