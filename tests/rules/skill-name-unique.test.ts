@@ -1,8 +1,8 @@
 // In one scope (a `.claude/` directory or a plugin), each skill and command
 // file has its own command name. The trees are on disk under
 // tests/fixtures/skill-name-unique/, one tree for each case. The names that
-// differ only by case, spacing, invisible characters, fullwidth letters and
-// dash variants are built at run time, because a committed file would hide
+// differ only by case, fullwidth letters and dash variants, or hold invisible
+// characters, are built at run time, because a committed file would hide
 // the characters.
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -34,13 +34,19 @@ const put = (file: string, text: string) => {
   return path.join(scratch, file)
 }
 
-// Two names that the rule treats as one, and two that it keeps apart. A name that Claude Code
-// refuses is in `REFUSED`, not here.
+// Two names that the rule treats as one. A name that Claude Code refuses is in `REFUSED`, not here.
+// The docs give no folding of names, so only an exact match is a duplicate.
 const SAME: [string, string, string][] = [
+  ['exact', 'pdf', 'pdf'],
+  ['exact, with a dash', 'my-app', 'my-app'],
+]
+// Two names that differ in case, width or dash. The docs give no folding, so the rule keeps them
+// apart.
+const FOLDED: [string, string, string][] = [
   ['case', 'Deploy', 'deploy'],
+  ['case', 'PDF', 'pdf'],
   ['case', 'DEPLOY', 'dEpLoY'],
-  ['spacing', 'my deploy', 'mydeploy'],
-  ['spacing, twice', 'a b c', 'abc'],
+  ['fullwidth', '\u{ff50}\u{ff44}\u{ff46}', 'pdf'],
   ['dash, twice', 'a\u{2010}b\u{2010}c', 'a-b-c'],
   ['fullwidth', '\u{ff44}\u{ff45}\u{ff50}\u{ff4c}\u{ff4f}\u{ff59}', 'deploy'],
   ['fullwidth', '\u{ff24}\u{ff25}\u{ff30}\u{ff2c}\u{ff2f}\u{ff39}', 'deploy'],
@@ -55,7 +61,8 @@ const SAME: [string, string, string][] = [
   ['dash', 'my\u{ff0d}app', 'my-app'],
   ['dash', 'my\u{fe63}app', 'my-app'],
 ]
-// A refused name, and a second name that it would fold to. The second name can be refused too.
+// A refused name, and a second name that it would match without the refused characters. The
+// second name can be refused too.
 // Claude Code loads no project skill or command under a refused folder or file name. It ignores
 // a refused `name` field. Neither file gives a report.
 const REFUSED: [string, string, string][] = [
@@ -94,7 +101,7 @@ put('escaped/skills/x\u202ey/SKILL.md', named('deploy'))
 put('edge/.claude-plugin/plugin.json', '{"name":"g"}')
 put('edge/skills/ deploy/SKILL.md', named('deploy'))
 put('edge/skills/deploy /SKILL.md', named('deploy'))
-put('edge4/.claude/skills/a .md/SKILL.md', bare)
+put('edge4/.claude/commands/a.md.md', bare)
 // A refused `name` is ignored, and the skill loads under its folder name.
 put('ignored/.claude/skills/deploy/SKILL.md', named(quote('dep\u{200b}loy')))
 put('ignored/.claude/skills/other/SKILL.md', named('deploy'))
@@ -174,6 +181,14 @@ const refusedCases = REFUSED.flatMap(([, first, second], index) => {
     { code: named(quote(second)), filename: other },
   ]
 })
+// Neither file of a pair reports: the names are not equal.
+const foldedCases = FOLDED.flatMap(([, first, second], index) => {
+  const { code, filename, other } = pair(200 + index, first, second)
+  return [
+    { code, filename },
+    { code: named(quote(second)), filename: other },
+  ]
+})
 const differentCases = DIFFERENT.map(([first, second], index) => {
   const { code, filename } = pair(100 + index, first, second)
   return { code, filename }
@@ -185,9 +200,10 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
     // A name that no other file has.
     { code: bare, filename: skillAt('single', 'only') },
     ...differentCases,
+    ...foldedCases,
     ...refusedCases,
-    // A zero-width space in a folder name and a double space in a command name. Each folds to
-    // `ab`. `skill-name-characters` reports each one, and Claude Code loads neither.
+    // A zero-width space in a folder name and a double space in a command name.
+    // `skill-name-characters` reports each one, and Claude Code loads neither.
     { code: bare, filename: put('refused/.claude/skills/a\u{200b}b/SKILL.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/a  b.md', bare) },
     { code: bare, filename: put('refused/.claude/skills/ab/SKILL.md', bare) },
@@ -195,6 +211,13 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
     { code: bare, filename: put('refused/.claude/commands/ops /x.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/ops/x.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/ops/x .md', bare) },
+    // A refused command and a loaded skill `name` with the same text. The command has no name to
+    // share, so neither file reports.
+    { code: bare, filename: put('refusedeq/.claude/commands/ops /x.md', bare) },
+    {
+      code: named(quote('ops :x')),
+      filename: put('refusedeq/.claude/skills/s/SKILL.md', named(quote('ops :x'))),
+    },
     // A project skill folder that Claude Code refuses is not loaded, even with a loaded `name`.
     // The rule compares it in neither file.
     {
@@ -205,8 +228,8 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
       code: named('deploy'),
       filename: put('projname/.claude/skills/deploy/SKILL.md', named('deploy')),
     },
-    // A plugin skill folder with a refused name loads with hyphens. The rule puts the hyphens in
-    // before it folds the name. `a<U+200B>b` is `a-b`, not `ab`. `a<U+00A0>c` is `a-c`, not `ac`.
+    // A plugin skill folder with a refused name loads with hyphens. `a<U+200B>b` is `a-b`, not
+    // `ab`. `a<U+00A0>c` is `a-c`, not `ac`.
     { code: bare, filename: put('plug/skills/a\u{200b}b/SKILL.md', bare) },
     { code: bare, filename: put('plug/skills/a\u{a0}c/SKILL.md', bare) },
     { code: bare, filename: put('plug/skills/ab/SKILL.md', bare) },
@@ -502,7 +525,7 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
         },
       ],
     })),
-    // Each folding of the names.
+    // Each exact match of the names.
     ...sameCases,
     // The files that the message names print each refused character as its code point.
     {
@@ -560,25 +583,25 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
         },
       ],
     },
-    // A zero-width space and a no-break space become hyphens too. The rule then folds the result,
-    // so `a-b` and `A-B` are one name.
+    // A zero-width space and a no-break space become hyphens too. So `a<U+200B>b` and `a-b` are
+    // one name.
     {
       code: bare,
       filename: put('hyphzw/skills/a\u{200b}b/SKILL.md', bare),
       errors: [
         {
           messageId: 'duplicate',
-          data: { name: 'a-b', others: '`skills/A-B/SKILL.md`' },
+          data: { name: 'a-b', others: '`skills/a-b/SKILL.md`' },
         },
       ],
     },
     {
       code: bare,
-      filename: put('hyphzw/skills/A-B/SKILL.md', bare),
+      filename: put('hyphzw/skills/a-b/SKILL.md', bare),
       errors: [
         {
           messageId: 'duplicate',
-          data: { name: 'A-B', others: '`skills/a<U+200B>b/SKILL.md`' },
+          data: { name: 'a-b', others: '`skills/a<U+200B>b/SKILL.md`' },
         },
       ],
     },
@@ -588,17 +611,17 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
       errors: [
         {
           messageId: 'duplicate',
-          data: { name: 'a-b', others: '`skills/A-B/SKILL.md`' },
+          data: { name: 'a-b', others: '`skills/a-b/SKILL.md`' },
         },
       ],
     },
     {
       code: bare,
-      filename: put('hyphnb/skills/A-B/SKILL.md', bare),
+      filename: put('hyphnb/skills/a-b/SKILL.md', bare),
       errors: [
         {
           messageId: 'duplicate',
-          data: { name: 'A-B', others: '`skills/a<U+00A0>b/SKILL.md`' },
+          data: { name: 'a-b', others: '`skills/a<U+00A0>b/SKILL.md`' },
         },
       ],
     },
@@ -783,7 +806,7 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
       errors: [
         {
           messageId: 'duplicate',
-          data: { name: 'a.md', others: '`skills/a .md/SKILL.md`' },
+          data: { name: 'a.md', others: '`commands/a.md.md`' },
         },
       ],
     },

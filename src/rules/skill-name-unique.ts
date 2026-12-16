@@ -20,25 +20,11 @@ import {
 
 const name = 'skill-name-unique' as const
 
-/** The name without the differences that Claude Code ignores for a synced
- *  skill. These are case, spacing, invisible characters, compatibility forms
- *  such as fullwidth letters, and dash variants. The rule applies this to all
- *  names. */
-function fold(text: string): string {
-  return text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u{2010}-\u{2015}\u{2212}]/gu, '-')
-    .replace(/[\p{Cf}\p{Cc}\p{Z}]/gu, '')
-}
-
-/** `name`, or null when it folds to an empty string. `firstFault` refuses each non-empty name of
- *  such characters. A name of spaces has a space at its start. Each other character that `fold`
- *  removes is in a class of `firstFault`. Claude Code 2.1.319 refuses a project skill folder
- *  of soft hyphens. A plugin skill folder name gets `hyphenate` first, so it never folds to an
- *  empty string. */
+/** `name`, or null when it is an empty string. The rule compares names exactly. The docs give no
+ *  folding of case, width or dash variants, and name a look-alike letter as a different name. A
+ *  plugin skill folder name gets `hyphenate` first, so it is never empty. */
 function comparable(name: string): string | null {
-  return fold(name) === '' ? null : name
+  return name === '' ? null : name
 }
 
 /** The relative path of a file for a message. This function escapes each part
@@ -59,8 +45,8 @@ function refused(parts: string[]): boolean {
   return parts.some((part) => firstFault(part) !== null)
 }
 
-/** The value of the field `name` when it is a string with no refused character, that does not
- *  fold to an empty string, else null. The rule does not check the length. The docs say Claude
+/** The value of the field `name` when it is a string that is not empty and has no refused
+ *  character, else null. The rule does not check the length. The docs say Claude
  *  Code ignores a refused `name`, and the rule reads that as: the skill goes by its folder name. */
 function loadedName(value: unknown): string | null {
   return typeof value === 'string' && firstFault(value) === null ? comparable(value) : null
@@ -69,9 +55,8 @@ function loadedName(value: unknown): string | null {
 /** The name that Claude Code gives a skill, or null when the rule compares no name for it.
  *  A project skill folder that Claude Code refuses means no load, so the result is null.
  *  Else the name is the field `name` when it is loaded, or the folder name. A plugin folder
- *  name gets `hyphenate`, which keeps only ASCII letters, digits, `_` and `-`. This step comes
- *  before `fold`, because `fold` removes some characters. A project folder name stays as it
- *  is. A folder name that folds to an empty string gives null (see `comparable`). */
+ *  name gets `hyphenate`, which keeps only ASCII letters, digits, `_` and `-`. A project
+ *  folder name stays as it is. An empty folder name gives null (see `comparable`). */
 function skillName(
   fields: Record<string, unknown> | null,
   folder: string,
@@ -123,7 +108,7 @@ function skillFilesOf(root: string, plugin: boolean, bound: string): string[] {
  *  read from disk at or below `bound`. The plugin-root `SKILL.md` has no
  *  entry. A project skill or a command with a refused folder or file name has no entry. A
  *  readable plugin skill has an entry: its loaded `name`, else the result of `hyphenate` for its
- *  folder name. A skill name that folds to an empty string has no entry. */
+ *  folder name. An empty skill name has no entry. */
 function scopeEntries(root: string, plugin: boolean, bound: string): Entry[] {
   // A skill file that the rule cannot read has no name to compare.
   const skills = skillFilesOf(root, plugin, bound).flatMap((file) => {
@@ -141,7 +126,7 @@ function scopeEntries(root: string, plugin: boolean, bound: string): Entry[] {
     setsCommands(root, plugin, bound) ? [] : markdownFiles(commandsDir, bound).files
   ).flatMap((file) => {
     const parts = path.relative(commandsDir, file).replace(/\.md$/, '').split(path.sep)
-    // A command name that folds to an empty string matches no name that `create` compares.
+    // An empty command name matches no name that `create` compares.
     return refused(parts) ? [] : [{ file, name: parts.join(':') }]
   })
   return [...skills, ...commands]
@@ -214,14 +199,14 @@ const rule: MarkdownRuleDefinition<{ MessageIds: 'duplicate' }> = {
               ? null
               : comparable(file.names.join(':'))
         // Claude Code loads no project skill or command with a refused folder or file name. It has
-        // no name to share. Nor has a name that folds to an empty string.
+        // no name to share. Nor has an empty name.
         if (own === null) {
           return
         }
         // A link can give the file another spelling, so the rule compares real paths.
         const real = realOf(self)
         const others = scopeEntries(root, file.plugin, bound).filter(
-          (entry) => realOf(entry.file) !== real && fold(entry.name) === fold(own),
+          (entry) => realOf(entry.file) !== real && entry.name === own,
         )
         if (others.length > 0) {
           context.report({

@@ -935,7 +935,7 @@ const TREE: Record<string, string> = {
   '.claude/skills/agent-ok/SKILL.md': '---\ncontext: fork\nagent: Explore\n---\n',
   '.claude/commands/ghost.md': '---\ncontext: fork\nagent: ghost\n---\n',
   '.claude/skills/twin-a/SKILL.md': '---\nname: twin\n---\n',
-  '.claude/skills/twin-b/SKILL.md': '---\nname: Twin\n---\n',
+  '.claude/skills/twin-b/SKILL.md': '---\nname: twin\n---\n',
   'packages/x/.claude/skills/twin/SKILL.md': '# Twin\n',
   '.claude/skills/glob/SKILL.md': '---\npaths: "photos [2024/**"\n---\n',
   '.claude/skills/glob-ok/SKILL.md':
