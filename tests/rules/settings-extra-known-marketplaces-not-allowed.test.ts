@@ -330,6 +330,11 @@ describe(`${name} (silent)`, () => {
     expect(idsAt({}, both)).toEqual([])
   })
 
+  it('reports when a null list in one file sits next to a list of a sibling', () => {
+    const files = { [`${DROP}/20-b.json`]: json(strict()) }
+    expect(idsAt(files, { ...extra(DIR), strictKnownMarketplaces: null })).toEqual(['notAllowed'])
+  })
+
   it('is silent when a list is not an array', () => {
     expect(idsAt({}, { ...extra(DIR), strictKnownMarketplaces: {} })).toEqual([])
     const files = { [`${DROP}/20-b.json`]: json({ strictKnownMarketplaces: 'x' }) }
