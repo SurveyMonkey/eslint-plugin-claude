@@ -352,6 +352,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'case a in a)\necho $X;; esac',
       'case a in a) :;; esac; echo $X',
       'case a in a) :;; esac\necho $X',
+      // A case with no item. `set -x` shows `case y in`, then `printf '[%s]' a b`.
+      'case y in esac; echo $X',
       // The shell removes each backslash and new line pair, so `es\<nl>ac` is `esac`.
       'case y in a) :;; es\\\nac\necho $X',
       'case y in a) :;; esac\\\n; echo $X',
