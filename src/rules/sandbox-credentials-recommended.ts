@@ -73,7 +73,8 @@ function protectedPaths(objects: readonly SettingsObject[], isManaged: boolean):
 }
 
 /** True when a managed source turns the default list off: a file sets `preset` to "none", and
- *  no file sets it to "standard". A later file can override the value, so a "standard" wins. */
+ *  no file sets it to "standard". The rule does not read the merge order, so a "standard" in any
+ *  file makes it silent. */
 function presetNone(objects: readonly SettingsObject[], isManaged: boolean): boolean {
   const presets = objects.map((object) => at(object, ['sandbox', 'credentials', 'preset']))
   return isManaged && presets.includes('none') && !presets.includes('standard')
@@ -94,7 +95,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: MessageId }> 
     schema: [MIN_VERSION_SCHEMA],
     defaultOptions: [{}],
     messages: {
-      open: 'Before Claude Code v2.1.341, the sandbox hides no credential location by default, and your minVersion is {{minVersion}}. Nothing in this source keeps sandboxed commands from reading {{directories}}. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths. A user settings file can hold them, and this rule cannot see it.',
+      open: 'Before Claude Code v{{since}}, the sandbox hides no credential location by default, and your minVersion is {{minVersion}}. Nothing in this source keeps sandboxed commands from reading {{directories}}. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths. A user settings file can hold them, and this rule cannot see it.',
       presetNone:
         'This managed source sets "sandbox.credentials.preset" to "none", so the sandbox does not hide credential locations by default. Nothing in this source keeps sandboxed commands from reading {{directories}}. Add "sandbox.credentials" entries with `"mode": "deny"`, or "sandbox.filesystem.denyRead" paths, or remove the "none" value.',
     },
@@ -136,6 +137,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: Options; MessageIds: MessageId }> 
             data: {
               directories: open.map((dir) => `\`${dir}\``).join(' and '),
               minVersion: String(minVersion),
+              since: HIDDEN_SINCE,
             },
           })
         }
