@@ -53,8 +53,9 @@ string.
   The value of an assignment, as in `"${| REPLY=$X; }"`, does not split. In double quotes, a
   `${...}` expansion holds quotes of its own. With `extquote` on, bash 5.3.9 reads a `'...'` or a
   `$'...'` in it as a quote. So `echo "${x:-'"'}" $X` gets a report. bash refuses some of these
-  words, as in `"${x:-$'"'}"` ("bad substitution"). Then the command does not run, and the scan
-  stops with no report. Out of quotes, bash splits
+  words, as in `"${x:-$'"'}"` ("bad substitution"). Then bash runs no more commands of that line,
+  and the line gets no report. bash runs the next line, so the scan goes on there. Out of quotes,
+  bash splits
   the result of `${| cmd; }`, the value of `REPLY`. So `echo ${| REPLY=$X; }` gets a report, and the
   message names `${| cmd; }`. The skips for an assignment value and a `[[ ]]` test apply to it too.
   The scan also skips the word after `case` and the patterns of each item, as in `case $X in $Y)`.

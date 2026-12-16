@@ -246,6 +246,26 @@ function append(into: string[], from: readonly string[]): void {
   }
 }
 
+/** An open `${...}` expansion in double quotes: the index of its `$`, and each `'` and `"` in the
+ *  ANSI-C quotes of its word. */
+interface Expansion {
+  at: number
+  quotes: string
+}
+
+/** The start of an expansion with a value operator: `-`, `=`, `+` or `?`, with or without `:`. */
+const VALUE_OPERATOR = /^\$\{!?(?:[A-Za-z_]\w*|\d+|[-@*#?$!])(?:\[[^\]]*\])?:?[-=+?]/
+
+/** True when bash 5.3.9 refuses the `expansion` in double quotes in `text` ("bad substitution").
+ *  bash decodes each `$'...'` in the word of a value operator, and then reads the word again. So
+ *  `"${x:-$'"'}"` gives `${x:-"}`, which has no `}`. The check is that the decoded quotes do not
+ *  pair. Then bash runs no more commands of the line. bash does not read the word of a pattern
+ *  operator again, as in `"${x#$'"'}"`. The reader does not decode an escape, as in `$'\x22'`. */
+function refuses(text: string, expansion: Expansion): boolean {
+  const odd = (quote: string) => expansion.quotes.split(quote).length % 2 === 0
+  return VALUE_OPERATOR.test(text.slice(expansion.at)) && (odd("'") || odd('"'))
+}
+
 /** The names of the variables outside quotes in the shell text `text`. The scan skips an assignment value, a
  *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. An assignment is a `NAME=value` word
  *  before the command name or after a declaration command. A test starts at a `[[` word in command
@@ -266,9 +286,10 @@ function append(into: string[], from: readonly string[]): void {
  *
  *  In double quotes, a `${...}` expansion holds quotes of its own, as in `quoteEnd` of
  *  `src/shell-words.ts`. A `"` in it opens a new quote. A `'...'` or a `$'...'` in it is a quote
- *  too, so `"${x:-'"'}"` is one word. The scan reads the text of such a quote as a body. When bash
- *  refuses the word (`expansionQuoteEnd`), the command does not run, and the scan stops with no
- *  more names.
+ *  too, so `"${x:-'"'}"` is one word. The scan reads the text of such a quote as a body. When no
+ *  `'` ends such a quote, bash runs no part of the text, and the scan stops with no more names.
+ *  When bash refuses the expansion (`refuses`), it runs no more commands of that line. So the
+ *  scan drops the names of the line, and goes on at the next line.
  *
  *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
  *  result in the rest of the text counts, also one in quotes:
@@ -303,10 +324,19 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
   const outer: number[] = []
   // The number of outer levels with an open expansion. `bare` reads it in constant time.
   let open = 0
-  // The open `${` expansions in the current double quote, and the counts of the outer quotes, as
-  // in `quoteEnd` of `src/shell-words.ts`.
-  let quoteBraces = 0
-  const quoteOuter: number[] = []
+  // The open `${` expansions in the current double quote, and those of the outer quotes, as in
+  // `quoteEnd` of `src/shell-words.ts`.
+  let quoteOpen: Expansion[] = []
+  const quoteOuter: Expansion[][] = []
+  // The number of names before the current line. When bash refuses an expansion on the line,
+  // `refused` is that number, and the scan drops the names of the line at its end.
+  let lineStart = 0
+  let refused: number | undefined
+  /** Each variable, parameter and `${| cmd; }` result in `rest` counts, also one in quotes. */
+  const failClosed = (rest: string) => {
+    refused = undefined
+    append(names, parametersIn(rest))
+  }
   // True when the next character starts a word. The shell removes each backslash and new line
   // pair first, so a pair does not change `boundary`.
   let boundary = true
@@ -329,14 +359,14 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         // The scan cannot find the quotes past a limit. bash reads the deeper levels. So each
         // variable, parameter and `${| cmd; }` result in the rest counts as out of quotes, also
         // one in quotes.
-        append(names, parametersIn(text.slice(i + 2)))
+        failClosed(text.slice(i + 2))
         break
       }
       append(names, unquotedVariables(text.slice(i + 2, end), nesting + 1))
       i = end
     } else if (char === '`') {
       if (nesting >= MAX_NESTING) {
-        append(names, parametersIn(text.slice(i + 1)))
+        failClosed(text.slice(i + 1))
         break
       }
       const end = tickEnd(text, i)
@@ -364,35 +394,45 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       // A `closingParen` in the substitution can stop at its limit. Then `closingBrace` gives the
       // length of the text, as for a `}` that is not there.
       if (end === undefined || (end === text.length && nestsTooDeep(text, i + 1))) {
-        append(names, parametersIn(text.slice(i + 2)))
+        failClosed(text.slice(i + 2))
         break
       }
       append(names, unquotedVariables(text.slice(i + 2, end), nesting + 1))
       i = end
-    } else if (quote === '"' && quoteBraces > 0 && opensExpansionQuote(text, i)) {
-      // A quote in an expansion in double quotes. bash splits no variable in it, but it runs a
-      // substitution in it. So the scan reads the quote as the body of a here-document. There, the
-      // `'` of `$'` is text.
+    } else if (quote === '"' && quoteOpen.length > 0 && text.startsWith('$$', i)) {
+      // `$$` is a parameter, so a `'` after it is a plain quote.
+      i++
+    } else if (quote === '"' && quoteOpen.length > 0 && opensExpansionQuote(text, i)) {
+      // This branch reads a quote in an expansion in double quotes. bash splits no variable in it,
+      // but it runs a substitution in it. So the scan reads the quote as the body of a
+      // here-document. There, the `'` of `$'` is text.
       const end = expansionQuoteEnd(text, i)
       if (end === undefined) {
-        // bash refuses the word, so the command does not run.
+        // No `'` ends the quote, so bash runs no part of the text.
         break
+      }
+      if (char === '$') {
+        // bash decodes the quote, and then reads the word again (`refuses`).
+        const expansion = quoteOpen.at(-1) as Expansion
+        expansion.quotes += text.slice(i + 2, end).replace(/[^'"]/g, '')
       }
       append(names, unquotedVariables(text.slice(i + 1, end), nesting, true))
       i = end
     } else if (quote === '"' && char === '$' && /^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
-      quoteBraces++
+      quoteOpen.push({ at: i, quotes: '' })
       i++
-    } else if (quote === '"' && char === '}' && quoteBraces > 0) {
-      quoteBraces--
-    } else if (quote === '"' && char === '"' && quoteBraces + quoteOuter.length > 0) {
+    } else if (quote === '"' && char === '}' && quoteOpen.length > 0) {
+      if (refuses(text, quoteOpen.pop() as Expansion)) {
+        refused ??= lineStart
+      }
+    } else if (quote === '"' && char === '"' && quoteOpen.length + quoteOuter.length > 0) {
       // A `"` in an expansion opens a new quote. The `"` that ends that quote gives back the
       // expansions of the outer quote.
-      if (quoteBraces > 0) {
-        quoteOuter.push(quoteBraces)
-        quoteBraces = 0
+      if (quoteOpen.length > 0) {
+        quoteOuter.push(quoteOpen)
+        quoteOpen = []
       } else {
-        quoteBraces = quoteOuter.pop() as number
+        quoteOpen = quoteOuter.pop() as Expansion[]
       }
     } else if (quote !== '') {
       quote = char === quote ? '' : quote
@@ -451,6 +491,12 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         i++
       }
     } else {
+      if (char === '\n') {
+        // bash runs the next line after a refused expansion.
+        names.length = refused ?? names.length
+        refused = undefined
+        lineStart = names.length
+      }
       boundary = /[\s;|&<>]/.test(char)
       // True when `char` is a `(` after `NAME=` or `NAME+=`. It opens an array value. The scan
       // reads the word before the code below moves `wordStart`.
@@ -540,6 +586,7 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       }
     }
   }
+  names.length = refused ?? names.length
   return names
 }
 

@@ -1736,7 +1736,20 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       `echo "\${x:-$'a'}" $d`,
       `echo "\${x:-"a"}" $d`,
       `echo "\${x:-"\${y:-"a"}"}" $d`,
+      // bash prints `<'>`, `<a''>` and `<}><''>` first.
       `echo "\${x:-"\${y:-"'"}"}" $d`,
+      `echo "\${x:-"a"'"'}" $d`,
+      `echo "}" "\${x:-'"'}" $d`,
+      // bash accepts these ANSI-C quotes: the quotes pair, or the operator is a pattern. With
+      // `x` and `u` unset, bash prints `<>`, `<abc>`, `<''>`, `<>`, `<>` and `<>` first.
+      `echo "\${x:-$'""'}" $d`,
+      `echo "\${x:-$'a"b"c'}" $d`,
+      `echo "\${x:-$'\\'\\''}" $d`,
+      `echo "\${x:-$'"'$'"'}" $d`,
+      `echo "\${x#$'"'}" $d`,
+      `echo "\${x:-\${u#$'"'}}" $d`,
+      // `$$` is the process ID, so `'a"'` is a plain quote: bash prints `<63734'a'>` first.
+      `echo "\${x:-$$'a"'}" $d`,
       // In a substitution: bash prints `<<''><a><b>>`.
       `echo $(echo "\${x:-'"'}" $d)`,
       `echo "$(echo "\${x:-'"'}" $d)"`,
@@ -1747,7 +1760,8 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
   })
 
   it('reports a variable in a substitution in the quote, which bash runs', () => {
-    // bash prints `<'<a><b>'>` for each line.
+    // With `printf '<%s>'` in the substitution, bash prints `<'<a><b>'>` for the first two lines,
+    // and `<<a><b>>` for the third.
     for (const text of [
       `echo "\${x:-'$(echo $d)'}"`,
       `echo "\${x:-'\`echo $d\`'}"`,
@@ -1767,6 +1781,11 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
       `echo "\${x:-"a"}" "$d"`,
       `echo "\${x:-"\${y:-"a"}"}" "$d"`,
       `echo "\${x:-"\${y:-"'"}"}" "$d"`,
+      `echo "\${x:-"a"'"'}" "$d"`,
+      `echo "}" "\${x:-'"'}" "$d"`,
+      `echo "\${x:-$'""'}" "$d"`,
+      `echo "\${x#$'"'}" "$d"`,
+      `echo "\${x:-$$'a"'}" "$d"`,
       `echo "\${ echo "\${x:-'"'}" "$d"; }"`,
       // bash prints `<a b>`, `<'a b'>` and `<'<a b>'>`.
       `echo "\${x:-"$d"}"`,
@@ -1777,17 +1796,41 @@ describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () 
     }
   })
 
-  it('is silent for a quote that bash refuses, because the command does not run', () => {
-    // bash prints "bad substitution: no closing `}' in "${x:-"}"" for the first line, and the same
-    // with `'` for the second. It prints "unexpected EOF while looking for matching `''" for the
-    // other lines. A quote with no end hides a later substitution too.
+  it('is silent for a line that bash refuses, because bash runs no more of it', () => {
+    // bash prints "bad substitution: no closing `}' in "${x:-"}"" for the first three lines, and
+    // the same with `'` for the fourth. It prints the error for the decoded word of each other
+    // line, as in "${x#${u:-"}}". It runs no command of the line, also not one before the word.
     for (const text of [
       `echo "\${x:-$'"'}" $d`,
+      `echo $d "\${x:-$'"'}"`,
+      `echo "\${x:-$'"'}"; echo $d`,
       `echo "\${x:-$'\\''}" $d`,
+      `echo "\${x+$'"'}" $d`,
+      `echo "\${x#\${u:-$'"'}}" $d`,
+      `echo "\${u:-a$'"'}" $d`,
+      `echo "\${u:-'a'$'"'}" $d`,
+      `echo "\${!y:-$'"'}" $d`,
+      `echo "\${y[0]:-$'"'}" $d`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+
+  it('reports a variable on the line after a line that bash refuses', () => {
+    // bash prints "bad substitution" for the first line, and then `<a><b>` for the second.
+    expect(names(`echo "\${x:-$'"'}" $d\necho $d`)).toEqual(['$d'])
+    expect(names(`echo "\${x:-$'"'}"\necho "$d"`)).toEqual([])
+  })
+
+  it('is silent for a quote with no end, because bash runs no part of the text', () => {
+    // bash prints "unexpected EOF while looking for matching `''" for each line. A quote with no
+    // end hides a later substitution and a later line too.
+    for (const text of [
       `echo "\${x:-'a}" $d`,
       `echo "\${x:-'a}" $(echo $d)`,
       `echo "\${x:-$'a}" $(echo $d)`,
       `echo "\${x:-$'a} $(echo $d)`,
+      `echo "\${x:-'a}"\necho $d`,
     ]) {
       expect(names(text), text).toEqual([])
     }

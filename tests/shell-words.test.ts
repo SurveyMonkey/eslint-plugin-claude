@@ -617,14 +617,35 @@ describe('scanCommands', () => {
     ])
   })
 
-  it(`takes the rest of the line as one word for a quote that bash refuses in a "\${...}" (#1269)`, () => {
-    // bash 5.3.9 runs no command of the line. It prints "bad substitution: no closing `}' in
-    // "${x:-"}"" for the first line, and the same with `'` for the second. It prints "unexpected
-    // EOF while looking for matching `''" for the third.
-    for (const text of [`echo "\${x:-$'"'}" $d; rm x`, `echo "\${x:-$'\\''}" $d; rm x`]) {
-      expect(commandsOf(text), text).toEqual([['echo', text.slice('echo "'.length)]])
-    }
+  it(`ends an ANSI-C quote in a "\${...}" at its own quote, also when bash refuses the word (#1269)`, () => {
+    // bash 5.3.9 prints "bad substitution: no closing `}' in "${x:-"}"" for the first line, and
+    // the same with `'` for the second. It reads the word to the `'` of the quote, and refuses it
+    // only when it expands it. On the next line, bash runs `rm`.
+    expect(commandsOf(`echo "\${x:-$'"'}" $d; rm x\nrm y`)).toEqual([
+      ['echo', `\${x:-$'"'}`, '$d'],
+      ['rm', 'x'],
+      ['rm', 'y'],
+    ])
+    expect(commandsOf(`echo "\${x:-$'\\''}" $d; rm x`)).toEqual([
+      ['echo', `\${x:-$'\\''}`, '$d'],
+      ['rm', 'x'],
+    ])
+    // After a pattern operator, bash accepts the word: with `x=q`, it prints `[q]`, then `[x]`.
+    expect(commandsOf(`echo "\${x#$'"'}"; rm x`)).toEqual([
+      ['echo', `\${x#$'"'}`],
+      ['rm', 'x'],
+    ])
+    // `$$` is the process ID, so `'a"'` is a plain quote: bash prints `[63734'a']`, then `[x]`.
+    expect(commandsOf(`echo "\${x:-$$'a"'}"; rm x`)).toEqual([
+      ['echo', `\${x:-$$'a"'}`],
+      ['rm', 'x'],
+    ])
+  })
+
+  it(`takes the rest of the text as one word for a quote with no end in a "\${...}" (#1269)`, () => {
+    // bash 5.3.9 runs no part of the text: "unexpected EOF while looking for matching `''".
     expect(commandsOf(`echo "\${x:-'a}" $d`)).toEqual([['echo', `\${x:-'a}" $d`]])
+    expect(commandsOf(`echo "\${x:-$'a}" $d\nrm x`)).toEqual([['echo', `\${x:-$'a}" $d\nrm x`]])
   })
 
   it(`ends a \${...} expansion at a new line when the next line has no }`, () => {
@@ -1678,10 +1699,21 @@ describe('closingParen', () => {
     // ends the `$(`.
     const text = `printf '[%s]\\n' $(echo "\${x:-'"'}" b) c`
     expect(closingParen(text, open(text))).toBe(text.lastIndexOf(')'))
+    // A `'` in a new quote in the expansion is text: bash prints `[']`, then `[b]`, then `[c]`.
+    const nested = `printf '[%s]\\n' $(echo "\${x:-"'"}" b) c`
+    expect(closingParen(nested, open(nested))).toBe(nested.lastIndexOf(')'))
     // bash 5.3.9 runs no command of this line: "unexpected EOF while looking for matching `}'".
-    // The reader takes the rest of the line.
-    const refused = `printf '[%s]\\n' $(echo "\${x:-$'"'}" b) c`
-    expect(closingParen(refused, open(refused))).toBe(refused.length)
+    // It still finds the `)`, and runs the next line. A `'` after `$$` is a plain quote: bash
+    // prints `[63734'a']`, then `[b]`, then `[c]`.
+    for (const text of [
+      `printf '[%s]\\n' $(echo "\${x:-$'"'}" b) c`,
+      `printf '[%s]\\n' $(echo "\${x:-$$'a"'}" b) c`,
+    ]) {
+      expect(closingParen(text, open(text)), text).toBe(text.lastIndexOf(')'))
+    }
+    // With no `'` to end the quote, bash runs no part of the text. The reader takes the rest.
+    const open1 = `printf '[%s]\\n' $(echo "\${x:-'a}" b) c`
+    expect(closingParen(open1, open(open1))).toBe(open1.length)
   })
 
   it('reads 50 levels of a substitution in double quotes in a substitution', () => {

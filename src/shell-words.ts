@@ -428,31 +428,28 @@ export const opensExpansionQuote = (text: string, at: number) =>
  *  5.3.9 reads `'...'` and `$'...'` there as quotes. So `"${x:-'"'}"` is one word. In `'...'`, a
  *  backslash is text. In `$'...'`, a backslash escapes the next character.
  *
- *  The result is undefined when bash refuses the word. Then the command does not run. A `'...'`
- *  with no `'` to end it is such a word. A `$'...'` with a `'` or a `"` in it is such a word too,
- *  as in `"${x:-$'"'}"` ("bad substitution"). The reader does not decode an escape, so it does not
- *  find `$'\x22'`. */
+ *  The result is undefined when no `'` ends the quote. Then bash refuses the text, and runs no
+ *  part of it ("unexpected EOF"). bash also refuses some words with a `$'...'` that ends, as in
+ *  `"${x:-$'"'}"` ("bad substitution"). It parses such a word to the same `'`, and refuses it only
+ *  when it expands it. So the result is the index of that `'`. */
 export function expansionQuoteEnd(text: string, at: number): number | undefined {
-  if (text.charAt(at) === "'") {
-    const end = text.indexOf("'", at + 1)
-    return end === -1 ? undefined : end
-  }
-  const end = ansiQuoteEnd(text, at + 1)
-  return end === text.length || /['"]/.test(text.slice(at + 2, end)) ? undefined : end
+  const end = text.charAt(at) === "'" ? text.indexOf("'", at + 1) : ansiQuoteEnd(text, at + 1)
+  return end === -1 || end === text.length ? undefined : end
 }
 
 /** The index of the double quote that ends the one at `start` in `text`, or the length of `text`.
  *  A substitution, a backtick pair and a `${...}` expansion in the quote hold quotes of their own.
  *  bash 5.3.9 reads `"${x:-"; }"}"` as one word. In an expansion, a `'...'` or a `$'...'` is a
- *  quote too (`expansionQuoteEnd`). When bash refuses such a quote, the result is the length of
- *  `text`. When `closingBrace` stops at its limit, the result is undefined. */
+ *  quote too (`expansionQuoteEnd`), but not after `$$`. When no `'` ends such a quote, the result
+ *  is the length of `text`. When `closingBrace` stops at its limit, the result is undefined. */
 function quoteEnd(text: string, start: number, nesting: number): number | undefined {
   // The open expansions in the current quote, and the counts of the outer quotes.
   let braces = 0
   const outer: number[] = []
   for (let i = start + 1; i < text.length; i++) {
     const char = text.charAt(i)
-    if (char === '\\') {
+    if (char === '\\' || (braces > 0 && text.startsWith('$$', i))) {
+      // `$$` is a parameter, so a `'` after it is a plain quote.
       i++
     } else if (braces > 0 && opensExpansionQuote(text, i)) {
       const end = expansionQuoteEnd(text, i)
@@ -732,9 +729,13 @@ export function scanCommands(line: string): Command[] {
         word += quote === '"' && !'$`"\\'.includes(next) ? `\\${next}` : next
         open = true
       }
+    } else if (quote === '"' && quoteBraces > 0 && line.startsWith('$$', i)) {
+      // `$$` is a parameter, so a `'` after it is a plain quote.
+      word += '$$'
+      i++
     } else if (quote === '"' && quoteBraces > 0 && opensExpansionQuote(line, i)) {
-      // A quote in an expansion in double quotes is part of the word, with its quotes. When bash
-      // refuses it, the word goes to the end of the line.
+      // This branch reads a quote in an expansion in double quotes. The quote is part of the word.
+      // When no `'` ends it, the word goes to the end of the text.
       const end = expansionQuoteEnd(line, i) ?? line.length
       word += line.slice(i, end + 1)
       i = end
