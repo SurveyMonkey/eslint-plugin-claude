@@ -37,8 +37,13 @@ path must start with `${CLAUDE_PROJECT_DIR}` or `${CLAUDE_PLUGIN_ROOT}`, with br
 [`hooks-script-shebang`](hooks-script-shebang.md). The rule makes one report for each handler, at the `command`
 string.
 
-- `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A brace form with an operator counts too, as in `${NAME:-x}`, `${1:-x}`, `${@:2}`, `${1%.*}` and `${@/a/b}`. bash splits each of them when it has no quotes. An indirect expansion (`${!NAME}`, `${!NAME[@]}`) counts too. The message names it as `${!NAME}`, with no subscript and no operator. A list of names (`${!PREFIX*}`, `${!PREFIX@}`) is not a variable: a name holds no blank and no glob. A length (`${#}`, `${#@}`, `${#*}`, `${#NAME}`, `${#1}`) is not a variable. With the default `IFS`, a length is one word. The scan skips a variable in a word that starts with `NAME=` (`A=$B`, and also `make CC=$CC`), a `[[ ... ]]` test, a comment, a special parameter such as
-  `$?`, `$#` or `$$`, and a variable in single or double quotes. It also skips an ANSI-C quote (`$'...'`), where
+- `unquoted`: a variable (`$NAME`, `${NAME}`, `$1`, `${1}`, `$@`, `${@}`, `$*`, `${*}`) outside quotes. A brace form with an operator counts too, as in `${NAME:-x}`, `${1:-x}`, `${@:2}`, `${1%.*}` and `${@/a/b}`. bash splits each of them when it has no quotes. An indirect expansion (`${!NAME}`, `${!NAME[@]}`) counts too. The message names it as `${!NAME}`, with no subscript and no operator. A list of names (`${!PREFIX*}`, `${!PREFIX@}`) is not a variable: a name holds no blank and no glob. A length (`${#}`, `${#@}`, `${#*}`, `${#NAME}`, `${#1}`) is not a variable. With the default `IFS`, a length is one word. The scan skips a variable in an assignment, a `[[ ... ]]` test, a comment, a special parameter such as
+  `$?`, `$#` or `$$`, and a variable in single or double quotes. An assignment is a word that starts
+  with `NAME=`, before the command name (`A=$B cmd`). It is also an argument of a declaration command
+  (`alias`, `declare`, `export`, `local`, `readonly`, `typeset`), as in `export A=$B`. bash splits the value in
+  another argument, so `make CC=$CC`, `env A=$B cmd` and `command export A=$B` get a report. A test starts at a
+  `[[` word in command position. That is the start of a command. It is also the word after a reserved word, `;`,
+  `&&`, `||`, `|`, `(` or a new line. So `echo a[[ $X` and `echo [[ $X` get a report. It also skips an ANSI-C quote (`$'...'`), where
   a backslash escapes the next character. So in `$'a\'b'`, the `\'` does not end the quote. It scans the inside of a command substitution
   (`$(...)` or a backtick pair) on its own. So a quote in it starts a new quote level. A quote or a
   parenthesis inside a substitution does not end it early. In double quotes, the scan also reads a bash 5.3

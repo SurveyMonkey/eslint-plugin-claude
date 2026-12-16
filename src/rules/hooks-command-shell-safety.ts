@@ -50,6 +50,65 @@ const PARAMETER_AT = new RegExp(PARAMETER.source, 'y')
  *  text of the form, so it also finds a name in the operand, as in `${X:-$Y}` and `${X:-${Y}}`. */
 const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}(?=[^}]*\})|${BARE_NAME})`, 'g')
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
+/** The reserved words of bash 5.3 (`compgen -k`), a copy of `RESERVED` in `src/shell-words.ts`.
+ *  After one of them, the next word is in command position. */
+const RESERVED = [
+  'if',
+  'then',
+  'else',
+  'elif',
+  'fi',
+  'case',
+  'esac',
+  'for',
+  'select',
+  'while',
+  'until',
+  'do',
+  'done',
+  'in',
+  'function',
+  'time',
+  '{',
+  '}',
+  '!',
+  '[[',
+  ']]',
+  'coproc',
+]
+/** The declaration commands of bash 5.3 (man bash, "Simple Command Expansion"). bash reads a
+ *  `NAME=value` argument of one of them as an assignment. */
+const DECLARATIONS = ['alias', 'declare', 'typeset', 'export', 'readonly', 'local']
+/** A word that starts with a redirect, as in `>out`, `2>/dev/null` and `>&2`. */
+const REDIRECT = /^\d*[<>]/
+/** A redirect with no target in it, as in `>` or `2>`. The target is the next word. */
+const REDIRECT_OPERATOR = /^\d*[<>][<>&|]*[ \t]*$/
+
+/** Where a word is in a simple command, for the scan of `unquotedVariables`:
+ *  - `start`: the first word, or a word after a reserved word. A reserved word and `[[` count here.
+ *  - `command`: a word after an assignment. It can be one more assignment, or the command name.
+ *  - `declaration`: an argument of a declaration command. `NAME=value` is an assignment.
+ *  - `argument`: an argument of another command. bash splits the value of `NAME=value`. */
+type Position = 'start' | 'command' | 'declaration' | 'argument'
+
+/** The position of the next word, after the word `word` at `position`. A redirect does not
+ *  change the position. */
+function positionAfter(position: Position, word: string): Position {
+  if (position === 'declaration' || position === 'argument' || REDIRECT.test(word)) {
+    return position
+  }
+  if (ASSIGNMENT.test(word)) {
+    return 'command'
+  }
+  if (position === 'start' && RESERVED.includes(word)) {
+    return 'start'
+  }
+  return DECLARATIONS.includes(word) ? 'declaration' : 'argument'
+}
+
+/** True when `word` is at `i` in `text` as a whole word: a blank, an operator or the end follows it. */
+const wordAt = (text: string, i: number, word: string) =>
+  text.startsWith(word, i) && /^(?:$|[\s;&|()<>])/.test(text.charAt(i + word.length))
 /** A variable that gets a value from `jq` or `cat`, which read the hook input, or from `read`. */
 const DERIVED =
   /(?:^|[\s;])([A-Za-z_]\w*)=\$\([^)\n]*\b(?:cat|jq)\b|\bread\s+(?:-\w+\s+)*([A-Za-z_]\w*)/g
@@ -73,7 +132,9 @@ function append(into: string[], from: readonly string[]): void {
 }
 
 /** The names of the variables outside quotes in the shell text `text`. The scan skips an assignment value, a
- *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. It scans the inside of a substitution or a
+ *  `[[ ]]` test, a comment, an ANSI-C quote and a special parameter. An assignment is a `NAME=value` word
+ *  before the command name or after a declaration command. A test starts at a `[[` word in command
+ *  position (`positionAfter`). It scans the inside of a substitution or a
  *  backtick pair on its own, with a new quote level. This is also true for a bash 5.3 substitution
  *  of commands (`${ cmd; }` or `${| cmd; }`) in double quotes. Out of quotes, the scan reads that
  *  form as plain text at the same level. There, bash splits the result of `${| cmd; }`, so the
@@ -95,6 +156,9 @@ function unquotedVariables(text: string, nesting = 0): string[] {
   let quote = ''
   let test = false
   let wordStart = 0
+  // The position of the word at `wordStart`, and the positions of the outer parenthesis levels.
+  let position: Position = 'start'
+  const positions: Position[] = []
   // The open `${` expansions at this level, and the counts of the outer levels.
   let braces = 0
   const outer: number[] = []
@@ -163,8 +227,12 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       i = end === -1 ? text.length : end - 1
     } else if (char === '}' && braces > 0) {
       braces--
-    } else if (bare && (text.startsWith('[[', i) || text.startsWith(']]', i))) {
-      test = char === '['
+    } else if (bare && before && position === 'start' && wordAt(text, i, '[[')) {
+      // bash reads `[[` as a test only as a whole word in command position.
+      test = true
+      i++
+    } else if (bare && before && wordAt(text, i, ']]')) {
+      test = false
       i++
     } else if (char === '$' && text.charAt(i + 1) === '$') {
       // `$$` is a parameter, so a `{` after it opens no expansion.
@@ -175,7 +243,9 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       const result = text.startsWith('{|', i + 1) ? RESULT : undefined
       const match = test ? null : PARAMETER_AT.exec(text)
       const found = match === null ? result : ((match[1] ?? match[2]) as string)
-      if (!test && found !== undefined && !ASSIGNMENT.test(text.slice(wordStart, i))) {
+      // An assignment-shaped argument of a command that is not a declaration command splits.
+      const assignment = position !== 'argument' && ASSIGNMENT.test(text.slice(wordStart, i))
+      if (!test && found !== undefined && !assignment) {
         names.push(found)
       }
       if (/^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
@@ -186,8 +256,17 @@ function unquotedVariables(text: string, nesting = 0): string[] {
       }
     } else {
       boundary = /[\s;|&<>]/.test(char)
-      if (bare && /[\s;&|()]/.test(char)) {
-        wordStart = i + 1
+      // A `&` or a `|` after `<` or `>` is a part of a redirect, as in `>&2` and `>|out`.
+      const redirect = /[&|]/.test(char) && /[<>]/.test(text.charAt(i - 1))
+      if (bare && /[\s;&|()]/.test(char) && !redirect) {
+        const word = text.slice(wordStart, i)
+        if (/[;&|\n]/.test(char)) {
+          position = 'start'
+        } else if (/\s/.test(char) && word !== '') {
+          position = positionAfter(position, word)
+        }
+        // The target of a redirect operator is a part of the redirect word.
+        wordStart = /[ \t]/.test(char) && REDIRECT_OPERATOR.test(word) ? wordStart : i + 1
       }
       if (char === '(' && (braces === 0 || /[<>]/.test(text.charAt(i - 1)))) {
         // In an expansion, a parenthesis is plain text, unless it starts a process substitution.
@@ -195,9 +274,15 @@ function unquotedVariables(text: string, nesting = 0): string[] {
         open += braces === 0 ? 0 : 1
         braces = 0
         boundary = true
+        // A process substitution is an argument of the outer command. After a subshell, a
+        // function name or an array value, the next word is in command position.
+        positions.push(/[<>]/.test(text.charAt(i - 1)) ? position : 'start')
+        position = 'start'
       } else if (char === ')' && braces === 0) {
         braces = outer.pop() ?? 0
         open -= braces === 0 ? 0 : 1
+        // A `)` with no `(`, as in a case pattern, ends the pattern. A command follows it.
+        position = positions.pop() ?? 'start'
       }
     }
   }

@@ -83,6 +83,103 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
+  // bash 5.3.9 runs each case of the next three tests with X="a b". `p` prints each argument in
+  // brackets, and `set -x` shows the words of a command.
+  it('reports an assignment-shaped argument, which splits (#1327)', () => {
+    // bash prints `[a=a][b]`, `[B=a][b]` and `[/dev/fd/63][a=a][b]`. For `env`, it gives
+    // `env: b: No such file or directory`. A declaration command after `command` keeps no
+    // assignment: `command export C=$X; p "$C"` prints `[a]` (man bash, "Simple Command Expansion").
+    for (const text of [
+      `printf '[%s]' a=$X`,
+      'make CC=$CC',
+      'env A=$X cmd',
+      'A=1 cmd B=$X',
+      'command export A=$X',
+      'command A=$X',
+      'cat <(true) a=$X',
+      'for i in a=$X; do :; done',
+      // `2` after `>&` is a part of the redirect, so `cmd` is still the command name.
+      'cmd >&2 a=$X',
+    ]) {
+      expect(line(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it('is silent for an assignment before the command name or after a declaration command (#1327)', () => {
+    // bash prints `[a b]` for the value of each assignment. A new command starts after `;`, `|`,
+    // `&`, `&&`, `||`, a new line, `(`, a case pattern and a reserved word. A redirect and its
+    // target come before the command name, and are not the command name.
+    for (const text of [
+      'A=$X cmd',
+      'A=1 B=$X cmd',
+      'export A=$X',
+      'local A=$X',
+      'declare A=$X',
+      'readonly A=$X',
+      'typeset A=$X',
+      'alias q=$X',
+      'export -n A B=$X',
+      'A=1 export B=$X',
+      'echo a; A=$X cmd',
+      'echo a | A=$X cmd',
+      'echo a & A=$X cmd',
+      'true && A=$X cmd',
+      'false || A=$X cmd',
+      'echo a\nA=$X cmd',
+      '(A=$X cmd)',
+      'f() { A=$X cmd; }',
+      'f () { A=$X cmd; }',
+      'case a in a) A=$X cmd;; esac',
+      'if A=$X cmd; then :; fi',
+      '! A=$X cmd',
+      '{ A=$X cmd; }',
+      'time A=$X cmd',
+      '>/dev/null A=$X cmd',
+      '> /dev/null A=$X cmd',
+      '>  /dev/null A=$X cmd',
+      '2>/dev/null A=$X cmd',
+      '>&2 A=$X cmd',
+      '>|/dev/null A=$X cmd',
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual([])
+    }
+  })
+
+  it('opens a [[ test only at a [[ word in command position (#1328)', () => {
+    // `set -x` shows `'x.[[' a b`, `'[[x' a b`, `echo '[[' a b`, `'[[' a b ']]'` and `'[[' c d`
+    // (with F="c d"). The `]]` of `a]]` or `]]a` is in a word, so it does not end the test.
+    for (const text of [
+      'echo a[[ $X',
+      'x.[[ $X',
+      '[[x $X',
+      'echo [[ $X',
+      'A=1 [[ $X ]]',
+      `\${x:- [[ } $X`,
+      '[[ a ]] && echo $X',
+    ]) {
+      expect(line(text), text).toEqual(['unquoted'])
+    }
+    // bash runs each test, and splits no value in it.
+    for (const text of [
+      '[[ $X == y ]]',
+      'if [[ $X ]]; then :; fi',
+      'true && [[ $X ]]',
+      'true || [[ $X ]]',
+      'true; [[ $X ]]',
+      'true | [[ $X ]]',
+      'true\n[[ $X ]]',
+      '! [[ $X ]]',
+      '([[ $X ]])',
+      'while [[ $X ]]; do :; done',
+      '[[\t$X ]]',
+      '[[ a]] == $X ]]',
+      '[[ ]]a == $X ]]',
+      `[[ \${x:- ]]} == $X ]]`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual([])
+    }
+  })
+
   it('reports a hash inside a word, which starts no comment', () => {
     expect(line('echo a#$FILE')).toEqual(['unquoted'])
   })
