@@ -81,10 +81,10 @@ function admits(entry: Fields, source: Fields, type: string): boolean {
   }
   if (type === GITHUB && typeof entry.repo === 'string' && entry.repo.includes('*')) {
     // Only `<owner>/*` is a valid wildcard. Claude Code ignores another `*` entry as invalid.
-    const prefix = OWNER_WILDCARD.exec(entry.repo)?.[1]
+    const wildcard = OWNER_WILDCARD.exec(entry.repo)
     return (
-      prefix !== undefined &&
-      (source.repo as string).startsWith(prefix) &&
+      wildcard !== null &&
+      (source.repo as string).startsWith(wildcard[1] as string) &&
       entry.ref === source.ref &&
       (entry.path === undefined || entry.path === source.path)
     )

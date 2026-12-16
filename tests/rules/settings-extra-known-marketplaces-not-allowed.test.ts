@@ -123,6 +123,9 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(DIR, { source: 'pathPattern', pathPattern: '^/srv/' })).toEqual(['notAllowed'])
     expect(idsFor(DIR, { source: 'pathPattern', pathPattern: '(' })).toEqual(['notAllowed'])
     expect(idsFor(DIR, { source: 'pathPattern', pathPattern: 1 })).toEqual(['notAllowed'])
+    // A number is not a pattern, also when its text is in the path.
+    const one = { source: 'directory', path: '/opt/1' }
+    expect(idsFor(one, { source: 'pathPattern', pathPattern: 1 })).toEqual(['notAllowed'])
   })
 
   it('reports a github source with a path, because a pathPattern reads file and directory only', () => {
@@ -221,6 +224,9 @@ describe(`${name} (silent)`, () => {
   it('is silent for an exact match that ignores fields other than the location of a url source', () => {
     const url = { source: 'url', url: 'https://p.example.com/m.json' }
     expect(idsFor({ ...url, headers: { A: 'b' } }, url)).toEqual([])
+    // Only `github` and `git` compare `ref` and `path`, and only `github` has a wildcard `repo`.
+    expect(idsFor({ ...url, ref: 'main', path: 'x' }, url)).toEqual([])
+    expect(idsFor(url, { ...url, repo: 'acme/*' })).toEqual([])
   })
 
   it('is silent for an owner wildcard', () => {
@@ -284,6 +290,7 @@ describe(`${name} (silent)`, () => {
       [DIR],
       {},
       { source: 1 },
+      { source: ['github'], repo: 'acme/plugins' },
       { source: 'settings', name: 'acme', plugins: [] },
       { source: 'npm', package: 'x' },
       { source: 'toString' },
