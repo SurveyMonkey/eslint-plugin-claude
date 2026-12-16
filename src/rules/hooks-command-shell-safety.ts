@@ -102,6 +102,10 @@ function positionAfter(position: Position, word: string): Position {
   if (ASSIGNMENT.test(word)) {
     return 'command'
   }
+  if (position === 'start' && (word === 'for' || word === 'select')) {
+    // A name follows `for` and `select`. A reserved word there is a plain word.
+    return 'argument'
+  }
   if (position === 'start' && RESERVED.includes(word)) {
     return 'start'
   }
@@ -115,7 +119,8 @@ function positionAfter(position: Position, word: string): Position {
  *  - `patterns`: the rest of a pattern list, to its `)`.
  *  - `''`: out of a `case` command, or in the commands of an item.
  *  bash splits no word in the first four. A `;;`, `;&` or `;;&` opens the next pattern list. As
- *  for `inCase` in `src/shell-words.ts`, the state reads the words only, and has no stack. */
+ *  for `inCase` in `src/shell-words.ts`, the state reads the words only. It keeps no stack of
+ *  nested `case` commands. */
 type CasePart = 'subject' | 'in' | 'pattern' | 'patterns' | ''
 
 /** The part of a `case` command after the word `word` at `position`, in the part `part`. The
@@ -139,7 +144,8 @@ interface HereDocument {
   delimiter: string
   /** True when a part of the delimiter word is quoted. Then bash expands nothing in the body. */
   quoted: boolean
-  /** True for `<<-`. bash removes the tabs at the start of each line. */
+  /** True for `<<-`. bash removes the tabs at the start of each line, after it joins a backslash
+   *  and new line pair. */
   strip: boolean
 }
 
@@ -155,7 +161,10 @@ function hereDocumentAt(text: string, i: number): HereDocument {
   let quoted = false
   while (j < text.length && !/[\s;&|()<>]/.test(text.charAt(j))) {
     const char = text.charAt(j)
-    if (char === '\\') {
+    if (char === '$' && /['"]/.test(text.charAt(j + 1))) {
+      // bash removes the `$` of `$'...'` and `$"..."`. The quote that follows it is a quote.
+      j++
+    } else if (char === '\\') {
       // The shell removes a backslash and new line pair. Another backslash quotes the next character.
       const next = text.charAt(j + 1)
       quoted ||= next !== '\n'
@@ -173,6 +182,16 @@ function hereDocumentAt(text: string, i: number): HereDocument {
     }
   }
   return { delimiter, quoted, strip }
+}
+
+/** True when the text `word` before a `<<` opens `$[` or the subscript of an assignment. bash
+ *  reads arithmetic there, so `<<` is a shift. A subscript is an assignment at each position but
+ *  `argument` and `declaration`. There, as in `declare a[1<<2]=1`, bash opens a here-document. */
+function subscriptAt(word: string, position: Position): boolean {
+  return (
+    /\$\[[^\]]*$/.test(word) ||
+    (position !== 'argument' && position !== 'declaration' && /^[A-Za-z_]\w*\[[^\]]*$/.test(word))
+  )
 }
 
 /** The body of the here-document `here` that starts at `start` in `text`: the index of its
@@ -248,9 +267,10 @@ function append(into: string[], from: readonly string[]): void {
  *  expansions. `nesting` is the number of substitutions and backtick pairs that hold `text`.
  *
  *  The scan also skips the word and the patterns of a `case` command (`CasePart`), and the body
- *  of a here-document. bash splits no word in them. With an unquoted delimiter, the scan reads a
- *  body as text in double quotes, so it scans each substitution in it. `body` is true for that
- *  scan. A quoted delimiter stops each expansion, so the scan skips the body.
+ *  of a here-document. bash splits no word in them. It scans each `${ cmd; }` in a `case` word.
+ *  With an unquoted delimiter, the scan reads a body as text in double quotes, but a `"` in it is
+ *  plain text. So it scans each substitution in the body. `body` is true for that scan. A quoted
+ *  delimiter stops each expansion, so the scan skips the body.
  *
  *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
  *  result in the rest of the text counts, also one in quotes:
@@ -327,9 +347,13 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         // The shell removes the pair, so the next word starts after the new line.
         wordStart = i + 1
       }
-    } else if (quote !== '' && char === '$' && /^\{[\s|]/.test(text.slice(i + 1, i + 3))) {
-      // bash 5.3 runs the commands of `${ cmd; }` in double quotes and in the body of a
-      // here-document, and splits a variable in them.
+    } else if (
+      (quote !== '' || casePart !== '') &&
+      char === '$' &&
+      /^\{[\s|]/.test(text.slice(i + 1, i + 3))
+    ) {
+      // bash 5.3 runs the commands of `${ cmd; }` in double quotes, in the body of a
+      // here-document and in a word of a `case` command. It splits a variable in them.
       const end = nesting >= MAX_NESTING ? undefined : closingBrace(text, i + 1)
       // A `closingParen` in the substitution can stop at its limit. Then `closingBrace` gives the
       // length of the text, as for a `}` that is not there.
@@ -383,11 +407,12 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       const redirect = /[&|]/.test(char) && /[<>]/.test(text.charAt(i - 1))
       if (bare && /[\s;&|()]/.test(char) && !redirect) {
         const word = text.slice(wordStart, i)
-        if (word !== '') {
+        if (word !== '' && !test) {
+          // In a `[[ ]]` test, `case` is a plain word.
           casePart = casePartAfter(casePart, position, word)
         }
-        if (char === ';' && /[;&]/.test(text.charAt(i + 1))) {
-          // `;;`, `;&` or `;;&` ends a case item.
+        if (char === ';' && arithmetic === 0 && /[;&]/.test(text.charAt(i + 1))) {
+          // `;;`, `;&` or `;;&` ends a case item. In `for ((;;))`, `;;` is two `;` of arithmetic.
           casePart = 'pattern'
         }
         if (/[;&|\n]/.test(char)) {
@@ -399,9 +424,9 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         wordStart = /[ \t]/.test(char) && REDIRECT_OPERATOR.test(word) ? wordStart : i + 1
       }
       if (casePart.startsWith('pattern') && /[()]/.test(char) && braces === 0) {
-        // A `(` before a pattern is optional. A `)` ends the pattern list, and the commands of
-        // the item follow it. Neither changes a parenthesis level.
-        casePart = char === ')' ? '' : casePart
+        // A `(` before a pattern is optional, and after it `esac` is a pattern. A `)` ends the
+        // pattern list, and the commands of the item follow it. Neither changes a parenthesis level.
+        casePart = char === ')' ? '' : 'patterns'
         position = 'start'
         boundary = true
       } else if (char === '(' && (braces === 0 || /[<>]/.test(text.charAt(i - 1)))) {
@@ -422,7 +447,7 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       } else if (char === ')' && braces === 0) {
         braces = outer.pop() ?? 0
         open -= braces === 0 ? 0 : 1
-        // A command follows a `)` with no `(`.
+        // After a `)` with no `(`, as in `echo a)`, a command follows.
         position = positions.pop() ?? 'start'
         const kind = substitutions.pop() ?? '('
         arithmetic -= kind === '((' ? 1 : 0
@@ -436,15 +461,16 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         arithmetic === 0 &&
         text.charAt(i + 1) === '<' &&
         text.charAt(i - 1) !== '<' &&
-        text.charAt(i + 2) !== '<'
+        text.charAt(i + 2) !== '<' &&
+        !subscriptAt(text.slice(wordStart, i), position)
       ) {
-        // `<<` or `<<-` opens a here-document, and `<<<` opens a here-string. In an arithmetic
-        // command, `<<` is a shift.
+        // `<<` or `<<-` opens a here-document. `<<<` is a here-string, and opens no body. In an
+        // `((` command, in `$[...]` and in the subscript of an assignment, `<<` is a shift.
         pending.push(hereDocumentAt(text, i))
       }
       if (char === '\n' && pending.length > 0) {
         // bash splits no word in a body. With an unquoted delimiter, it runs each substitution
-        // in the body, and splits a variable in it.
+        // in the body, and splits a variable in the substitution.
         for (const here of pending.splice(0)) {
           const { end, next } = hereDocumentBody(text, i + 1, here)
           if (!here.quoted) {

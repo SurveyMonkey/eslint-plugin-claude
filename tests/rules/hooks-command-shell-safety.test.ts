@@ -256,11 +256,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line("case a in a)#c printf '[%s]' $X\n;; esac")).toEqual([])
   })
 
-  // bash 5.3.9 runs each case of the next four tests with X="a b". `p` prints each argument in
-  // brackets, and `set -x` shows the words of a command.
+  // bash 5.3.9 runs each command of the next four tests with X="a b" and Y="c d". `p` prints each
+  // argument in brackets, and `set -x` shows the words of a command. With `p` in place of `echo`
+  // or `printf`, the output shows the split.
   it('is silent for a variable in the body of a here-document (#1329)', () => {
     // bash splits no word in a body. `p <<EOF` with `$X` in the body prints `[]`, and `cat` prints
-    // `a b`. With a quoted delimiter, bash expands nothing: `cat` prints `$(printf "[%s]" $X)`.
+    // `a b`. With a quoted delimiter, bash expands nothing: `cat` prints `$(echo $X)`.
     for (const text of [
       'cat <<EOF\n$X\nEOF',
       'cat << EOF\n$X\nEOF',
@@ -285,7 +286,17 @@ describe(`${name}: an unquoted variable in the command`, () => {
       '(cat <<EOF)\n$X\nEOF',
       // The body goes on to the end of the text. bash warns "delimited by end-of-file".
       'cat <<EOF\n$X',
+      // An empty delimiter: the first empty line ends the body.
       "cat <<''\n$X\n\necho a",
+      // An odd count of backslashes is a pair, so the line joins. bash prints `body \EOF`.
+      'cat <<EOF\nbody \\\\\\\nEOF\n$X\nEOF',
+      // The scan goes on after the delimiter line, so `$X` there is no word of the command.
+      "cat <<'$X'\nbody\n$X\necho a",
+      // bash removes the `$` of `$'EOF'` and `E$'O'F`, and the delimiter is quoted. bash prints
+      // `$X`, then `a`.
+      "cat <<$'EOF'\n$X\nEOF\necho a",
+      "cat <<E$'O'F\n$X\nEOF",
+      'cat <<\tEOF\n$X\nEOF',
       // The command after the body starts a word. After the body, `A=$X; p "$A"` prints `[a b]`.
       'cat <<EOF\nx\nEOF\nA=$X cmd',
       // An arithmetic command ends before the `<<`, so it is a here-document.
@@ -307,21 +318,38 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // An even count of backslashes is no pair, so `EOF` ends the body. bash prints `body \`.
       'cat <<EOF\nbody \\\\\nEOF\necho $X',
       // With an unquoted delimiter, bash runs each substitution in the body, and splits in it.
-      // `cat` prints `[a][b]` for each.
+      // With `p` in each substitution, `cat` prints `[a][b]`.
       "cat <<EOF\n$(printf '%s' $X)\nEOF",
       'cat <<EOF\n`echo $X`\nEOF',
       `cat <<EOF\n\${ echo $X; }\nEOF`,
       'cat <<-EOF\n\t\t$(echo $X)\n\t\tEOF',
       // A backslash and new line pair quotes no part of the delimiter `EOFx`.
       'cat <<EOF\\\nx\n$(echo $X)\nEOFx',
-      // A here-string is no here-document. `cat <<<$X` prints `a b`, and `p` prints `[a][b]`.
+      'cat <<EOF\\\nx\nbody\nEOFx\necho $X',
+      // A backslash and new line pair joins the delimiter line too. bash ends the body at `EO\<nl>F`.
+      'cat <<EOF\nEO\\\nF\necho $X',
+      // An operator ends the delimiter word.
+      'cat <<EOF|cat\nx\nEOF\necho $X',
+      'cat <<EOF>out\nx\nEOF\necho $X',
+      'cat <<EOF&\nx\nEOF\necho $X',
+      'cat <<EOF<in\nx\nEOF\necho $X',
+      // A here-string is no here-document. bash 5.3 splits no here-string, and `cat <<<$X`
+      // prints `a b`. The rule keeps its report (ruling 9 on #1329).
       'cat <<<$X',
       'cat <<<a\necho $X',
       // `<<` in an arithmetic command is a shift, and in an expansion it is text. bash prints
       // `[a][b]` after each, and `set -x` shows `A='a<<b'`.
       '(( n = 1 << 2 ))\necho $X',
       `A=\${x:-a<<b}\necho $X`,
-      // bash refuses this: "unexpected EOF". The scan reads on.
+      // In `$[...]` and in the subscript of an assignment, `<<` is a shift. `p $[1<<2]` prints
+      // `[4]`, and `B=1 a[1<<2]=7` sets `a[4]`.
+      'echo $[1<<2]\necho $X',
+      'a[1<<2]=5\necho $X',
+      'B=1 a[1<<2]=5\necho $X',
+      // `;;` in `for ((;;))` ends no case item. bash prints `a b` for the body, then `[a][b]`.
+      'for ((;;)); do break; done\ncat <<EOF\nx\nEOF\necho $X',
+      // bash refuses this: "unexpected EOF". This guards the scan of an open quote. The rule
+      // still reports `$X` before the `<<`.
       "echo $X; cat <<'EOF",
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
@@ -348,15 +376,19 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `case \${| REPLY=x; } in y) ;; esac`,
       // A `)` in an expansion ends no pattern. The pattern `${x:-a) $Y}` matches `"a) c d"`.
       `case y in \${x:-a) $Y}) :;; esac`,
-      // A case pattern ends at `)`, and a reserved word opens command position.
+      // A `)` ends the pattern list. The next word is in command position, so `A=$X` is an
+      // assignment.
       'case a in a) A=$X cmd;; esac',
+      // After `(`, `esac` is a pattern. `case "a b" in (esac|$X) echo m;; esac` prints `m`.
+      'case y in (esac|$X) :;; esac',
+      'case y in (esac) :;; $X) :;; esac',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
     }
   })
 
   it('reports a variable in a case item body, after the case, and in a substitution (#1329)', () => {
-    // `set -x` shows `p a b` for each, and `++ p a b` in each substitution.
+    // With `p` for `echo`, `set -x` shows `p a b` for each, and `++ p a b` in each substitution.
     for (const text of [
       'case a in a) echo $X;; esac',
       'case a in a)\necho $X;; esac',
@@ -375,11 +407,20 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'case case in x|case) echo $X;; esac',
       // `case` is a reserved word only in command position. bash prints `[case][a][b][in]`.
       'echo case $X in',
+      // A name follows `for` and `select`, and in a test `case` is a plain word. For each, bash
+      // prints `[a][b]`.
+      'for case in a; do echo $X; done',
+      'select case in a; do echo $X; done',
+      '[[ case == x ]] || echo $X',
+      // bash 5.3 runs the commands of `${ cmd; }` in a case word, and splits `$X` in them.
+      `case \${ echo $X; } in a) :;; esac`,
+      `case y in \${ echo $X; }) :;; esac`,
       // The `)` of a pattern ends no process substitution. bash prints `[/dev/fd/63#a][b]`.
       "printf '[%s]' <(case a in a) :;; esac)#$X",
       "printf '[%s]' <(case y in x|esac) :;; esac)#$X",
       "printf '[%s]' <(case y in (a) :;; esac)#$X",
-      // A `)` out of a case pattern and with no `(`. bash refuses it: "unexpected token `)'".
+      // A `)` out of a case pattern and with no `(`. bash refuses it: "unexpected token `)'". This
+      // guards the scan of a `)` with no level.
       'echo a) $X',
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
