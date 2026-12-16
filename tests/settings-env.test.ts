@@ -9,9 +9,12 @@ import {
   envFirstVersion,
   envIgnoredIn,
   envValueForm,
+  FEATURE_FLAG_NEEDING_VARS,
+  FEATURE_FLAG_OFF_VARS,
   IGNORED_IN_EVERY_FILE,
   IGNORED_IN_PROJECT_FILES,
   removedEnvVarSince,
+  turnsFetchingOff,
 } from '../src/data/settings-env.ts'
 import { NO_EFFECT_KEYS } from '../src/data/settings-keys.ts'
 
@@ -327,6 +330,69 @@ describe('the first versions of the variables, against the env vars reference', 
     for (const name of ['BASH_DEFAULT_TIMEOUT_MS', 'BASH_MAX_TIMEOUT_MS', 'MCP_DISCOVERY_CACHE']) {
       expect(envFirstVersion(name), name).toBeUndefined()
       expect(VARIABLES, name).toMatch(new RegExp(`\\| \`${name}\` \\|.*requires Claude Code v`))
+    }
+  })
+})
+
+describe('the feature-flag lists, against the env vars reference', () => {
+  const section = snapshotText('env-vars', 'features-that-need-feature-flag-fetching')
+  const row = (name: string) =>
+    VARIABLES.split('\n').find((line) => line.startsWith(`| \`${name}\` |`)) ?? ''
+
+  it('names the variables of the off list in the bullet of the section, and the old name in a row', () => {
+    const bullet = section.split('\n').find((line) => line.includes('each variable'))
+    const named = [...(bullet ?? '').matchAll(/`([A-Z_]+)`/g)].map(([, name]) => name)
+    expect([...FEATURE_FLAG_OFF_VARS.keys()].sort()).toEqual(
+      [...named, 'DISABLE_GROWTHBOOK'].sort(),
+    )
+    expect(row('DISABLE_GROWTHBOOK')).toContain('turn off [feature-flag fetching]')
+  })
+
+  it('gives each variable of the needing list a row that requires fetching', () => {
+    expect(FEATURE_FLAG_NEEDING_VARS.length).toBeGreaterThan(0)
+    for (const name of FEATURE_FLAG_NEEDING_VARS) {
+      expect(row(name), name).toContain('Requires [feature-flag fetching]')
+      expect(row(name), name).toContain('Set to `1`')
+    }
+  })
+
+  it('lists each variable that a row calls any non-empty value, and no other', () => {
+    const nonEmpty = [...FEATURE_FLAG_OFF_VARS]
+      .filter(([, form]) => form === 'non-empty')
+      .map(([name]) => name)
+    for (const name of FEATURE_FLAG_OFF_VARS.keys()) {
+      expect(row(name).includes('Set to any non-empty value'), name).toBe(nonEmpty.includes(name))
+    }
+    expect(nonEmpty).toHaveLength(2)
+  })
+
+  it('keeps the `0` and `false` value of the non-empty rows, and the Boolean row of DO_NOT_TRACK', () => {
+    expect(row('DISABLE_TELEMETRY')).toContain('Setting it to `0` or `false` still opts out')
+    expect(row('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC')).toContain(
+      'Setting it to `0` or `false` still disables',
+    )
+    expect(row('DO_NOT_TRACK')).toContain('standard boolean, so `0` leaves telemetry on')
+    expect(row('CLAUDE_CODE_DISABLE_FEATURE_FLAGS')).toContain('Set to `1` to turn off')
+    expect(row('DISABLE_GROWTHBOOK')).toContain('Set to `1` to turn off')
+  })
+
+  it('turns fetching off at the values of each form', () => {
+    for (const name of ['DISABLE_TELEMETRY', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC']) {
+      expect(turnsFetchingOff(name, '0'), name).toBe(true)
+      expect(turnsFetchingOff(name, 'false'), name).toBe(true)
+      expect(turnsFetchingOff(name, ' '), name).toBe(true)
+      expect(turnsFetchingOff(name, ''), name).toBe(false)
+    }
+    for (const name of [
+      'CLAUDE_CODE_DISABLE_FEATURE_FLAGS',
+      'DISABLE_GROWTHBOOK',
+      'DO_NOT_TRACK',
+    ]) {
+      expect(turnsFetchingOff(name, 'TRUE'), name).toBe(true)
+      expect(turnsFetchingOff(name, '1'), name).toBe(true)
+      expect(turnsFetchingOff(name, '0'), name).toBe(false)
+      expect(turnsFetchingOff(name, 'false'), name).toBe(false)
+      expect(turnsFetchingOff(name, ''), name).toBe(false)
     }
   })
 })

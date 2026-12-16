@@ -23,14 +23,14 @@ with fixtures that show it reports and stays silent when it must. Its ID in a co
 
 ## Summary
 
-- **459 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
-  and not-built rows. 342 rules go in `recommended`: 204 at `error` and 138 at
+- **460 candidate rules** in 9 groups. Each count in this Summary leaves out the dropped, merged
+  and not-built rows. 343 rules go in `recommended`: 204 at `error` and 139 at
   `warn`. 117 rules ship `off`, and `strict` turns them on at `warn`.
-- **Silent failure is the largest category.** 143 rules have the category `no-op`. The file loads,
+- **Silent failure is the largest category.** 144 rules have the category `no-op`. The file loads,
   but Claude Code ignores a key, a hook or a whole file with no error. 77 more rules catch a
   file that fails to load. A lint rule is the only feedback for most of these.
 - **`claude plugin validate` covers little of this.** 16 rules are `partial`: validate reports
-  some of their cases. The other 443 it does not report at all. Validate runs only on plugin and
+  some of their cases. The other 444 it does not report at all. Validate runs only on plugin and
   marketplace directories. It does not read `.claude/` in a project, settings, `.mcp.json`,
   `.lsp.json` or CLAUDE.md.
 - **Every rule cites the docs.** Each row links to the page and heading that source it.
@@ -120,7 +120,7 @@ It is in the Subagents and output styles group.
 | Category | `meta.type` | Meaning | Rules |
 |----------|-------------|---------|-------|
 | `load` | `problem` | The file or component fails to load, or Claude Code shows an error. | 77 |
-| `no-op` | `problem` | The config loads, but Claude Code ignores it with no error. | 143 |
+| `no-op` | `problem` | The config loads, but Claude Code ignores it with no error. | 144 |
 | `security` | `problem` | Committed config that grants access, runs a command or leaks a secret. | 46 |
 | `consistency` | `problem` | Two files or entries disagree, collide or shadow each other. | 32 |
 | `portability` | `problem` | The config fails on one OS, one version range or with one other setting. | 41 |
@@ -138,7 +138,7 @@ A `limit` rule with a number takes it as an optional rule option, with the docs 
   [Claude Code docs](https://code.claude.com/docs), for any team. A rule goes here only when the
   Claude Code docs are its source.
 - `strict` extends `recommended`, then turns on at `warn` each rule that is still off. So every
-  one of the 459 rules is on. A rule keeps its `recommended` severity where one is set. Use
+  one of the 460 rules is on. A rule keeps its `recommended` severity where one is set. Use
   `strict` to test the full set, not as a CI gate.
 
 A rule outside `recommended` ships `off`, and only `strict` turns it on. The Preset column in
@@ -174,12 +174,12 @@ A few rules differ from the table on purpose. Each one says why in its group's n
 | Plugin manifest and layout | 24 | 18 | 9 | 51 |
 | Marketplace manifest | 25 | 13 | 3 | 41 |
 | CLAUDE.md, rules and memory | 12 | 11 | 16 | 39 |
-| Settings | 18 | 19 | 15 | 52 |
+| Settings | 18 | 20 | 15 | 53 |
 | Permissions and sandbox | 38 | 20 | 22 | 80 |
 | MCP and LSP servers | 34 | 11 | 11 | 56 |
-| **Total** | **204** | **138** | **117** | **459** |
+| **Total** | **204** | **139** | **117** | **460** |
 
-By severity, 204 rules are `error` and 255 are `warn`: the 138 `recommended` `warn` rules and
+By severity, 204 rules are `error` and 256 are `warn`: the 139 `recommended` `warn` rules and
 the 117 `off` rules that `strict` turns on at `warn`.
 
 The `Validate` column in each table says whether `claude plugin validate` already reports part
@@ -691,7 +691,7 @@ Rules for instruction files: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`
 
 ### Settings
 
-Covers `.claude/settings.json`, `.claude/settings.local.json`, committed `managed-settings.json` and `managed-settings.d/*.json`, files passed to `--settings`, the `env` block, model and output-style selection keys, and statusline config; a repository `keybindings.json` is left to `settings-global-only-file`: 52 rules: 18 error and 19 warn in `recommended`, and 15 `off`. The ten `keybindings-` rows and two other rows are dropped (round 12) and are not counted. Keys owned by the permissions, sandbox, hooks, MCP, marketplace, and memory groups are checked there, except for scope (`settings-key-scope`) and unknown-key detection (`settings-schema`).
+Covers `.claude/settings.json`, `.claude/settings.local.json`, committed `managed-settings.json` and `managed-settings.d/*.json`, files passed to `--settings`, the `env` block, model and output-style selection keys, and statusline config; a repository `keybindings.json` is left to `settings-global-only-file`: 53 rules: 18 error and 20 warn in `recommended`, and 15 `off`. The ten `keybindings-` rows and two other rows are dropped (round 12) and are not counted. Keys owned by the permissions, sandbox, hooks, MCP, marketplace, and memory groups are checked there, except for scope (`settings-key-scope`) and unknown-key detection (`settings-schema`).
 
 | Rule | Checks | Preset | Severity | Category | Validate | Docs |
 |------|--------|--------|----------|----------|----------|------|
@@ -731,6 +731,7 @@ Covers `.claude/settings.json`, `.claude/settings.local.json`, committed `manage
 | `settings-env-secret-heuristic` | (heuristic) Shared `.claude/settings.json` `env` has a variable whose name ends in `_KEY`, `_TOKEN`, `_SECRET` or `_PASSWORD` (any letter case) with a non-empty value, or whose value has the shape of a credential: `sk-ant-`, a GitHub token, an AWS access key ID, a Slack token, or `Bearer` and a token. The settings reference says that `env` values are plain text and reach every subprocess. One report for each variable, on the variable name, and the message never holds the value. Files: `.claude/settings.json` only. No option. Not checked: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_CUSTOM_HEADERS`, which `settings-env-credential` owns; `CLAUDE_CODE_CLIENT_KEY` and `OTEL_EXPORTER_OTLP_*_CLIENT_KEY`, which hold a path (the name test only); an empty value; a value that is not a string; `.claude/settings.local.json`; managed files; `MCP_CLIENT_SECRET`, which `mcp-env-client-secret` owns. | off | warn | security | – | [^settings-reference-how-env-values-interact-with-your-shell] |
 | `settings-env-routing` | Shared `.claude/settings.json` `env` sets a variable that sends the traffic of every user elsewhere or sets its TLS certificates: `HTTP_PROXY`, `HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS`, `CLAUDE_CODE_CLIENT_CERT`, `CLAUDE_CODE_CLIENT_KEY`; `ANTHROPIC_BASE_URL` with a host other than `api.anthropic.com`; `CLAUDE_CODE_USE_{BEDROCK,MANTLE,VERTEX,FOUNDRY,ANTHROPIC_AWS,ANTHROPIC_GOOGLE_CLOUD}` with an on value (`1`, `true`, `yes`, `on`, with any letter case). A provider variable or a non-default base URL bypasses server-managed settings. Files: `.claude/settings.json` only. One report for each variable, on the variable name. No option. Not checked: `OTEL_EXPORTER_OTLP_ENDPOINT`, which Claude Code ignores in a project file, so `settings-env-ignored-var` reports it; a blank value; a value that is not a string; `.claude/settings.local.json`; a managed file. | recommended | warn | security | – | [^server-managed-settings-environment-variables-and-the-approval-dialog] [^server-managed-settings-security-considerations] [^server-managed-settings-fetch-and-caching-behavior] [^env-vars-variables] |
 | `settings-env-prompt-caching-off` | Shared `.claude/settings.json` `env` sets `DISABLE_PROMPT_CACHING`, `DISABLE_PROMPT_CACHING_FABLE`, `DISABLE_PROMPT_CACHING_HAIKU`, `DISABLE_PROMPT_CACHING_OPUS` or `DISABLE_PROMPT_CACHING_SONNET` to an on value (`1`, `true`, `yes`, `on`, with any letter case), which raises cost and latency for everyone. Files: `.claude/settings.json` only. One report for each variable, on the variable name. No option. Not checked: an off or blank value; a value that is not a string; `.claude/settings.local.json`; a managed file, which the prompt caching page names for a policy across an organization. | recommended | warn | practice | – | [^prompt-caching-disable-prompt-caching] [^env-vars-variables] |
+| `settings-env-needs-feature-flags` | One `env` block sets `CCR_FORCE_BUNDLE` to an on value (`1`, `true`, `yes`, `on`) and sets a variable that turns feature-flag fetching off, with a value that turns it off. The row of `CCR_FORCE_BUNDLE` says it requires fetching. Each off variable follows its own row: `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, `DISABLE_GROWTHBOOK` and `DO_NOT_TRACK` are Boolean (on at `1`, `true`, `yes`, `on`; `0` leaves them off), and `DISABLE_TELEMETRY` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turn fetching off at any non-empty value, `0` too. One report on `CCR_FORCE_BUNDLE`, which names the first off variable. The rule reads one file at a time. Files: the two project files, `managed-settings.json` and `managed-settings.d/*.json`. Not checked: an off variable in another file or in the shell; a value that is not a string; a third-party provider, a gateway session or the VS Code telemetry setting; a hidden drop-in. `claude plugin validate` 2.1.348 gave no report for a plugin that holds this pair in `settings.json` and in `.claude/settings.json` (2026-12-15). | recommended | warn | no-op | – | [^env-vars-variables] [^env-vars-features-that-need-feature-flag-fetching] |
 | `settings-env-context-cost` | (heuristic) Shared `.claude/settings.json` `env` sets the debug override `FORCE_PROMPT_CACHING_5M` to an on value (`1`, `true`, `yes`, `on`), or `ENABLE_TOOL_SEARCH` to a false value (`false`, `0`, `no`, `off`), which loads every MCP tool definition upfront. One report for each variable, on the variable name. Files: `.claude/settings.json` only. No threshold option: the rule compares no number. Not checked: the variables that turn prompt caching off, which `settings-env-prompt-caching-off` owns; a value that is not a string; the local file and the managed files. | off | warn | limit | – | [^prompt-caching-choose-the-ttl-yourself] [^prompt-caching-connecting-or-removing-an-mcp-server] |
 | `settings-env-auto-mode-model` | `env.CLAUDE_CODE_AUTO_MODE_MODEL` (Claude Code v2.1.302 or later) is a full model ID, not an alias of the "Model aliases" table or `default` (`opus`, `sonnet`, `haiku`, `fable`, `best`, `opusplan`, `default`, and the `[1m]` spellings), and is not a model that the classifier ignores: Claude Opus 5, Sonnet 5.5 or Opus 5.5, where the default classifier model reviews [^permission-modes-when-your-model-doesnt-review]. The list is in `src/data/auto-mode-model.ts`, checked on Claude Code 2.1.310. The rule reads the family and the version of an ID, so a dated ID, an ID with `[1m]` and a provider ID that embeds an ignored model report. A dot can separate the minor version, as in `anthropic/claude-sonnet-5.5`. It is a gateway form, and no Claude Code docs page shows it. The docs say that the full IDs of a cloud provider work, so the rule accepts any other value as text. One report on the value. Files: the project files and the managed files; a hidden drop-in gets no report. No option: a client before v2.1.302 ignores the variable, and the fault is the same on each client that reads it. Not checked: a value that is not a string, which `settings-env-value-format` owns; the `availableModels` policy exclusion, which the rule does not compare, and which a managed source out of the repository can also set; a classifier model that Anthropic configured, a provider that cannot serve the model and the server-side review, which are run-time state; the user file `~/.claude/settings.json`, which is out of the repository. Validate `–`: `claude plugin validate` 2.1.310 passes a plugin whose `settings.json` sets the variable to `claude-opus-5` and whose `.claude/settings.json` sets `sonnet`, and names neither file. `off`, not `recommended`: see the Settings notes. | off | warn | no-op | – | [^permission-modes-choose-the-classifier-model] [^permission-modes-when-your-model-doesnt-review] [^env-vars-variables] [^model-config-model-aliases] |
 | `settings-env-numeric-spelling` | Numeric `env` value in scientific or digit-separator form (`1e6`, `64_000`); versions before v2.1.211 misparse it. Fails only on older clients, so the rule has the option `minVersion` and reports nothing when it is unset; it reports when `minVersion` is below 2.1.211. No report for a variable that needs v2.1.211 or later (list in `src/data/settings-env.ts`): an older client ignores it. The rule reads the shape of the value, not the variable name, because the docs name no list of numeric variables. A variable that has a form in `settings-env-value-format` and rejects the value is left to that rule (one report). No report for a credential variable. | recommended | warn | portability | – | [^env-vars-variables] |
@@ -1120,6 +1121,7 @@ Other names a rule may contain:
 [^plugins-components-commands]: [Add components to a plugin: Commands](https://code.claude.com/docs/en/plugins/components#commands)
 [^glossary-deprecated-and-renamed-terms]: [Glossary: Deprecated and renamed terms](https://code.claude.com/docs/en/glossary#deprecated-and-renamed-terms)
 [^env-vars-variables]: [Environment variables: Variables](https://code.claude.com/docs/en/env-vars#variables)
+[^env-vars-features-that-need-feature-flag-fetching]: [Environment variables: Features that need feature-flag fetching](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching)
 [^env-vars-what-the-subprocess-environment-scrub-removes]: [Environment variables: What the subprocess environment scrub removes](https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes)
 [^settings-reference-defaultshell]: [All settings: defaultShell](https://code.claude.com/docs/en/settings-reference#defaultshell)
 [^skills-skill-content-lifecycle]: [Extend Claude with skills: Skill content lifecycle](https://code.claude.com/docs/en/skills#skill-content-lifecycle)
