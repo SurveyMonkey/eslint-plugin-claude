@@ -28,6 +28,7 @@ const NO_PROMPT_EVENTS = [
   'ElicitationResult',
   'FileChanged',
   'InstructionsLoaded',
+  'Interrupt',
   'MessageDisplay',
   'Notification',
   'PostCompact',

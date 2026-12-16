@@ -36,12 +36,13 @@ the same files as [`hooks-config-schema`](hooks-config-schema.md). It skips a ha
 | `continueOnBlock`      | The event is `PostToolUseFailure` or `TaskCreated`                                                                   | The reason goes to Claude as a tool error and the turn continues, "regardless of `continueOnBlock`".[^response]                                         |
 | `shell`                | The handler sets `args`                                                                                              | The field is "ignored when `args` is set".[^command]                                                                                                    |
 | `once: true`           | The file is a settings file or agent frontmatter                                                                     | The field is "only honored for hooks declared in skill frontmatter".[^common]                                                                           |
-| `timeout`              | A command hook sets `async: true` and no `asyncRewake: true`                                                         | Claude Code "doesn't enforce it on a command hook you run with `async: true`". It still enforces `timeout` with `asyncRewake`.[^common][^async]         |
+| `async`, `asyncRewake` | The event is `Interrupt`, and a command hook sets the field to `true`                                                | The field is "Ignored on `Interrupt`". This message takes the place of the `timeout` and `onFailure` reports there.[^command][^interrupt]               |
+| `timeout`              | A command hook sets `async: true` and no `asyncRewake: true`, and the event is not `Interrupt`                       | Claude Code "doesn't enforce it on a command hook you run with `async: true`". It still enforces `timeout` with `asyncRewake`.[^common][^async]         |
 | `timeout`              | The event is `SessionEnd`, and the value is over 60 (the default of `sessionEndMax`)                                 | The budget rises to match the highest `timeout`, "up to 60 seconds".[^sessionend]                                                                       |
 | `timeout`              | The event is `SessionEnd` in a plugin `hooks.json`, and the value is over 1.5 (the default of `sessionEndPluginMax`) | "Timeouts set on plugin-provided hooks don't raise the budget."[^sessionend]                                                                            |
 | `onFailure`            | The handler is not a `command`, `http` or `mcp_tool` hook                                                            | The field is for a `command`, `http` or `mcp_tool` hook.[^onfailure]                                                                                    |
 | `onFailure`            | The event is `Stop`, `SubagentStop`, `TaskCompleted` or `TeammateIdle`                                               | Exit code 2 on these events sends Claude back to work, so the field "has no effect".[^onfailure]                                                        |
-| `onFailure`            | A command hook sets `async` or `asyncRewake` to `true`                                                               | The field has no effect on a background command hook.[^onfailure]                                                                                       |
+| `onFailure`            | A command hook sets `async` or `asyncRewake` to `true`, and the event is not `Interrupt`                             | The field has no effect on a background command hook.[^onfailure]                                                                                       |
 
 ### Notes on the checks
 
@@ -122,6 +123,7 @@ does not say that Claude Code ignores the field.
 [^common]: [Hooks reference: Common fields](https://code.claude.com/docs/en/hooks#common-fields)
 [^command]: [Hooks reference: Command hook fields](https://code.claude.com/docs/en/hooks#command-hook-fields)
 [^async]: [Hooks reference: Configure an async hook](https://code.claude.com/docs/en/hooks#configure-an-async-hook)
+[^interrupt]: [Hooks reference: Interrupt](https://code.claude.com/docs/en/hooks#interrupt)
 [^agent]: [Hooks reference: Agent hook configuration](https://code.claude.com/docs/en/hooks#agent-hook-configuration)
 [^response]: [Hooks reference: Response schema](https://code.claude.com/docs/en/hooks#response-schema)
 [^sessionend]: [Hooks reference: SessionEnd input](https://code.claude.com/docs/en/hooks#sessionend-input)

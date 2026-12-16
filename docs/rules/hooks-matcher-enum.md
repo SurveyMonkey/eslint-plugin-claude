@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, for the eleven events with a fixed set of matcher values.
+description: The ESLint rule claude/hooks-matcher-enum, which reports a matcher value that a hook event never sends, such as a SessionStart matcher of begin or a PreCompact matcher of now, for the twelve events with a fixed set of matcher values.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [10]
@@ -24,7 +24,7 @@ generated:
 
 ## Rule details
 
-Eleven events match on a fixed set of values.[^patterns] A hook with a matcher value outside the set never
+Twelve events match on a fixed set of values.[^patterns] A hook with a matcher value outside the set never
 runs. The rule reports at the `matcher` value, once for each value that is not in the set.
 
 | Event                       | Values                                                                                                                                                                                                                                                                                                                        |
@@ -39,8 +39,9 @@ runs. The rule reports at the `matcher` value, once for each value that is not i
 | `StopFailure`               | `rate_limit`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, `unknown`                                                                                                            |
 | `InstructionsLoaded`        | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact`                                                                                                                                                                                                                                                  |
 | `PreSkillShellCommand`      | `Bash`, `PowerShell`                                                                                                                                                                                                                                                                                                          |
+| `Interrupt`                 | `user`, `session`, `system`                                                                                                                                                                                                                                                                                                   |
 
-The rule reads a matcher that holds exact-match characters only. These are letters, digits, `_`, `-`,
+The matcher of `Interrupt` selects the interrupt source.[^interrupt] The rule reads a matcher that holds exact-match characters only. These are letters, digits, `_`, `-`,
 spaces, `,` and `|`.[^patterns] It splits the matcher at `|` and `,`, and checks each value. For `StopFailure`
 the exact set is narrower: letters, digits, `_` and `|`, and only `|` separates.[^patterns] The rule makes no
 report in these cases:
@@ -92,3 +93,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^patterns]: [Hooks reference: Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns)
 [^sessionend]: [Hooks reference: SessionEnd](https://code.claude.com/docs/en/hooks#sessionend)
+[^interrupt]: [Hooks reference: Interrupt](https://code.claude.com/docs/en/hooks#interrupt)

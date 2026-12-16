@@ -32,9 +32,9 @@ error.[^lifecycle][^never] The names are case-sensitive.
 The rule reads the `hooks` key at the top level of each file. When a file has two `hooks` keys,
 the rule reads the last one, as `JSON.parse` does. In `plugin.json`, `hooks` can be an object, a
 path, or an array of paths and objects.[^manifest] The rule reads each object, and ignores each
-path. It checks each key against the 34 events in the hooks reference, as of Claude Code
-2.1.332. The list is in `src/data/hook-events.ts`. `PreSkillShellCommand` requires v2.1.332 or
-later.[^preskill]
+path. It checks each key against the 35 events in the hooks reference, as of Claude Code
+2.1.335. The list is in `src/data/hook-events.ts`. `PreSkillShellCommand` requires v2.1.332 or
+later.[^preskill] `Interrupt` requires v2.1.335 or later.[^interrupt]
 
 The rule also reads the `hooks` field in the frontmatter of a skill (`SKILL.md`) and of a project
 subagent.[^frontmatter] These use the same event names. It reads the managed settings files too: `managed-settings.json` and each
@@ -107,3 +107,4 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^manifest]: [Plugin manifest reference: hooks](https://code.claude.com/docs/en/plugins/manifest-reference#hooks)
 [^frontmatter]: [Hooks reference: Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents)
 [^preskill]: [Hooks reference: PreSkillShellCommand](https://code.claude.com/docs/en/hooks#preskillshellcommand)
+[^interrupt]: [Hooks reference: Interrupt](https://code.claude.com/docs/en/hooks#interrupt)
