@@ -41,10 +41,11 @@ one list.[^merge] So the rule reads the sibling files:
 - A sibling with at least one entry makes the list not empty, so the rule makes no report.
 - A sibling with an empty list, no list, or a list that is not an array adds no entry.
 - A sibling that the rule cannot read can hold entries, so the rule makes no report.
-- `allowManagedMcpServersOnly: true` in the file, or in any sibling, makes no report. The pair
-  with an empty list is the documented way to block the servers that users add to Claude
-  Desktop.[^disable] A `false` in one file does not undo a `true` in another, so the rule does not
-  model the order.
+- `allowManagedMcpServersOnly: true` in the file, or in any sibling, makes no report. The docs
+  name the pair with an empty list as the way to block the servers that users add to Claude
+  Desktop in local Code tab sessions.[^disable] A later file replaces a single value,[^merge] so a
+  later `false` turns the lock off. The rule does not model the order, so it makes no report when
+  any file holds `true`.
 - Project and user settings add entries to the same list when Claude Code runs, unless
   `allowManagedMcpServersOnly` is `true`. The rule does not read them, so the empty list may not
   block every server.

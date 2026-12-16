@@ -87,6 +87,18 @@ it('stays silent when a sibling file sets allowManagedMcpServersOnly to true', (
     run(allow(), dropIn, { [managed]: JSON.stringify({ allowManagedMcpServersOnly: false }) }),
   ).toEqual(['empty'])
 })
+it('reports when a sibling sets allowManagedMcpServersOnly to a value that is not true', () => {
+  for (const only of [false, 'true', null, 1]) {
+    const files = { [managed]: JSON.stringify({ allowManagedMcpServersOnly: only }) }
+    expect(run(allow(), dropIn, files)).toEqual(['empty'])
+  }
+})
+it('reads the last of two allowManagedMcpServersOnly keys in the file', () => {
+  const dup = (first: boolean, last: boolean) =>
+    `{"allowedMcpServers": [], "allowManagedMcpServersOnly": ${first}, "allowManagedMcpServersOnly": ${last}}`
+  expect(run(dup(true, false))).toEqual(['empty'])
+  expect(run(dup(false, true))).toEqual([])
+})
 it('stays silent when a sibling cannot be read, as it can hold entries', () => {
   expect(run(allow(), dropIn, { [managed]: '{ not json' })).toEqual([])
   expect(run(allow(), dropIn, { [managed]: '[1]' })).toEqual([])
