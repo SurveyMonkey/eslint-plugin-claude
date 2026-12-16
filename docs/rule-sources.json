@@ -5422,6 +5422,16 @@
   ],
   "sandbox-credentials-recommended": [
     {
+      "url": "https://code.claude.com/docs/en/sandbox-reference",
+      "heading": "Credentials hidden by default",
+      "hash": "ff21c0da1bf5f4467b2ab7f92b6093325604fb0af3d1358f761b5fb424d8b466"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.credentials.preset",
+      "hash": "28f95ca2b9dd2a1b3beb358ce4fe46e6a2dd17970a31db6511b74e92b98efa31"
+    },
+    {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.filesystem.denyRead",
       "hash": "b398d77a126fa6318ec4be31e1c4c31930820e3ebe667ec24cd7a283cc6aab96"
@@ -5437,19 +5447,9 @@
       "hash": "891f624bfa32407067ababc5b77c9fe5d5902d466d80073483ad8155ee26844c"
     },
     {
-      "url": "https://code.claude.com/docs/en/sandbox-admin-config",
-      "heading": "Deploy a Bash sandboxing policy",
-      "hash": "eb3c95e93f48dc9643858c9dab23e59fe8aaca4f55872595f258af69c23b6a31"
-    },
-    {
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "Sandbox path prefixes",
       "hash": "93ad8d5ccb6905df52b143344b7788f31743d4018cc9a51d8f27171995727875"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/sandbox-setup",
-      "heading": "Deny access to your credentials",
-      "hash": "603ade6ac03207d673e25e10b6352ddf8dda897725b7931a38314eb37a5819c4"
     },
     {
       "url": "https://code.claude.com/docs/en/sandbox-reference",
@@ -5729,6 +5729,21 @@
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "sandbox.credentials.envVars",
       "hash": "b8419d1056fc313e3153e73e7bf20e53c3e6a1c815903cfc811056310f6e29bc"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sandbox-reference",
+      "heading": "Credentials hidden by default",
+      "hash": "ff21c0da1bf5f4467b2ab7f92b6093325604fb0af3d1358f761b5fb424d8b466"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sandbox.filesystem.allowRead",
+      "hash": "1bab9fa7942bd97b861aca0f688f98405387fb370a2903f45ab82f3d6babdf5e"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "Sandbox path prefixes",
+      "hash": "93ad8d5ccb6905df52b143344b7788f31743d4018cc9a51d8f27171995727875"
     }
   ],
   "sandbox-settings-without-enabled": [

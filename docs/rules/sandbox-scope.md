@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/sandbox-scope, which reports a mode mask entry in sandbox.credentials.files or envVars in a project or local settings file, because Claude Code drops those entries from the two files.
+description: The ESLint rule claude/sandbox-scope, which reports a mode mask entry in sandbox.credentials.files or envVars, and an allowRead entry for a credential location hidden by default, in a project or local settings file, because Claude Code drops or ignores those entries in the two files.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [15]
@@ -12,7 +12,7 @@ generated:
 
 # claude/sandbox-scope
 
-📝 Do not put a credentials mask entry in a project or local settings file.
+📝 Do not put a mask entry or a hidden-credential allowRead entry in a project or local settings file.
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
@@ -32,13 +32,33 @@ The rule reports the value `"mask"` of `mode` for each entry of `sandbox.credent
 the two project files. The message names the list and tells the author to move the entry to user or managed settings. A
 managed file keeps the entry, so the rule does not read it.
 
+### Hidden credential locations
+
+From Claude Code v2.1.341, the sandbox hides some credential locations from sandboxed commands by default.[^hidden] An
+`allowRead` entry can open one again. In a project or local file, Claude Code ignores an entry for a hidden location or for a
+path inside one.[^allowread] The rule reports each such string entry of `sandbox.filesystem.allowRead`, with the message ID
+`hiddenRead`.
+
+The hidden locations are `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`,
+`~/.terraform.d/credentials.tfrc.json`, `~/.terraformrc` and `~/.gnupg`.[^hidden] The docs do not give the paths of the
+sign-in token files of Claude Code, so the rule does not check them.
+
+- The sandbox does not hide `known_hosts`, `allowed_signers` and `*.pub` files in `~/.ssh`. An entry for one of these, directly
+  in `~/.ssh`, gets no report. `~/.ssh/*.pub` also gets no report.
+- The rule reads `/Users/<name>`, `/home/<name>`, `/root` and `//` as the home directory forms of the sandbox path
+  prefixes.[^prefixes]
+- A path with no prefix, or with `./`, is relative to the project, so it names no hidden location.[^prefixes]
+- A path above a location, such as `~` or `~/.config`, gets no report.
+
+The rule does not read the version. A Claude Code before v2.1.341 hides no location, so such an entry has no effect there too.
+
 ### One report for one fault
 
 The scope of a key is for [`settings-key-scope`](settings-key-scope.md). It reports each key that the settings index limits to
 managed settings (`sandbox.bwrapPath`, `socatPath`, `filesystem.allowManagedReadPathsOnly`, `network.allowManagedDomainsOnly`)
 or to user and managed settings (`allowAppleEvents`, `allowNestedUserNamespaces`, `ripgrep`, `filesystem.disabled`, `network.strictAllowlist`,
-`network.tlsTerminate`, `credentials.allowPlaintextInject`, `awsPairs` and `sigv4`). This rule reads the value of `mode`, which
-that rule cannot see. So no line gets two reports.
+`network.tlsTerminate`, `credentials.allowPlaintextInject`, `awsPairs`, `preset` and `sigv4`). This rule reads the value of
+`mode` and the entries of `allowRead`, which that rule cannot see. So no line gets two reports.
 
 The rule is silent in these cases:
 
@@ -71,6 +91,18 @@ Pass, in `.claude/settings.json`:
 }
 ```
 
+Fail, in `.claude/settings.json`:
+
+```json
+{ "sandbox": { "filesystem": { "allowRead": ["~/.aws"] } } }
+```
+
+Pass, in `.claude/settings.json`:
+
+```json
+{ "sandbox": { "filesystem": { "allowRead": ["./build", "~/.ssh/known_hosts"] } } }
+```
+
 ## Usage
 
 Put the rule in `rules`, in the config block that extends `claude/recommended`. See
@@ -85,3 +117,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 [^credentials]: [All settings: sandbox.credentials](https://code.claude.com/docs/en/settings-reference#sandbox-credentials)
 [^files]: [All settings: sandbox.credentials.files](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files)
 [^envvars]: [All settings: sandbox.credentials.envVars](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-envvars)
+[^hidden]: [Bash sandboxing reference: Credentials hidden by default](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)
+[^allowread]: [All settings: sandbox.filesystem.allowRead](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread)
+[^prefixes]: [All settings: Sandbox path prefixes](https://code.claude.com/docs/en/settings-reference#sandbox-path-prefixes)
