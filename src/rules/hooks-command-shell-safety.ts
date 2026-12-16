@@ -365,13 +365,14 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       i = end
     } else if (quote === '"' && quoteBraces > 0 && opensExpansionQuote(text, i)) {
       // A quote in an expansion in double quotes. bash splits no variable in it, but it runs a
-      // substitution in it. So the scan reads the quote as the body of a here-document.
+      // substitution in it. So the scan reads the quote as the body of a here-document. There, the
+      // `'` of `$'` is text.
       const end = expansionQuoteEnd(text, i)
       if (end === undefined) {
         // bash refuses the word, so the command does not run.
         break
       }
-      append(names, unquotedVariables(text.slice(text.indexOf("'", i) + 1, end), nesting, true))
+      append(names, unquotedVariables(text.slice(i + 1, end), nesting, true))
       i = end
     } else if (quote === '"' && char === '$' && /^\{[^\s|]/.test(text.slice(i + 1, i + 3))) {
       quoteBraces++
