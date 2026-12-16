@@ -279,6 +279,8 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
       'cat </etc/passwd',
       'cat < /etc/passwd',
       'ls >/tmp/out',
+      'ls 2>/tmp/err',
+      'ls &>/tmp/out',
       'grep --file=/etc/x todo .',
       // The rule cannot tell a pattern from a path, so a pattern that starts with `/` reports.
       'grep -r /api/ src',

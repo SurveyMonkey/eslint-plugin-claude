@@ -88,14 +88,11 @@ function isOutsidePath(path: string): boolean {
 
 /** True when the word `word` names a path outside the working directory. The rule removes a
  *  redirect operator first, so `</etc/x` names `/etc/x`. A flag names the value after its `=`,
- *  as in `--file=/etc/x`. Another flag names no path. */
+ *  as in `--file=/etc/x`. The rule judges a flag with no `=` whole.
+ *  It starts with `-`, so only a `..` in it can leave. */
 function isOutside(word: string): boolean {
   const target = word.replace(REDIRECT, '')
-  if (target.startsWith('-')) {
-    const equals = target.indexOf('=')
-    return equals !== -1 && isOutsidePath(target.slice(equals + 1))
-  }
-  return isOutsidePath(target)
+  return isOutsidePath(target.startsWith('-') ? target.slice(target.indexOf('=') + 1) : target)
 }
 
 /** True for a read-only name that the rule skips. The docs say that the set runs "on paths in
