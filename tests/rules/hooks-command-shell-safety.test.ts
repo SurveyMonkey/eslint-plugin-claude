@@ -310,9 +310,9 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'cat <<<$X',
       'cat <<<a\necho $X',
       // `<<` in an arithmetic command is a shift, and in an expansion it is text. bash prints
-      // `[a][b]` after each.
+      // `[a][b]` after each, and `set -x` shows `A='a<<b'`.
       '(( n = 1 << 2 ))\necho $X',
-      `echo \${x:-a<<b}\necho $X`,
+      `A=\${x:-a<<b}\necho $X`,
       // bash refuses this: "unexpected EOF". The scan reads on.
       "echo $X; cat <<'EOF",
     ]) {
