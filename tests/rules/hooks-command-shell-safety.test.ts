@@ -1167,6 +1167,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ case a in a) :;& }) :;; esac; }" "$X"`,
       `echo "\${ case a in a) case b in }) :;; esac;; }) :;; esac; }" "$X"`,
       `echo "\${ case a in a) { :; };; }) :;; esac; }" "$X"`,
+      // A lone `;` ends no item. bash 5.3.9 prints `<}><a b>`.
+      `echo "\${ case a in a) :; echo }; :;; esac; }" "$X"`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual([])
     }
