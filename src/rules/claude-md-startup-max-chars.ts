@@ -3,7 +3,7 @@
 // `/status` for such a file when it is too large. With a 200K context window, the warning starts
 // at 40,000 characters per file. These files load at session start:
 // - the CLAUDE.md, .claude/CLAUDE.md and CLAUDE.local.md of the start folder;
-// - the files that they import, to four hops;
+// - the files that they import, to four hops, also a subfolder file or a rule file with `paths`;
 // - a project rule file with no `paths`.
 // The start folder is the git top above the home of the file, else the home, as in
 // `claude-md-on-demand-max-chars`. That rule checks the files that load on demand. The rule
@@ -13,7 +13,7 @@ import path from 'node:path'
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
 import { docsUrl } from '../docs-url.ts'
 import { charCount, classifyMemoryFile, isScopedRule, memoryHome } from '../memory-files.ts'
-import { isStartFolder, longImports } from '../memory-imports.ts'
+import { isStartFolder, longImports, skipsLinted } from '../memory-imports.ts'
 import { readFrontmatter } from '../skill-frontmatter.ts'
 import { repositoryRoot } from '../skill-tree.ts'
 
@@ -63,9 +63,9 @@ const rule: MarkdownRuleDefinition<{
       return {}
     }
     const file = path.resolve(context.filename)
-    // Claude Code does not load a `CLAUDE.local.md` in `.claude/`, and `claude-md-location`
+    // Claude Code does not load a `CLAUDE.local.md` from `.claude/`, and `claude-md-location`
     // reports it.
-    if (kind === 'claude-local' && path.basename(path.dirname(file)) === '.claude') {
+    if (skipsLinted(file)) {
       return {}
     }
     const home = memoryHome(file)
@@ -99,7 +99,15 @@ const rule: MarkdownRuleDefinition<{
         if (kind === 'rule') {
           return
         }
-        for (const long of longImports(file, sourceCode.text, repositoryRoot(home), max)) {
+        // An import loads a subfolder file or a rule file with `paths` at launch. So the rule
+        // reports it at the import, and `claude-md-on-demand-max-chars` stays silent on it.
+        for (const long of longImports(
+          file,
+          sourceCode.text,
+          repositoryRoot(home),
+          max,
+          'launch',
+        )) {
           context.report({
             loc: {
               start: sourceCode.getLocFromIndex(long.token.index),

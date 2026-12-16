@@ -31,7 +31,10 @@ With a 200K context window, the warning starts at 40,000 characters per file.[^l
 The rule checks these files, which load at launch:
 
 - The `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md` of the start folder.[^load] Also
-  the files that they import with `@path`, to the depth of four hops.[^import]
+  the files that they import with `@path`, to the depth of four hops.[^import] An import loads
+  a file with the file that imports it. So an imported subfolder `CLAUDE.md` file, subfolder
+  rule file or rule file with `paths` loads at launch too.[^import] The rule reports it at the
+  import, and `claude-md-on-demand-max-chars` does not report it.
 - A rule file in the project `.claude/rules/`, at any depth, with no `paths`.[^rules] The rule
   reads an empty `paths` value as no scope. If the YAML does not parse, Claude Code loads the
   rule as if it had no `paths`.[^rule]
@@ -48,25 +51,27 @@ the folder that holds the file, or that holds its `.claude/` folder. The rule ta
 above the home as the start, as `claude-md-on-demand-max-chars` does. Without a `.git`, the start
 is the home. The two rules split the instruction files between them:
 
-- This rule checks the files of the start folder that load at launch.
+- This rule checks the files of the start folder that load at launch, and the files that they
+  import.
 - `claude-md-on-demand-max-chars` checks a `CLAUDE.md` file or a `.claude/rules/` file in a
-  subfolder. It also checks a project rule file with `paths`. These files load on demand.
+  subfolder. It also checks a project rule file with `paths`. These files load on demand. When a
+  startup file imports such a file, this rule reports it, and the other rule does not.
 
 A session that starts in a subfolder of the repository loads the files of that subfolder at
-launch. This rule does not report them, and `claude-md-on-demand-max-chars` does, at the same
-default size.
+launch. This rule does not report them. `claude-md-on-demand-max-chars` reports them at the same
+default size, except a file that a startup file imports.
 
 Not checked:
 
 - The files in `~/.claude/`, which are out of the repository (ADR 001, Decision 14).
 - The imports of a rule file. The docs name the imports of a `CLAUDE.md` or `CLAUDE.local.md`
   file only.[^import]
-- An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. A rule lints it
-  on its own. A `.claude/CLAUDE.local.md` is not in this group, because this rule and
-  `claude-md-on-demand-max-chars` do not lint it on its own.
+- An imported file that loads at launch with no import. These are the `CLAUDE.md` files of the
+  start folder, and a project rule file with no `paths`. The rule lints such a file on its own.
 - A `CLAUDE.local.md` in a `.claude/` folder, as the linted file. Claude Code does not load it
   from that place, and `claude-md-location` reports it. When an import loads it, the rule
-  reports it at the import.
+  reports it at the import. The rule tests the path that Claude Code loads. So a root
+  `CLAUDE.local.md` that is a link to such a file gets its reports.
 - An `AGENTS.md`. Claude Code reads it only when no `CLAUDE.md` file counts, and the docs of the
   warning do not name it.[^large]
 - An imported file that the rule cannot read, or that is out of the repository.
@@ -86,6 +91,15 @@ Pass: the same file with 40,000 characters or fewer.
 
 No report from this rule: the same text in a rule file with `paths`. That file loads on demand,
 and `claude-md-on-demand-max-chars` reports it.
+
+Fail, at the import, for a root `CLAUDE.md` that imports a `pkg/CLAUDE.md` of more than 40,000
+characters:
+
+```markdown
+# Project
+
+@pkg/CLAUDE.md
+```
 
 ## Usage
 

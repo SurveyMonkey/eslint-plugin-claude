@@ -10,8 +10,10 @@ import {
   findImport,
   followImports,
   locate,
+  mayLoadAtLaunch,
   parseImports,
   readImported,
+  skipsLinted,
 } from '../src/memory-imports.ts'
 import { UNREADABLE } from '../src/skill-tree.ts'
 import { link, noLinks, tree } from './memory-tree.test-support.ts'
@@ -389,5 +391,181 @@ describe('followImports', () => {
     link(root, 'link.md', 'real.md')
     const chain = follow(root, 4, '@link.md\n')
     expect(chain.loaded.get(path.join(root, 'real.md'))).toBe(1)
+  })
+})
+
+// The CLAUDE.md files of the start folder load at launch, with the files that they import
+// (https://code.claude.com/docs/en/memory#import-additional-files).
+describe('mayLoadAtLaunch', () => {
+  const may = (root: string, file: string) => mayLoadAtLaunch(path.join(root, file), root, root)
+
+  it('is true for a file that a CLAUDE.md file of the start folder imports, to four hops', () => {
+    for (const start of ['CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md']) {
+      const at = start === '.claude/CLAUDE.md' ? '@../pkg/CLAUDE.md\n' : '@pkg/CLAUDE.md\n'
+      expect(may(tree({ [start]: at, 'pkg/CLAUDE.md': 'x\n' }), 'pkg/CLAUDE.md'), start).toBe(true)
+    }
+    const four = { ...chainOf(3), 'f3.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': 'x\n' }
+    expect(may(tree(four), 'pkg/CLAUDE.md')).toBe(true)
+    const five = { ...chainOf(4), 'f4.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': 'x\n' }
+    expect(may(tree(five), 'pkg/CLAUDE.md')).toBe(false)
+  })
+
+  it('is false with no startup file, and for a file that no startup file imports', () => {
+    expect(may(tree({ 'pkg/CLAUDE.md': 'x\n' }), 'pkg/CLAUDE.md')).toBe(false)
+    const other = { 'CLAUDE.md': '@a.md @missing.md\n', 'a.md': 'a\n', 'pkg/CLAUDE.md': 'x\n' }
+    expect(may(tree(other), 'pkg/CLAUDE.md')).toBe(false)
+    // A directory with the name of a startup file loads nothing.
+    expect(may(tree({ 'CLAUDE.md/x': 'x\n', 'pkg/CLAUDE.md': 'x\n' }), 'pkg/CLAUDE.md')).toBe(false)
+    // A `.claude/CLAUDE.local.md` does not load, so its imports do not count.
+    const local = { '.claude/CLAUDE.local.md': '@../pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': 'x\n' }
+    expect(may(tree(local), 'pkg/CLAUDE.md')).toBe(false)
+  })
+
+  // Mid-round ruling 35 on #1453: a file out of the project seldom imports a file of the project.
+  it('is false when a chain of a startup file holds a path out of the repository', () => {
+    for (const out of ['@~/x.md', '@../out.md', '@/no/such/out.md', '@https://x.test/y.md']) {
+      expect(may(tree({ 'CLAUDE.md': `${out}\n` }), 'pkg/CLAUDE.md'), out).toBe(false)
+      const nested = { 'CLAUDE.md': '@a.md\n', 'a.md': `${out}\n` }
+      expect(may(tree(nested), 'pkg/CLAUDE.md'), out).toBe(false)
+    }
+  })
+
+  it.skipIf(noLinks)(
+    'is false for a link out of the repository, in a chain or as a startup file',
+    () => {
+      // A link to the folder above the repository, which exists.
+      const chain = tree({ 'CLAUDE.md': '@ext @ext/x.md\n' })
+      link(chain, 'ext', '..')
+      expect(may(chain, 'pkg/CLAUDE.md')).toBe(false)
+      const start = tree({})
+      link(start, 'CLAUDE.md', '..')
+      expect(may(start, 'pkg/CLAUDE.md')).toBe(false)
+    },
+  )
+
+  it.skipIf(noLinks)('is false for a dangling link to a path out of the repository', () => {
+    // Ruling 35: a link that points out of the repository is an import out of it.
+    const gone = path.join(tree({}, false), 'gone.md')
+    const chain = tree({ 'CLAUDE.md': '@a.md @ext/x.md\n' })
+    link(chain, 'a.md', gone)
+    link(chain, 'ext', path.join(path.dirname(gone), 'no'))
+    expect(may(chain, 'pkg/CLAUDE.md')).toBe(false)
+    const start = tree({})
+    link(start, 'CLAUDE.md', gone)
+    expect(may(start, 'pkg/CLAUDE.md')).toBe(false)
+    // A dangling link out of the repository, which an import names by its absolute path.
+    const outside = tree({}, false)
+    link(outside, 'x.md', 'gone.md')
+    const named = tree({ 'CLAUDE.md': `@${path.join(outside, 'x.md')}\n` })
+    expect(may(named, 'pkg/CLAUDE.md')).toBe(false)
+    // A link out of the repository that dangles to a path in it still counts.
+    const back = tree({ 'CLAUDE.md': '@ext/x.md\n' })
+    link(outside, 'back', path.join(back, 'gone'))
+    link(back, 'ext', path.join(outside, 'back'))
+    expect(may(back, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('is true for a link loop in the repository', () => {
+    const loop = tree({ 'CLAUDE.md': '@a.md\n' })
+    link(loop, 'a.md', 'b.md')
+    link(loop, 'b.md', 'a.md')
+    expect(may(loop, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('keeps a blind chain blind after a later import out of the repository', () => {
+    const root = tree({ 'CLAUDE.md': '@a.md @~/x.md @../out.md\n' })
+    link(root, 'a.md', 'gone.md')
+    expect(may(root, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)('follows a root CLAUDE.local.md link from the root, where it loads', () => {
+    const root = tree({ '.claude/CLAUDE.local.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': 'x\n' })
+    link(root, 'CLAUDE.local.md', '.claude/CLAUDE.local.md')
+    expect(may(root, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(noLinks)(
+    'is true for a dangling link in a chain, at a hop that can still import',
+    () => {
+      const near = tree({ 'CLAUDE.md': '@a.md\n' })
+      link(near, 'a.md', 'gone.md')
+      expect(may(near, 'pkg/CLAUDE.md')).toBe(true)
+      // A path at hop three can import a file at hop four.
+      const three = tree(chainOf(2, { 'f2.md': '@f3.md\n' }))
+      link(three, 'f3.md', 'gone.md')
+      expect(may(three, 'pkg/CLAUDE.md')).toBe(true)
+      // A path at hop four can import no file that loads.
+      const four = tree(chainOf(3, { 'f3.md': '@f4.md\n' }))
+      link(four, 'f4.md', 'gone.md')
+      expect(may(four, 'pkg/CLAUDE.md')).toBe(false)
+    },
+  )
+
+  it.skipIf(chmodCannotBlock)(
+    'is true for a file in a chain that it cannot read, short of hop four',
+    () => {
+      const near = tree({ 'CLAUDE.md': '@a.md\n', 'a.md': 'a\n' })
+      withoutAccess(path.join(near, 'a.md'), () => {
+        expect(may(near, 'pkg/CLAUDE.md')).toBe(true)
+      })
+      const four = tree(chainOf(4))
+      withoutAccess(path.join(four, 'f4.md'), () => {
+        expect(may(four, 'pkg/CLAUDE.md')).toBe(false)
+      })
+      // A failed read at hop four does not clear a failed read at hop one.
+      const both = tree(chainOf(4, { 'CLAUDE.md': '@f1.md @a.md\n', 'a.md': 'a\n' }))
+      withoutAccess(path.join(both, 'a.md'), () => {
+        withoutAccess(path.join(both, 'f4.md'), () => {
+          expect(may(both, 'pkg/CLAUDE.md')).toBe(true)
+        })
+      })
+      // A folder of the repository that it cannot read.
+      const locked = tree({ 'CLAUDE.md': '@locked/x.md\n', 'locked/y.md': 'y\n' })
+      withoutAccess(path.join(locked, 'locked'), () => {
+        expect(may(locked, 'pkg/CLAUDE.md')).toBe(true)
+      })
+      // Ruling 35: a folder out of the repository that it cannot read does not count.
+      const outside = tree({ 'locked/y.md': 'y\n' }, false)
+      const far = tree({ 'CLAUDE.md': `@${path.join(outside, 'locked', 'x.md')}\n` })
+      withoutAccess(path.join(outside, 'locked'), () => {
+        expect(may(far, 'pkg/CLAUDE.md')).toBe(false)
+      })
+    },
+  )
+
+  it.skipIf(noLinks)('is true for a dangling startup file, and a startup link to the file', () => {
+    const dangling = tree({})
+    link(dangling, 'CLAUDE.md', 'gone.md')
+    expect(may(dangling, 'pkg/CLAUDE.md')).toBe(true)
+    const linked = tree({ 'pkg/CLAUDE.md': 'x\n' })
+    link(linked, 'CLAUDE.md', 'pkg/CLAUDE.md')
+    expect(may(linked, 'pkg/CLAUDE.md')).toBe(true)
+  })
+
+  it.skipIf(chmodCannotBlock)('is true when it cannot read a startup file', () => {
+    const root = tree({ 'CLAUDE.md': 'x\n' })
+    withoutAccess(path.join(root, 'CLAUDE.md'), () => {
+      expect(may(root, 'pkg/CLAUDE.md')).toBe(true)
+    })
+  })
+})
+
+describe('skipsLinted', () => {
+  it('is true for a CLAUDE.local.md in a .claude/ folder only', () => {
+    const root = tree({})
+    expect(skipsLinted(path.join(root, '.claude', 'CLAUDE.local.md'))).toBe(true)
+    expect(skipsLinted(path.join(root, 'pkg', '.claude', 'CLAUDE.local.md'))).toBe(true)
+    expect(skipsLinted(path.join(root, 'CLAUDE.local.md'))).toBe(false)
+    expect(skipsLinted(path.join(root, '.claude', 'CLAUDE.md'))).toBe(false)
+  })
+
+  it.skipIf(noLinks)('tests the path that Claude Code loads, and not the real path', () => {
+    const root = tree({ '.claude/CLAUDE.local.md': 'x\n', 'notes.md': 'n\n' })
+    link(root, 'CLAUDE.local.md', '.claude/CLAUDE.local.md')
+    // The root path loads at launch, so the link keeps its reports.
+    expect(skipsLinted(path.join(root, 'CLAUDE.local.md'))).toBe(false)
+    // A `.claude/CLAUDE.local.md` that links out of `.claude/` still does not load from there.
+    link(root, 'pkg/.claude/CLAUDE.local.md', '../../notes.md')
+    expect(skipsLinted(path.join(root, 'pkg', '.claude', 'CLAUDE.local.md'))).toBe(true)
   })
 })
