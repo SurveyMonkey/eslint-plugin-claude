@@ -6209,11 +6209,6 @@
       "url": "https://code.claude.com/docs/en/env-vars",
       "heading": "Variables",
       "hash": "90bf94d57d43d2c7a430eb81c047bb80356d95f7af76fc604985f84f7d65fca3"
-    },
-    {
-      "url": "https://code.claude.com/docs/en/changelog",
-      "heading": "Claude Code changelog",
-      "hash": "d094b3dfedf8e646558822e7547df90ed45ad652aa2421a5724ad81dde5c7086"
     }
   ],
   "settings-env-prompt-caching-off": [
