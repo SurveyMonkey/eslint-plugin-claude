@@ -106,6 +106,12 @@ describe(`${name}: the command`, () => {
     }
   })
 
+  it('reports a .ps1 file in a substitution in double quotes (#1268)', () => {
+    // Bash runs the command of a `"$(...)"` or a backtick pair, so it runs the `.ps1` file.
+    expect(run('echo "$(./a.ps1)"')).toEqual(['ps1'])
+    expect(run('echo "`./a.ps1`"')).toEqual(['ps1'])
+  })
+
   it('reports with an explicit bash shell', () => {
     expect(run('./a.ps1', { shell: 'bash' })).toEqual(['ps1'])
   })

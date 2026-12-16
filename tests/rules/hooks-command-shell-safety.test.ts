@@ -602,6 +602,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
     // H9 keeps the quotes of a quoted substitution in its word. Before, the `-c` line lost them and reported `$Y`.
     expect(line('bash -c "x=$(echo "$Y")"')).toEqual([])
     expect(line('bash -c "x=$(echo $Y)"')).toEqual(['unquoted'])
+    // A `-c` line in a `"$(...)"` counts too (#1268). bash 5.3.9 prints `[<a><b>]` with `X='a b'`
+    // in the environment.
+    expect(line(`echo "$(bash -c 'printf "<%s>" $X')"`)).toEqual(['unquoted'])
+    expect(line(`echo "$(bash -c 'printf "<%s>" "$X"')"`)).toEqual([])
   })
 
   it('reads the inside of a command substitution on its own', () => {
@@ -639,7 +643,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
         path.join(repo({}), '.claude/settings.json'),
       ).map((message) => [message.messageId, message.message.match(/(?:uses|on) (\$\w+)/)?.[1]])
     expect(variable(`echo $'a\\'b }'; rm -rf $d`)).toEqual([['destructive', '$d']])
-    expect(variable(`echo "$(echo $'a\\'b'; rm -rf $d)"`)).toEqual([['unquoted', '$d']])
+    // bash runs the `rm` in the `"$(...)"`, so the report is `destructive` (#1268).
+    expect(variable(`echo "$(echo $'a\\'b'; rm -rf $d)"`)).toEqual([['destructive', '$d']])
     expect(variable(`echo $'a\\'b }'; cat $d`)).toEqual([['unquoted', '$d']])
   })
 
@@ -812,6 +817,31 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line(`echo "\${| rm -rf $d; }"`)).toEqual(['destructive'])
     // The inner quote holds `$d`, and the value does not come from hook input.
     expect(line(`echo "\${ rm -rf "$d"; }"`)).toEqual([])
+  })
+
+  it('reports a destructive command in a "$(...)" or a backtick pair in double quotes (#1268)', () => {
+    // bash 5.3.9 runs `rm` in the substitution, and splits `$d`. The rule makes one report.
+    expect(line('echo "$(rm -rf $d)"')).toEqual(['destructive'])
+    expect(line('echo "a `rm -rf $d` b"')).toEqual(['destructive'])
+    expect(line(`echo "\${x:-$(rm -rf $d)}"`)).toEqual(['destructive'])
+    expect(line(`echo "\${ echo "$(rm -rf $d)"; }"`)).toEqual(['destructive'])
+    expect(line(`echo "$(echo "\${ rm -rf $d; }")"`)).toEqual(['destructive'])
+    // bash 5.3.9 runs each substitution in an arithmetic expansion.
+    expect(line('echo "$(( $(rm -rf $d) + 1 ))"')).toEqual(['destructive'])
+    // The substitution has no `rm`, so the split `$d` gets the weaker report.
+    expect(line('echo "$(echo $d)"')).toEqual(['unquoted'])
+    // The inner quote holds `$d`, and the value does not come from hook input.
+    expect(line('echo "$(rm -rf "$d")"')).toEqual([])
+    // A variable from hook input counts in quotes too.
+    expect(line('d=$(jq -r .x); echo "$(rm -rf "$d")"')).toEqual(['destructive'])
+  })
+
+  it('reads a variable after a "$(...)", a backtick pair or a $$ in double quotes (#1268)', () => {
+    // bash 5.3.9 splits `$X` after each quoted word. It does not split `"$X"`.
+    for (const before of ['"$(true)"', '"`true`"', '"a$$"', '"$$(x)"']) {
+      expect(line(`echo ${before} $X`), before).toEqual(['unquoted'])
+      expect(line(`echo ${before} "$X"`), before).toEqual([])
+    }
   })
 
   it(`does not end a $( early at a ) in a quote in a \${ cmd; } substitution (#1093)`, () => {

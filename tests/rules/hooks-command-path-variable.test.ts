@@ -101,6 +101,14 @@ describe(`${name}: the report`, () => {
     }
   })
 
+  it('reports a script in a substitution in double quotes (#1268)', () => {
+    // bash runs the script of a `"$(...)"` or a backtick pair from the working directory.
+    expect(shell('echo "$(./scripts/a.sh)"')).toEqual(['relative'])
+    expect(shell('echo "a `./scripts/a.sh` b"')).toEqual(['relative'])
+    // bash 5.3.9 prints `avg 2` with `total=6 count=3`, and runs no `total/count` command.
+    expect(shell('echo "avg $((total/count))"')).toEqual([])
+  })
+
   it('reports exec form, in the command and in the first script argument', () => {
     expect(ids({ type: 'command', command: './scripts/a.sh', args: [] })).toEqual(['relative'])
     expect(ids({ type: 'command', command: 'node', args: ['scripts/a.js', 'x'] })).toEqual([
