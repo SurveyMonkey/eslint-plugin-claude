@@ -1,5 +1,5 @@
 // A number in the `env` block that is not in plain digits (docs/rules/settings-env-numeric-spelling.md).
-// Claude Code before v2.1.211 reads `1e6` or `64_000` as a much smaller number. The rule reads the
+// Claude Code before v2.1.211 does not accept `1e6` or `64_000`. The rule reads the
 // shape of the value, because the docs name no list of numeric variables. A variable that has a
 // form in `src/data/settings-env.ts` and rejects the value is for `settings-env-value-format`. A
 // variable that the heuristic form rejects is for `settings-env-format-heuristic`.

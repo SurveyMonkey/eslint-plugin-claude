@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/settings-env-numeric-spelling, which reports an env value in scientific notation or with underscore digit separators, such as 1e6 or 64_000, which Claude Code before v2.1.211 reads as a much smaller number.
+description: The ESLint rule claude/settings-env-numeric-spelling, which reports an env value in scientific notation or with underscore digit separators, such as 1e6 or 64_000, which Claude Code before v2.1.211 does not accept.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [14]
@@ -25,8 +25,9 @@ generated:
 ## Rule details
 
 A numeric variable, such as a timeout or a token budget, accepts scientific notation and digit
-separators. Claude Code reads `2e3` as 2000 and `64_000` as 64000. Before v2.1.211, these spellings
-could set a much smaller value. The env vars reference gives an example: `1e6` set a timeout to 1.[^spelling]
+separators. Claude Code reads `2e3` as 2000 and `64_000` as 64000.[^vars] Claude Code v2.1.211 made
+the integer variables accept these spellings. Before v2.1.208, an env var read only the mantissa of
+a scientific-notation value, so `1e6` became `1`. v2.1.208 fixed that.[^changelog]
 
 The rule reports a string value that has one of these two shapes:
 
@@ -77,7 +78,7 @@ team sets `minVersion`.
 - A variable that needs Claude Code v2.1.211 or later, such as `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`
   (v2.1.290). A client older than v2.1.211 ignores it, so the spelling does no harm there. The
   list is in `src/data/settings-env.ts`. It comes from the "Requires Claude Code" lines of the
-  env vars reference.[^spelling]
+  env vars reference.[^vars]
 - A value that is not a string, and a value with a leading sign, a space, or a comma.
 - A hidden drop-in, which Claude Code ignores.
 
@@ -105,4 +106,5 @@ Pass:
 
 ## Sources
 
-[^spelling]: [Environment variables: Variables](https://code.claude.com/docs/en/env-vars#variables)
+[^vars]: [Environment variables: Variables](https://code.claude.com/docs/en/env-vars#variables)
+[^changelog]: [Claude Code changelog: Claude Code changelog](https://code.claude.com/docs/en/changelog#page-title)
