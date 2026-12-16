@@ -148,8 +148,10 @@ describe(`${name}: an unquoted placeholder`, () => {
     ]) {
       expect(run(text), text).toEqual(['unquoted'])
     }
-    // bash 5.3.9 prints `[''][</p/a b/x>]`, `['</p/a b/x>']` and `[a][$(cat $CLAUDE_PROJECT_DIR/x)]`.
+    // bash 5.3.9 prints `['\'][$(cat $CLAUDE_PROJECT_DIR/x)]`. Then it prints `[''][</p/a b/x>]`,
+    // `['</p/a b/x>']` and `[a][$(cat $CLAUDE_PROJECT_DIR/x)]`.
     for (const text of [
+      `echo "\${x:-'\\'}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
       `echo "\${x:-'"'}" "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
       `echo "\${x:-'$(cat "$CLAUDE_PROJECT_DIR"/x)'}"`,
       `echo "\${x:-"a"}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
