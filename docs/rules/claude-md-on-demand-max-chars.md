@@ -73,6 +73,8 @@ files import the linted file.
 
 Not checked:
 
+- A `.claude/CLAUDE.local.md` in any folder. Claude Code does not load it, and
+  `claude-md-location` reports it. The rule follows no import from it.
 - The files in `~/.claude/rules/`, which are out of the repository (ADR 001, Decision 14). The
   rule follows no import into that folder.
 - The imports of a rule file. The docs name the imports of a `CLAUDE.md` or `CLAUDE.local.md`
