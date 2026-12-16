@@ -297,6 +297,12 @@ describe(`${name}: an unquoted variable in the command`, () => {
       "cat <<$'EOF'\n$X\nEOF\necho a",
       "cat <<E$'O'F\n$X\nEOF",
       'cat <<\tEOF\n$X\nEOF',
+      // Out of an assignment, `<<` in a subscript opens a here-document. bash reads `$X` as the
+      // body, and `2]` and `2]=7` end it. `p a[1<<2]` prints `[a[1]`.
+      'echo a[1<<2]\n$X\n2]',
+      'declare a[1<<2]=7\n$X\n2]=7',
+      // `;;` in `for ((;;))` ends no case item, so the `((` level closes. bash prints `a b`.
+      'for ((;;)); do break; done\ncat <<EOF\n$X\nEOF',
       // The command after the body starts a word. After the body, `A=$X; p "$A"` prints `[a b]`.
       'cat <<EOF\nx\nEOF\nA=$X cmd',
       // An arithmetic command ends before the `<<`, so it is a here-document.
@@ -333,6 +339,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'cat <<EOF>out\nx\nEOF\necho $X',
       'cat <<EOF&\nx\nEOF\necho $X',
       'cat <<EOF<in\nx\nEOF\necho $X',
+      'cat <<\tEOF\nx\nEOF\necho $X',
+      "cat <<$'EOF'\nx\nEOF\necho $X",
       // A here-string is no here-document. bash 5.3 splits no here-string, and `cat <<<$X`
       // prints `a b`. The rule keeps its report (ruling 9 on #1329).
       'cat <<<$X',
