@@ -1135,6 +1135,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       `echo "\${ if :; then case a in a) :;; }) echo $X;; esac; fi; }"`,
       // A pattern word is not the word before a command. bash 5.3.9 prints `<}`, then `2>`.
       `echo "\${ case a in function) echo }; echo $X;; esac; }"`,
+      // `function esac` names a function, and does not end the `case` command.
+      `echo "\${ case a in a) function esac { :; };; }) echo $X;; esac; }"`,
     ]) {
       expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
     }
