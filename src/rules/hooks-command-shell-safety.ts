@@ -35,8 +35,10 @@ const name = 'hooks-command-shell-safety' as const
 const OTHER_LANGUAGE = /\.(?:py|js|mjs|cjs|ts|rb|ps1|bat|cmd)$/i
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|da|k)?sh\b/
 /** The name after `${`: a variable, a positional parameter or `@` or `*`. An operator can follow it.
- *  A `#` after `${` gives a length, as in `${#NAME}`, so the pattern does not match it. */
-const BRACE_NAME = String.raw`\{([A-Za-z_]\w*|\d+|[@*])`
+ *  A `#` after `${` gives a length, as in `${#NAME}`, so the pattern does not match it.
+ *  A `!` before a variable name gives an indirect expansion, as in `${!NAME}`. The name keeps the `!`.
+ *  The list of names, `${!PREFIX*}` or `${!PREFIX@}`, does not match: a name holds no blank and no glob. */
+const BRACE_NAME = String.raw`\{(?!![A-Za-z_]\w*[*@]\})(!?[A-Za-z_]\w*|\d+|[@*])`
 /** The name after a `$` with no brace. bash reads one digit only, so `$10` is `$1` and a `0`. */
 const BARE_NAME = String.raw`([A-Za-z_]\w*|\d|[@*])`
 /** A variable or a positional or special parameter, as the scan of `unquotedVariables` reads one. */
@@ -44,8 +46,9 @@ const PARAMETER = new RegExp(String.raw`\$(?:${BRACE_NAME}|${BARE_NAME})`, 'g')
 /** A copy of `PARAMETER` with the `y` flag. It matches only at `lastIndex`, so the match needs no slice. */
 const PARAMETER_AT = new RegExp(PARAMETER.source, 'y')
 /** A variable or a positional or special parameter in an operand of `rm`. At the same `$`, it gives
- *  the same name as `PARAMETER`. A brace form must end in `}`, and the match skips a variable in it. */
-const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}[^}]*\}|${BARE_NAME})`, 'g')
+ *  the same name as `PARAMETER`. A brace form must have a `}` after it. The match does not take the
+ *  text of the form, so it also finds a name in the operand, as in `${X:-$Y}` and `${X:-${Y}}`. */
+const VARIABLE = new RegExp(String.raw`\$(?:${BRACE_NAME}(?=[^}]*\})|${BARE_NAME})`, 'g')
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/
 /** A variable that gets a value from `jq` or `cat`, which read the hook input, or from `read`. */
 const DERIVED =
@@ -205,9 +208,13 @@ function unquotedVariables(text: string, nesting = 0): string[] {
 const variablesIn = (word: string) =>
   [...word.matchAll(VARIABLE)].map((match) => (match[1] ?? match[2]) as string)
 
+/** The name of a variable, with no `!` of an indirect expansion. */
+const plain = (variable: string) => variable.replace(/^!/, '')
+
 /** The variable that `rm` with a recursive flag deletes in `text`, or undefined. A variable counts when it is
- *  outside quotes or holds hook input. */
+ *  outside quotes or holds hook input. The match is by name, so `${!X}` and `$X` have the same name. */
 function destroyedVariable(text: string, unquoted: string[]): string | undefined {
+  const outside = unquoted.map(plain)
   const derived = [...text.matchAll(DERIVED)].map((match) => (match[1] ?? match[2]) as string)
   for (const words of commandsOf(text)) {
     const at = commandWordAt(words)
@@ -219,7 +226,7 @@ function destroyedVariable(text: string, unquoted: string[]): string | undefined
       const found = rest
         .filter((word) => !word.startsWith('-'))
         .flatMap(variablesIn)
-        .find((variable) => unquoted.includes(variable) || derived.includes(variable))
+        .find((variable) => outside.includes(plain(variable)) || derived.includes(plain(variable)))
       if (found !== undefined) {
         return found
       }
@@ -314,7 +321,12 @@ const rule: Rule.RuleModule = {
           context.report({
             loc: line.loc,
             messageId: found.found.messageId,
-            data: { source: found.source, variable: `$${found.found.variable}` },
+            data: {
+              source: found.source,
+              variable: found.found.variable.startsWith('!')
+                ? `\${${found.found.variable}}`
+                : `$${found.found.variable}`,
+            },
           })
         }
       }
