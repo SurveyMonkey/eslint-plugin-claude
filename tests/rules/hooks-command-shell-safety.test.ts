@@ -1588,6 +1588,12 @@ describe(`${name}: rm on a variable`, () => {
     }
   })
 
+  it('reports rm after a shift on an expansion in $[...] (#1329)', () => {
+    // With a=(1 2), bash prints `8`, then runs the `rm`. A `]` of the expansion ends no `$[`, so
+    // `<<` opens no here-document. Else the rule reports only `$a`.
+    expect(line(`echo $[ \${a[1]} << 2 ]\nrm -rf $X`)).toEqual(['destructive'])
+  })
+
   it('reports rm with a recursive flag on an unquoted positional or special parameter (#1153)', () => {
     // After `set -- 'a b'`, bash 5.3.9 gives `rm` the words `[-rf][a][b]` for `$1`, `${1}`,
     // `${1:-x}`, `$@` and `$*`, and `[-rf][a][b0]` for `$10`. When the tenth parameter is

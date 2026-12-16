@@ -371,14 +371,14 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       braces--
     } else if (
       char === '[' &&
-      braces === 0 &&
       (subscript > 0 ||
         (position !== 'argument' &&
           position !== 'declaration' &&
           /^[A-Za-z_]\w*$/.test(text.slice(wordStart, i))))
     ) {
       // A subscript is an assignment at each position but `argument` and `declaration`. There, as
-      // in `declare a[1<<2]=1`, bash opens a here-document at `<<`. A `[` in a subscript nests.
+      // in `declare a[1<<2]=1`, bash opens a here-document at `<<`. A `[` in a subscript nests,
+      // also in an expansion, as in `$[ ${a[1]} << 2 ]`.
       subscript++
     } else if (char === ']' && subscript > 0) {
       subscript--
@@ -409,7 +409,7 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         // blank or a `|` after `${` opens a bash 5.3 substitution of commands, not an expansion.
         braces++
         i++
-      } else if (text.charAt(i + 1) === '[' && braces === 0) {
+      } else if (text.charAt(i + 1) === '[') {
         subscript++
         i++
       }
