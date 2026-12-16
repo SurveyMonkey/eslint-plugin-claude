@@ -127,6 +127,8 @@ describe(`${name}: an unquoted placeholder`, () => {
     ]) {
       expect(run(text), text).toEqual([])
     }
+    // bash 5.3.9 prints `[y]`: a `#` after the `)` of a case pattern starts a comment.
+    expect(run('case x in a)# $(cat $CLAUDE_PROJECT_DIR/x)\necho y;; esac')).toEqual([])
   })
 
   it(`reads the quotes of a \${...} expansion in double quotes`, () => {
@@ -156,6 +158,16 @@ describe(`${name}: an unquoted placeholder`, () => {
       `echo "\${x:-'"'}" "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
       `echo "\${x:-'$(cat "$CLAUDE_PROJECT_DIR"/x)'}"`,
       `echo "\${x:-"a"}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `['']`, `[']` or `[a'']`, then `[']` and `[$(cat $CLAUDE_PROJECT_DIR/x)]`.
+    // The `"'"` word puts `commandsOf` back in step with bash, so the quote state of
+    // `substitutionsIn` decides the result.
+    for (const text of [
+      `echo "\${x:-'"'}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-"'"}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-"a"'"'}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
     ]) {
       expect(run(text), text).toEqual([])
     }
@@ -339,6 +351,9 @@ describe(`${name}: a quoted placeholder`, () => {
     const chain = (n: number) => `${'echo $('.repeat(n)}cat "$CLAUDE_PROJECT_DIR/x"${')'.repeat(n)}`
     expect(run(chain(100))).toEqual([])
     expect(run(chain(101))).toEqual(['unquoted'])
+    // At level 100, a quoted reference out of each substitution gets no report.
+    const pwd = `${'echo $('.repeat(100)}echo "$CLAUDE_PROJECT_DIR/x" $(pwd)${')'.repeat(100)}`
+    expect(run(pwd)).toEqual([])
   })
 })
 
