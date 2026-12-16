@@ -9,9 +9,15 @@ import {
   NO_MATCHER_EVENTS,
   TOOL_EVENTS,
 } from '../data/hook-events.ts'
-import { isFullMcpName, TOOL_NAMES } from '../data/tool-names.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener, type Loc } from '../hooks-config.ts'
+import {
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+  isToolSpec,
+  type Loc,
+} from '../hooks-config.ts'
 
 const name = 'hooks-matcher-syntax' as const
 
@@ -19,8 +25,6 @@ const name = 'hooks-matcher-syntax' as const
  *  selects the tool that runs the command (the hooks reference, "Matcher patterns"). */
 const TOOL_MATCHER_EVENTS = [...TOOL_EVENTS, 'PreSkillShellCommand']
 
-/** A tool name with a specifier in parentheses, such as `Bash(rm *)`. The name is the capture. */
-const TOOL_SPEC = /^([A-Za-z_][\w-]*)\(.*\)$/
 /** A character that makes a `FileChanged` value a pattern. The hooks reference says that Claude Code
  *  watches each value as a literal file name. A dot is part of most file names. */
 const PATTERN_CHARACTER = /[\\^$*+?()[\]{}]/
@@ -38,13 +42,6 @@ const STRAY: readonly (readonly [string, 'comma' | 'space' | 'hyphen'])[] = [
   [' ', 'space'],
   ['-', 'hyphen'],
 ]
-
-/** True for a built-in or full MCP tool name with a specifier. A regular expression such as
- *  `Web(Fetch|Search)` has a group after a name that is no tool, and it is valid. */
-function isToolSpec(value: string): boolean {
-  const tool = TOOL_SPEC.exec(value)?.[1]
-  return tool !== undefined && (TOOL_NAMES.includes(tool) || isFullMcpName(tool))
-}
 
 /** The reason `pattern` is not a regular expression, or undefined when it is one. */
 function regexError(pattern: string): string | undefined {

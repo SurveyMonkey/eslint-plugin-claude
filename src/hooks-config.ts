@@ -26,7 +26,9 @@ import {
   type YAMLMap,
 } from 'yaml'
 import { classifyAgentFile } from './agent-files.ts'
+import { MATCHER_VALUES } from './data/hook-events.ts'
 import { PLATFORMS } from './data/platforms.ts'
+import { isFullMcpName, TOOL_NAMES } from './data/tool-names.ts'
 import {
   type HandlerText,
   handlerTexts,
@@ -148,6 +150,36 @@ export function exactValues(matcher: string, narrow: boolean): string[] | null {
     .split(narrow ? '|' : /[|,]/)
     .map((value) => value.trim())
     .filter((value) => value !== '')
+}
+
+/** The regular expression for a matcher, or undefined when it does not compile.
+ *  `hooks-matcher-syntax` reports that case. The matcher compiles with no flags, as in
+ *  `hooks-matcher-syntax`. */
+export function compileMatcher(pattern: string): RegExp | undefined {
+  try {
+    return new RegExp(pattern)
+  } catch {
+    return undefined
+  }
+}
+
+/** The values of `event` in `MATCHER_VALUES` that `expression` matches. An event with no fixed set
+ *  gives none, and so does an undefined expression. */
+export function matchedValues(event: string, expression: RegExp | undefined): string[] {
+  return [...MATCHER_VALUES]
+    .filter(([key]) => key === event)
+    .flatMap(([, values]) => values)
+    .filter((value) => expression?.test(value))
+}
+
+/** A tool name with a specifier in parentheses, such as `Bash(rm *)`. The name is the capture. */
+const TOOL_SPEC = /^([A-Za-z_][\w-]*)\(.*\)$/
+
+/** True for a built-in or full MCP tool name with a specifier. A regular expression such as
+ *  `Web(Fetch|Search)` has a group after a name that is no tool, and it is valid. */
+export function isToolSpec(value: string): boolean {
+  const tool = TOOL_SPEC.exec(value)?.[1]
+  return tool !== undefined && (TOOL_NAMES.includes(tool) || isFullMcpName(tool))
 }
 
 /** The last member `key` of the object `node`, as `JSON.parse` keeps the last of two. */

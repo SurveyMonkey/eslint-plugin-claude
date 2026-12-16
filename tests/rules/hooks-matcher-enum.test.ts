@@ -1,4 +1,4 @@
-// Ten events match on a fixed set of values. The sets are in the hooks reference, "Matcher
+// Twelve events match on a fixed set of values. The sets are in the hooks reference, "Matcher
 // patterns" (https://code.claude.com/docs/en/hooks#matcher-patterns).
 import { describe, expect, it } from 'vitest'
 import { MATCHER_VALUES } from '../../src/data/hook-events.ts'
@@ -96,8 +96,8 @@ describe(`${name}: what the rule does not read`, () => {
     }
   })
 
-  it('is silent for a regular expression, which can select a value in a way the rule cannot read', () => {
-    for (const matcher of ['^start', 'start.*', '(startup|resume)', 'bogus$']) {
+  it('is silent for a regular expression that matches a value', () => {
+    for (const matcher of ['^start', 'start.*', '(startup|resume)', '^(startup|resume)$', 'up$']) {
       expect(ids('SessionStart', matcher), matcher).toEqual([])
     }
   })
@@ -188,14 +188,87 @@ describe(`${name}: StopFailure`, () => {
     expect(ids('StopFailure', 'server_error|overloaded')).toEqual(['unknown'])
   })
 
-  it('reads a comma, a space or a hyphen as a regular expression and is silent', () => {
+  it('leaves a comma, a space or a hyphen to hooks-matcher-syntax', () => {
     for (const matcher of [
       'rate_limit, server_error',
       'rate_limit,server_error',
       'rate-limit',
-      'bogus x',
+      'rate limit',
     ]) {
       expect(ids('StopFailure', matcher), matcher).toEqual([])
+    }
+  })
+
+  it('reports a regular expression with another character that matches no value', () => {
+    expect(ids('StopFailure', 'bogus.*')).toEqual(['noMatch'])
+  })
+
+  it('is silent for a regular expression that matches a value', () => {
+    expect(ids('StopFailure', 'rate_limit.*')).toEqual([])
+  })
+})
+
+describe(`${name}: a regular expression`, () => {
+  it('reports one that matches no value, and names it', () => {
+    expect(ids('SessionStart', '^(startu|resum)$')).toEqual(['noMatch'])
+    expect(ids('SessionStart', 'bogus$')).toEqual(['noMatch'])
+    const [message] = lintJson(
+      name,
+      settings(hooks('PreCompact', [command()], '^now$')),
+      FILES.project,
+    )
+    expect(message?.message).toBe(
+      'The matcher "^now$" is a regular expression that matches no value that Claude Code sends on PreCompact. The values are "manual" and "auto".',
+    )
+  })
+
+  it('is silent for the same regular expression with a value that it matches', () => {
+    expect(ids('SessionStart', '^(startup|resume)$')).toEqual([])
+    expect(ids('SessionStart', 'startup|resume')).toEqual([])
+  })
+
+  it('reads the values of each event', () => {
+    expect(ids('Interrupt', '^(user|system)$')).toEqual([])
+    expect(ids('Interrupt', '^User$')).toEqual(['noMatch'])
+    expect(ids('PreSkillShellCommand', '^(Bash|PowerShell)$')).toEqual([])
+    expect(ids('PreSkillShellCommand', '^bash$')).toEqual(['noMatch'])
+  })
+
+  it('is silent for a regular expression that matches only a removed value', () => {
+    // hooks-matcher-deprecated-value reports it, as for the exact form.
+    expect(ids('SessionEnd', '^bypass_permissions_disabled$')).toEqual([])
+    expect(ids('SessionStart', '^bypass_permissions_disabled$')).toEqual(['noMatch'])
+  })
+
+  it('is silent for a regular expression that matches only a value of a later version', () => {
+    // hooks-matcher-legacy-version reports it, as for the exact form.
+    expect(ids('Notification', '^quota_auto_resume_stale$')).toEqual([])
+    expect(ids('StopFailure', '^cloud_credential_error$')).toEqual([])
+  })
+
+  it('does not read a value of another event', () => {
+    expect(ids('SessionStart', '^manual$')).toEqual(['noMatch'])
+    expect(ids('PreCompact', '^startup$')).toEqual(['noMatch'])
+  })
+
+  it('leaves a tool name with a specifier to hooks-matcher-syntax', () => {
+    expect(ids('PreSkillShellCommand', 'Bash(rm *)')).toEqual([])
+    expect(ids('PreSkillShellCommand', 'PowerShell(Get-*)')).toEqual([])
+  })
+
+  it('reports a tool name with a specifier on another event, where hooks-matcher-syntax is silent', () => {
+    expect(ids('SessionStart', 'Bash(rm *)')).toEqual(['noMatch'])
+  })
+
+  it('reports at the matcher value', () => {
+    const text = '{\n  "hooks": {\n    "Setup": [{"matcher": "^x$", "hooks": []}]\n  }\n}'
+    const found = lintJson(name, text, FILES.project)
+    expect(found.map(({ line, column }) => [line, column])).toEqual([[3, 27]])
+  })
+
+  it('leaves a regular expression that does not compile to hooks-matcher-syntax', () => {
+    for (const matcher of ['(startup', '[', 'start\\']) {
+      expect(ids('SessionStart', matcher), matcher).toEqual([])
     }
   })
 })

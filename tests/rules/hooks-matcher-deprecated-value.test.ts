@@ -54,9 +54,27 @@ describe(`${name}: the removed value`, () => {
     }
   })
 
-  it('is silent for a regular expression, which the rule cannot read', () => {
-    expect(ids('SessionEnd', '^bypass_permissions_disabled$')).toEqual([])
-    expect(ids('SessionEnd', 'bypass_.*')).toEqual([])
+  it('reports a regular expression that matches only the removed value', () => {
+    expect(ids('SessionEnd', '^bypass_permissions_disabled$')).toEqual(['removed'])
+    expect(ids('SessionEnd', 'bypass_.*')).toEqual(['removed'])
+  })
+
+  it('names the removed value for a regular expression', () => {
+    const [message] = lintJson(
+      name,
+      settings(hooks('SessionEnd', [command()], '^bypass_permissions_disabled$')),
+      FILES.project,
+    )
+    expect(message?.message).toBe(
+      'Claude Code removed "bypass_permissions_disabled" in v2.1.234 and does not send it on SessionEnd. Drop it from the matcher.',
+    )
+  })
+
+  it('is silent for a regular expression that matches a current value, or no removed value', () => {
+    expect(ids('SessionEnd', '.*')).toEqual([])
+    expect(ids('SessionEnd', '^(logout|bypass_permissions_disabled)$')).toEqual([])
+    expect(ids('SessionEnd', '^other$')).toEqual([])
+    expect(ids('SessionEnd', '(bypass')).toEqual([])
   })
 
   it('is silent for the value on another event, and for a matcher that is no string', () => {

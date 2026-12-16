@@ -6,6 +6,7 @@
 // - a top-level `decision` other than "block" (`hooks-output-deprecated-fields` owns the `PreToolUse` one);
 // - `suppressOutput`;
 // - `defer`, `updatedInput` or `additionalContext` on `PreModelSwitch`;
+// - `permissionDecision` "ask" or "defer", or `updatedInput`, on `PreSkillShellCommand`, which only blocks;
 // - `classifierContext` from a hook in the background;
 // - a block on a `ConfigChange` hook that runs for `policy_settings` only.
 import type { Rule } from 'eslint'
@@ -32,6 +33,7 @@ type MessageId =
   | 'decision'
   | 'suppress'
   | 'modelSwitch'
+  | 'skillShellBlock'
   | 'classifierAsync'
   | 'policyBlock'
 
@@ -78,6 +80,17 @@ function faultsOf(
         ...unsupported.map((field) => ({ messageId: 'modelSwitch' as const, data: { field } })),
       )
     }
+    // `PreSkillShellCommand` can only block: Claude Code treats these like "deny".
+    if (event === 'PreSkillShellCommand') {
+      const decision = specific.permissionDecision
+      const blocked = [
+        ...(decision === 'ask' || decision === 'defer' ? [`permissionDecision "${decision}"`] : []),
+        ...('updatedInput' in specific ? ['updatedInput'] : []),
+      ]
+      faults.push(
+        ...blocked.map((field) => ({ messageId: 'skillShellBlock' as const, data: { field } })),
+      )
+    }
     if (background && 'classifierContext' in specific) {
       faults.push({ messageId: 'classifierAsync', data: {} })
     }
@@ -122,6 +135,8 @@ const rule: Rule.RuleModule = {
         'The field "suppressOutput" has no effect. Claude Code accepts it and does not act on it. Remove it.',
       modelSwitch:
         'PreModelSwitch does not accept {{field}}. Its "permissionDecision" takes "allow", "deny" or "ask", and it has no "updatedInput" or "additionalContext".',
+      skillShellBlock:
+        'PreSkillShellCommand can only block. Claude Code blocks the command for {{field}}, the same as "deny".',
       classifierAsync:
         'The "classifierContext" note is in the output of a hook that runs in the background. Claude Code ignores it there, because the response comes after Claude Code records the tool result.',
       policyBlock:
