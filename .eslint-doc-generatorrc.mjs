@@ -267,6 +267,7 @@ const GROUPS = [
       'settings-marketplace-key-alias',
       'settings-marketplace-skip-lfs',
       'settings-strict-known-marketplaces-skills-dir',
+      'settings-extra-known-marketplaces-not-allowed',
     ],
   },
   {
