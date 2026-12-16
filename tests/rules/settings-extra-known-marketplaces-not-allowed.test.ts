@@ -105,6 +105,8 @@ describe(`${name} (reports)`, () => {
     expect(idsFor(xacme, { source: 'github', repo: 'acme/*' })).toEqual(['notAllowed'])
     const sub = { source: 'github', repo: 'sub/plugins' }
     expect(idsFor(sub, { source: 'github', repo: 'acme/sub/*' })).toEqual(['notAllowed'])
+    const deep = { source: 'github', repo: 'acme/sub/plugins' }
+    expect(idsFor(deep, { source: 'github', repo: 'acme/sub/*' })).toEqual(['notAllowed'])
     expect(idsFor(GH, { source: 'github', repo: 'acme/*x' })).toEqual(['notAllowed'])
   })
 
