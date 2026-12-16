@@ -76,9 +76,12 @@ spellings of a key, Claude Code uses the canonical key, so the rule does the sam
   rule `settings-extra-known-marketplaces-schema` checks the source.
 - **`managedSourcesBehavior` is `"merge"` in a file of the source.** The rule cannot tell which
   sources "merge" joins to this one.[^merge]
+- **A sibling registers the same name.** A later entry with the same name replaces the earlier
+  one whole.[^split] The rule does not model the order of the files, so it makes no report for
+  that name.
 - **A sibling cannot be read.** This covers a failed read, a link out of the repository, a link
-  whose target is not there, and a file that does not parse to an object. That file can hold a
-  matching entry.
+  whose target is not there, and a file that does not parse to an object. That file can hold an
+  entry that matches.
 - **A hidden drop-in.** Claude Code ignores it.
 
 The rule assumes Claude Code v2.1.277 or later. Before that version, an invalid entry drops the

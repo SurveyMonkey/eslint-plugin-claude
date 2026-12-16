@@ -16,6 +16,9 @@ const name = 'settings-extra-known-marketplaces-not-allowed' as const
 
 type Fields = Record<string, unknown>
 
+const isFields = (value: unknown): value is Fields =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
 /** The value of the marketplace key `key` of `fields`, or of its alias `alias`. With both
  *  spellings in one file, Claude Code uses the canonical key ("Marketplace key aliases"). */
 const keyValue = (fields: Fields, key: string, alias: string) =>
@@ -80,11 +83,22 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'notAllowed' }> = 
           'extraKnownMarketplaces',
           'additionalMarketplaces',
         ) as Fields
+        // A later entry with the same name replaces the earlier one whole. The rule does not
+        // model the order of the files, so it makes no report for a name that a sibling registers.
+        const elsewhere = new Set(
+          siblings.flatMap((fields) => {
+            const block = keyValue(fields, 'extraKnownMarketplaces', 'additionalMarketplaces')
+            return isFields(block) ? Object.keys(block) : []
+          }),
+        )
         const { members } = member.value
         for (const entry of members) {
           const market = keyOf(entry.name)
           // `JSON.parse` keeps the last of two members of one name.
-          if (members.findLast((other) => keyOf(other.name) === market) !== entry) {
+          if (
+            elsewhere.has(market) ||
+            members.findLast((other) => keyOf(other.name) === market) !== entry
+          ) {
             continue
           }
           const value = registered[market]

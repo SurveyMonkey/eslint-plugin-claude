@@ -201,6 +201,27 @@ describe(`${name} (reports)`, () => {
     expect(idsAt({}, flipped)).toEqual([])
   })
 
+  it('reports a name that no other file registers', () => {
+    const other = {
+      [`${DROP}/20-b.json`]: json({ extraKnownMarketplaces: { other: { source: GH } } }),
+    }
+    expect(idsAt(other, { ...extra(DIR), ...strict() })).toEqual(['notAllowed'])
+    // A block that is not an object registers no name, so its indexes do not count.
+    const zero = { extraKnownMarketplaces: { 0: { source: DIR } }, ...strict() }
+    for (const block of [null, ['x'], 'ab']) {
+      const files = { [`${DROP}/20-b.json`]: json({ extraKnownMarketplaces: block }) }
+      expect(idsAt(files, zero)).toEqual(['notAllowed'])
+    }
+    // With both spellings in a sibling, Claude Code ignores the alias.
+    const both = {
+      extraKnownMarketplaces: { other: { source: GH } },
+      additionalMarketplaces: { acme: { source: GH } },
+    }
+    expect(idsAt({ [`${DROP}/20-b.json`]: json(both) }, { ...extra(DIR), ...strict() })).toEqual([
+      'notAllowed',
+    ])
+  })
+
   it('reads the file text and not the copy on the disk', () => {
     const files = { [MAIN]: json({ ...extra(DIR), ...strict(DIR) }) }
     expect(idsAt(files, { ...extra(DIR), ...strict() })).toEqual(['notAllowed'])
@@ -356,6 +377,19 @@ describe(`${name} (silent)`, () => {
       { filename: path.join(root, MAIN) },
     )
     expect(messages).toEqual([])
+  })
+
+  it('is silent for a name that another file of the source registers', () => {
+    // A later entry with the same name replaces the earlier one whole ("Split a file-based policy
+    // across teams"). The rule does not model the order of the files.
+    const later = { [`${DROP}/20-b.json`]: json({ ...extra(GH), ...strict(GH) }) }
+    expect(idsAt(later, { ...extra(DIR), ...strict() })).toEqual([])
+    const alias = {
+      [`${DROP}/20-b.json`]: json({ additionalMarketplaces: { acme: { source: GH } } }),
+    }
+    expect(idsAt(alias, { ...extra(DIR), ...strict() })).toEqual([])
+    const earlier = { [MAIN]: json({ ...extra(GH), ...strict(GH) }) }
+    expect(idsAt(earlier, { ...extra(DIR), ...strict() }, `${DROP}/10-a.json`)).toEqual([])
   })
 
   it('is silent for a hidden drop-in', () => {
