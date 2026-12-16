@@ -40,7 +40,8 @@ The command name of a file comes from these sources:[^name]
   not read the `name` field of a command file.
 
 The rule compares names exactly. The docs give no folding of letter case, width or dash
-variants. So `Deploy` and `deploy` are two names, and so are `deploy` and a fullwidth `deploy`.
+variants. So `Deploy` and `deploy` are two names. So are `deploy` and the fullwidth
+`<U+FF44><U+FF45><U+FF50><U+FF4C><U+FF4F><U+FF59>`.
 
 The rule does not compare a folder or command name that Claude Code refuses. Claude Code does
 not load such a skill or command, and [`skill-name-characters`](skill-name-characters.md) reports
@@ -84,8 +85,8 @@ The rule uses this probe result, because no docs text gives the full mapping. Ex
 - A family emoji of three people is eight code units, so it gives eight hyphens.
 
 So a plugin folder `a.b` and a plugin folder `a-b` give a report in each file. The probe kept the
-letter case, the digits and `_`. The probe kept
-a plugin command file name, a plugin `name` field and a project skill folder name as they are.
+letter case, the digits and `_`. It also kept a plugin command file name, a plugin `name` field
+and a project skill folder name as they are.
 `claude plugin validate` 2.1.322 passed a plugin with the skill folders `a.b`, `a-b`,
 `caf<U+00E9>` and `caf<U+00E8>`. Claude Code loaded the four skills under two command names.
 

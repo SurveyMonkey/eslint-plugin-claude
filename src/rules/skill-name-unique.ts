@@ -45,8 +45,8 @@ function refused(parts: string[]): boolean {
   return parts.some((part) => firstFault(part) !== null)
 }
 
-/** The value of the field `name` when it is a string with no refused character, that does not
- *  is not empty, else null. The rule does not check the length. The docs say Claude
+/** The value of the field `name` when it is a string that is not empty and has no refused
+ *  character, else null. The rule does not check the length. The docs say Claude
  *  Code ignores a refused `name`, and the rule reads that as: the skill goes by its folder name. */
 function loadedName(value: unknown): string | null {
   return typeof value === 'string' && firstFault(value) === null ? comparable(value) : null
