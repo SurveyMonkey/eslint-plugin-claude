@@ -72,9 +72,16 @@ The rule skips a subcommand in these cases:
   includes these names.[^readonly] The page does not list the whole set. So the rule skips only
   the names that the page gives, with any flags.
 
-  The page says that `cd` is read-only only in the working directory. It says that a write-capable
-  flag, such as `find -delete`, can prompt. The rule skips these too, so it can miss a real
-  fault.
+  The page says that the set runs without a prompt "on paths in your working directories", and
+  that most of these commands prompt for paths outside them. So the rule does not skip such a
+  command when an argument is a path outside the working directory. A path is outside when it
+  starts with `/` or `~`, or has a `..` that leaves the working directory. A relative path is
+  inside. `echo` and `pwd` take no path, so they stay skipped. An allowed directory from
+  `additionalDirectories` is not known to the rule. Use the option `allow` for such a path, for
+  example `Bash(cat /shared/*)`.
+
+  A write-capable flag, such as `find -delete`, can prompt. The rule skips it, so it can miss a
+  real fault.
 - It is `true` or `:`. These are the no-ops of a fallback such as `|| true`.
 - Its first word is `git`. The page says only that "read-only forms of `git`" are in the set. The
   rule cannot tell them from the other forms.

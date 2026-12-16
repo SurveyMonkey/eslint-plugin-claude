@@ -90,6 +90,16 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     { code: inline('grep -r todo .'), filename: skill },
     { code: inline('wc -l file'), filename: skill },
     { code: inline('cd src && ls'), filename: skill },
+    // A relative path, or a `..` that stays in the working directory, is inside.
+    { code: inline('cat a/../b'), filename: skill },
+    { code: inline('cat ./notes.md'), filename: skill },
+    // A command that takes no path keeps its skip, whatever the arguments.
+    { code: inline('echo /etc/hosts ~ ../x'), filename: skill },
+    { code: inline('pwd /x'), filename: skill },
+    // A rule of `allowed-tools` that covers the command keeps it silent.
+    { code: withTools('Bash(cat *)', inline('cat /etc/hosts')), filename: skill },
+    { code: withTools('Bash(cat /etc/hosts)', inline('cat /etc/hosts')), filename: skill },
+    { code: withTools('Bash', inline('cat ~/x')), filename: skill },
     // The rule does not judge `git`, a wrapper or a variable at the start.
     { code: inline('git status --short'), filename: skill },
     { code: inline('git push origin main'), filename: skill },
@@ -245,6 +255,21 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     { code: inline('./run.sh'), filename: 'docs/SKILL.md' },
   ],
   invalid: [
+    // A read-only command on a path outside the working directories can prompt.
+    ...[
+      'cat /etc/hosts',
+      'cat ~/x',
+      'cat ../../x',
+      'ls ..',
+      'ls a/../../x',
+      'grep -r todo ~',
+      'cat "/etc/hosts"',
+      'ls -la /tmp && ls',
+    ].map((text) => ({
+      code: withTools('Bash(git status)', inline(text)),
+      filename: skill,
+      errors: [unmatched(text.startsWith('ls -la') ? 'ls -la /tmp' : text)],
+    })),
     // A command that starts with the letters of a block word is still a command.
     ...['firebase deploy', 'file x', 'donext run', 'esacfoo x', 'for-each x', 'ifconfig eth0'].map(
       (command) => ({

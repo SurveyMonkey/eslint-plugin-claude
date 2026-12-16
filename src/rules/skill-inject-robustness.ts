@@ -3,6 +3,7 @@
 // commands as text, and it reads no settings file. The option `allow` gives it the rules that a
 // settings file holds.
 import type { MarkdownRuleDefinition } from '@eslint/markdown'
+import { READ_ONLY_WITHOUT_PATH } from '../data/bash-commands.ts'
 import { docsUrl } from '../docs-url.ts'
 import { parsedEntries, skillEntries } from '../permission-entries.ts'
 import { parsePermissionRule } from '../permission-rule.ts'
@@ -58,12 +59,47 @@ function allows(specifier: string | null, command: string): boolean {
   )
 }
 
-/** True when the rule does not judge the subcommand. These are a read-only command, a no-op, a
- *  word that ends a block, a test, a command with a wrapper, and a command with a variable. */
+/** True when `word` is a path outside the working directory. It starts with `/` or `~`, or it
+ *  has a `..` that leaves the directory. A flag and a relative path are inside. */
+function isOutside(word: string): boolean {
+  if (word.startsWith('-')) {
+    return false
+  }
+  if (/^[/~]/.test(word)) {
+    return true
+  }
+  let depth = 0
+  for (const segment of word.split('/')) {
+    if (segment === '..') {
+      depth -= 1
+    } else if (segment !== '' && segment !== '.') {
+      depth += 1
+    }
+    if (depth < 0) {
+      return true
+    }
+  }
+  return false
+}
+
+/** True for a read-only command that Claude Code runs without a prompt. The docs say that the
+ *  set runs "on paths in your working directories", so a path outside can prompt. `git` and the
+ *  commands that take no path keep the skip. */
+function readOnly(subcommand: string): boolean {
+  const [program, ...args] = wordsOf(subcommand) as [string, ...string[]]
+  if (!READ_ONLY.has(program)) {
+    return false
+  }
+  return program === 'git' || READ_ONLY_WITHOUT_PATH.includes(program) || !args.some(isOutside)
+}
+
+/** True when the rule does not judge the subcommand. These are a read-only command on no outside
+ *  path, a no-op, a word that ends a block, a test, a command with a wrapper, and a command with
+ *  a variable. */
 function skipped(subcommand: string): boolean {
   const program = wordsOf(subcommand)[0] as string
   return (
-    READ_ONLY.has(program) ||
+    readOnly(subcommand) ||
     NO_OP.has(program) ||
     NOT_A_COMMAND.test(subcommand) ||
     WRAPPERS.has(program) ||
