@@ -46,9 +46,10 @@ Before v2.1.195, write `^code-reviewer$`. An anchor makes the matcher a regular 
 
 ### What the rule reads
 
-- It reads a matcher that holds exact-match characters only.[^patterns] A regular expression is not a fault,
-  with one exception. For a value of a later version, the rule reports a regular expression that matches only
-  values of that version, such as `quota_auto_resume_.*`.
+- It reads a matcher that holds exact-match characters.[^patterns] It also reads a regular expression.
+  It reports a regular expression when each value that it matches is a value of a later version.
+  `quota_auto_resume_.*` is an example. The values can come from two versions. The rule then gives one
+  report, which names the first value of the earliest version.
 - The comma check and the hyphen check apply to the events that read a matcher in the exact-match form. These
   are the events with matcher support, except the two below. The comma check also covers an event with a fixed
   set of values.

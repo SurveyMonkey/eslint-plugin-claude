@@ -231,8 +231,25 @@ describe(`${name}: a value that a later version sends`, () => {
   it('reports a regular expression that matches only values of the version', () => {
     expect(ids('Notification', 'quota_auto_resume_.*', '2.1.100')).toEqual(['value'])
     expect(ids('Notification', '^auth_storage_failure$', '2.1.287')).toEqual(['value'])
+    expect(ids('Notification', '^auth_storage_failure$', '2.1.100')).toEqual(['value'])
     expect(ids('StopFailure', '^cloud_credential_error$', '2.1.266')).toEqual(['value'])
     expect(ids('StopFailure', '^cloud_credential_error$', '2.1.267')).toEqual([])
+  })
+
+  it('reports once a regular expression that matches only values of two later versions', () => {
+    const matcher = '^(auth_storage_failure|quota_auto_resume_fired)$'
+    expect(ids('Notification', matcher, '2.1.200')).toEqual(['value'])
+    // From v2.1.234 Claude Code sends quota_auto_resume_fired, so the matcher can fire.
+    expect(ids('Notification', matcher, '2.1.250')).toEqual([])
+    const [message] = lintJson(
+      name,
+      settings(hooks('Notification', [command()], matcher)),
+      FILES.project,
+      [{ minVersion: '2.1.200' }],
+    )
+    expect(message?.message).toBe(
+      'Claude Code sends "quota_auto_resume_fired" on Notification from v2.1.234. The option minVersion is 2.1.200.',
+    )
   })
 
   it('is silent for a regular expression that matches another value too, or none', () => {
