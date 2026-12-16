@@ -370,6 +370,7 @@ describe(`${name}: an unquoted variable in the command`, () => {
       // The `)` of a pattern ends no process substitution. bash prints `[/dev/fd/63#a][b]`.
       "printf '[%s]' <(case a in a) :;; esac)#$X",
       "printf '[%s]' <(case y in x|esac) :;; esac)#$X",
+      "printf '[%s]' <(case y in (a) :;; esac)#$X",
       // A `)` out of a case pattern and with no `(`. bash refuses it: "unexpected token `)'".
       'echo a) $X',
     ]) {
