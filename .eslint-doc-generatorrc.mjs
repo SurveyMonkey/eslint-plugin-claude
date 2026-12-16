@@ -429,6 +429,7 @@ const GROUPS = [
       'permissions-ignore-patterns',
       'sandbox-credentials-mask-fallback',
       'sandbox-domain-duplicate',
+      'sandbox-env-scrub-voided',
       'sandbox-platform-limits',
       'sandbox-weakening-options',
       'permissions-bash-glued-wildcard',

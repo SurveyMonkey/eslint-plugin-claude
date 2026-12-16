@@ -364,6 +364,7 @@ it('gives each rule a doc and a URL that names it', () => {
     'sandbox-domain-duplicate',
     'sandbox-domain-overlap',
     'sandbox-domain-syntax',
+    'sandbox-env-scrub-voided',
     'sandbox-excluded-commands-broad',
     'sandbox-excluded-commands-syntax',
     'sandbox-filesystem-disabled-conflict',

@@ -43,6 +43,9 @@ The rule is silent in these cases:
   only, and `allowWrite` or `denyWrite` entries do not count.
 - `credentials.preset` is `"none"` or not set. The rule reads only an explicit `"standard"`. The default is `"standard"`
   too, but a file with no `preset` states no protection. A report for it would fire on every managed `disabled: true`.
+- The file sets `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` to an on value in `env`. Claude Code then ignores `disabled`, so the
+  entries hold.[^disabled] [`sandbox-env-scrub-voided`](sandbox-env-scrub-voided.md) reports `disabled` there, so one
+  fault gets one report.
 - The file is a project file or a local file. See the next section.
 
 ### A project file

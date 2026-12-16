@@ -10,6 +10,7 @@ import { docsUrl } from '../docs-url.ts'
 import { lastMember } from '../marketplace-json.ts'
 import { stringEntries, valueAt } from '../permission-sandbox.ts'
 import { isHiddenDropIn, kindOf, MANAGED_SETTINGS_FILES } from '../settings-files.ts'
+import { scrubIsOn } from './sandbox-env-scrub-voided.ts'
 
 const name = 'sandbox-filesystem-disabled-conflict' as const
 
@@ -39,7 +40,9 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: MessageId }> = {
         const isOn =
           (disabled?.type === 'Boolean' && disabled.value) ||
           (disabled?.type === 'String' && disabled.value === 'true')
-        if (disabled === undefined || !isOn) {
+        // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on, Claude Code ignores `disabled`, so the
+        // entries hold. `sandbox-env-scrub-voided` reports `disabled` there.
+        if (disabled === undefined || !isOn || scrubIsOn(node)) {
           return
         }
         const entries: string[] = []
