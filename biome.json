@@ -20,7 +20,8 @@
       "!tests/fixtures/**/*.yaml",
       "!CHANGELOG.md",
       "!pnpm-lock.yaml",
-      "!docs/rules-inventory.md"
+      "!docs/rules-inventory.md",
+      "!docs/docs-snapshot/changelog.json"
     ]
   },
   "linter": {
