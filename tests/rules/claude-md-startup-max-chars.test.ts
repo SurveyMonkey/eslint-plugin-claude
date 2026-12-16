@@ -225,6 +225,9 @@ describe(`${RULE}: imports`, () => {
     expect(lint('CLAUDE.md', code, files)).toEqual([])
     expect(lint('.claude/CLAUDE.md', '@../CLAUDE.local.md\n', files)).toEqual([])
     expect(lint('CLAUDE.local.md', '@CLAUDE.md\n', { 'CLAUDE.md': big })).toEqual([])
+    // `paths` scopes a rule file only. An imported CLAUDE.md file with `paths` loads at launch.
+    const scoped = { 'CLAUDE.local.md': `${SCOPED}${big}` }
+    expect(lint('CLAUDE.md', '@CLAUDE.local.md\n', scoped)).toEqual([])
   })
 
   it('reports an imported subfolder CLAUDE.md at the import, as it loads at session start', () => {
