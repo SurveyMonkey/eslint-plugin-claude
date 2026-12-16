@@ -537,8 +537,8 @@ describe('scanCommands', () => {
   })
 
   it(`reads a case pattern } in a "\${ cmd; }" substitution (#1270)`, () => {
-    // bash 5.3.9 runs `rm` for the subject `}`. A `}` pattern after `;;` does not end the
-    // substitution, also in a nested `case` command.
+    // bash 5.3.9 runs `rm` when `}` is the subject of the command that holds the `}` pattern. A
+    // `}` pattern after `;;` does not end the substitution, also in a nested `case` command.
     expect(commandsOf(`echo "\${ case a in a) echo x;; }) rm -rf $T;; esac; }" b`)).toEqual([
       ['case', 'a', 'in', 'a'],
       ['echo', 'x'],

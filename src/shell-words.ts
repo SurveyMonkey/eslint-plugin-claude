@@ -256,9 +256,8 @@ export function closingBrace(text: string, open: number, nesting = 0): number | 
   // True in a `[[ ]]` test. There, the reader reads each word, to find the `]]`.
   let test = false
   // The open `case` commands at this level. The model is the `inCase` state of `scanCommands`, but
-  // here each command has a part, and `esac` ends the command. The last
-  // item is the innermost command. A brace starts a new level, and keeps the commands of the outer
-  // level until it ends.
+  // here each command has a part, and `esac` ends the command. The last item is the innermost
+  // command. A brace starts a new level, and keeps the commands of the outer level until it ends.
   let cases: CasePart[] = []
   const outerCases: CasePart[][] = []
   const push = (level: 'expansion' | 'group' | 'substitution') => {
