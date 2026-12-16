@@ -6,8 +6,8 @@
 // - a rule file in the `.claude/rules/` of a subfolder;
 // - a rule file with `paths` in the project `.claude/rules/`.
 // An import in a CLAUDE.md file of the start folder loads a file at launch. The rule skips such a
-// file, and `claude-md-startup-max-chars` reports it at the import. The rule also skips a file
-// when an import chain of the start folder holds a path in the repository that it cannot read.
+// file, and `claude-md-startup-max-chars` reports it at the import. An import chain of the start
+// folder can hold a path in the repository that the rule cannot read. Then the rule skips a file.
 // An import out of the repository, such as `@~/`, does not make the rule skip a file.
 // Claude Code does not load a `CLAUDE.local.md` from a `.claude/` folder. The rule skips it, and
 // the imports that it holds.
@@ -102,7 +102,8 @@ const rule: MarkdownRuleDefinition<{
         const longs =
           kind === 'rule' ? [] : longImports(file, sourceCode.text, bound, max, 'demand')
         // A file that a startup file imports loads at launch, with its imports.
-        // `claude-md-startup-max-chars` reports it at that import.
+        // `claude-md-startup-max-chars` reports it at that import. The rule also makes no report
+        // when a startup chain holds a path in the repository that it cannot read.
         if (
           (size <= max && longs.length === 0) ||
           mayLoadAtLaunch(file, gitTop(home) ?? home, bound)

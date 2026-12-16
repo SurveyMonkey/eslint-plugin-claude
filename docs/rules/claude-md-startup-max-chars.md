@@ -51,13 +51,15 @@ the folder that holds the file, or that holds its `.claude/` folder. The rule ta
 above the home as the start, as `claude-md-on-demand-max-chars` does. Without a `.git`, the start
 is the home. The two rules split the instruction files between them:
 
-- This rule checks the files of the start folder that load at launch.
+- This rule checks the files of the start folder that load at launch, and the files that they
+  import.
 - `claude-md-on-demand-max-chars` checks a `CLAUDE.md` file or a `.claude/rules/` file in a
-  subfolder. It also checks a project rule file with `paths`. These files load on demand.
+  subfolder. It also checks a project rule file with `paths`. These files load on demand. When a
+  startup file imports such a file, this rule reports it, and the other rule does not.
 
 A session that starts in a subfolder of the repository loads the files of that subfolder at
-launch. This rule does not report them, and `claude-md-on-demand-max-chars` does, at the same
-default size.
+launch. This rule does not report them. `claude-md-on-demand-max-chars` reports them at the same
+default size, except a file that a startup file imports.
 
 Not checked:
 

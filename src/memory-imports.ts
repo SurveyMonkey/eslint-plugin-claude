@@ -311,8 +311,9 @@ export interface Chain {
   tooDeep: Map<number, string>
   /** True when the chain holds a path that the rule cannot read: a file or link that fails, or an import out of the repository. */
   unreadable: boolean
-  /** True when the chain holds a path in the repository that the rule cannot read, at a hop from
-   *  which an import can still load a file. An import out of the repository does not count. */
+  /** True when the chain holds a path in the repository that the rule cannot read. The path must
+   *  be at a hop from which an import can still load a file. An import out of the repository
+   *  does not count. */
   blind: boolean
 }
 
@@ -507,9 +508,9 @@ const START_FILES = ['CLAUDE.md', path.join('.claude', 'CLAUDE.md'), 'CLAUDE.loc
 /** True when a startup file can load `file` at launch. A startup file is one of `START_FILES` in
  *  the folder `start`. The check follows the imports of each startup file to four hops, as
  *  `longImports` does. The result is also true when the check meets a path in `bound` that it
- *  cannot read, because that path can import `file`. A path out of `bound`, such as an import
- *  from `~/`, does not count: such a file seldom imports a file of the project. It reads no file
- *  out of the folder `bound`. */
+ *  cannot read. That path can import `file`. The path must be short of hop four, as in
+ *  `Chain.blind`. A path out of `bound` does not count (ruling 35 on #1453). An example is an
+ *  import from `~/`. It reads no file out of the folder `bound`. */
 export function mayLoadAtLaunch(file: string, start: string, bound: string): boolean {
   const real = realOf(file)
   const key = typeof real === 'string' ? real : path.resolve(file)
