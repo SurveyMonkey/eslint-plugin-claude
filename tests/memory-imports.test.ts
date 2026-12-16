@@ -421,10 +421,63 @@ describe('mayLoadAtLaunch', () => {
     expect(may(tree(local), 'pkg/CLAUDE.md')).toBe(false)
   })
 
-  it('is true when a chain of a startup file holds a path that it cannot read', () => {
-    expect(may(tree({ 'CLAUDE.md': '@~/x.md\n' }), 'pkg/CLAUDE.md')).toBe(true)
-    expect(may(tree({ 'CLAUDE.md': '@../out.md\n' }), 'pkg/CLAUDE.md')).toBe(true)
+  // Mid-round ruling 35 on #1453: a file out of the project seldom imports a file of the project.
+  it('is false when a chain of a startup file holds a path out of the repository', () => {
+    for (const out of ['@~/x.md', '@../out.md', '@/no/such/out.md', '@https://x.test/y.md']) {
+      expect(may(tree({ 'CLAUDE.md': `${out}\n` }), 'pkg/CLAUDE.md'), out).toBe(false)
+      const nested = { 'CLAUDE.md': '@a.md\n', 'a.md': `${out}\n` }
+      expect(may(tree(nested), 'pkg/CLAUDE.md'), out).toBe(false)
+    }
   })
+
+  it.skipIf(noLinks)(
+    'is false for a link out of the repository, in a chain or as a startup file',
+    () => {
+      // A link to the folder above the repository, which exists.
+      const chain = tree({ 'CLAUDE.md': '@ext @ext/x.md\n' })
+      link(chain, 'ext', '..')
+      expect(may(chain, 'pkg/CLAUDE.md')).toBe(false)
+      const start = tree({})
+      link(start, 'CLAUDE.md', '..')
+      expect(may(start, 'pkg/CLAUDE.md')).toBe(false)
+    },
+  )
+
+  it.skipIf(noLinks)(
+    'is true for a dangling link in a chain, at a hop that can still import',
+    () => {
+      const near = tree({ 'CLAUDE.md': '@a.md\n' })
+      link(near, 'a.md', 'gone.md')
+      expect(may(near, 'pkg/CLAUDE.md')).toBe(true)
+      // A path at hop three can import a file at hop four.
+      const three = tree(chainOf(2, { 'f2.md': '@f3.md\n' }))
+      link(three, 'f3.md', 'gone.md')
+      expect(may(three, 'pkg/CLAUDE.md')).toBe(true)
+      // A path at hop four can import no file that loads.
+      const four = tree(chainOf(3, { 'f3.md': '@f4.md\n' }))
+      link(four, 'f4.md', 'gone.md')
+      expect(may(four, 'pkg/CLAUDE.md')).toBe(false)
+    },
+  )
+
+  it.skipIf(chmodCannotBlock)(
+    'is true for a file in a chain that it cannot read, short of hop four',
+    () => {
+      const near = tree({ 'CLAUDE.md': '@a.md\n', 'a.md': 'a\n' })
+      withoutAccess(path.join(near, 'a.md'), () => {
+        expect(may(near, 'pkg/CLAUDE.md')).toBe(true)
+      })
+      const four = tree(chainOf(4))
+      withoutAccess(path.join(four, 'f4.md'), () => {
+        expect(may(four, 'pkg/CLAUDE.md')).toBe(false)
+      })
+      // A folder of the repository that it cannot read.
+      const locked = tree({ 'CLAUDE.md': '@locked/x.md\n', 'locked/y.md': 'y\n' })
+      withoutAccess(path.join(locked, 'locked'), () => {
+        expect(may(locked, 'pkg/CLAUDE.md')).toBe(true)
+      })
+    },
+  )
 
   it.skipIf(noLinks)('is true for a dangling startup file, and a startup link to the file', () => {
     const dangling = tree({})

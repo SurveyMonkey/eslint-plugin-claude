@@ -3,7 +3,7 @@
 // `/status` for such a file when it is too large. With a 200K context window, the warning starts
 // at 40,000 characters per file. These files load at session start:
 // - the CLAUDE.md, .claude/CLAUDE.md and CLAUDE.local.md of the start folder;
-// - the files that they import, to four hops, also a subfolder CLAUDE.md or a rule file;
+// - the files that they import, to four hops, also a subfolder file or a rule file with `paths`;
 // - a project rule file with no `paths`.
 // The start folder is the git top above the home of the file, else the home, as in
 // `claude-md-on-demand-max-chars`. That rule checks the files that load on demand. The rule
@@ -99,7 +99,7 @@ const rule: MarkdownRuleDefinition<{
         if (kind === 'rule') {
           return
         }
-        // An import loads a subfolder CLAUDE.md or a rule file with `paths` at launch. So the rule
+        // An import loads a subfolder file or a rule file with `paths` at launch. So the rule
         // reports it at the import, and `claude-md-on-demand-max-chars` stays silent on it.
         for (const long of longImports(
           file,

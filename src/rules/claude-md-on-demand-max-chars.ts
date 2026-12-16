@@ -7,8 +7,9 @@
 // - a rule file with `paths` in the project `.claude/rules/`.
 // An import in a CLAUDE.md file of the start folder loads a file at launch. The rule skips such a
 // file, and `claude-md-startup-max-chars` reports it at the import. The rule also skips a file
-// when an import chain of the start folder holds a path that it cannot read.
-// Claude Code does not load a `.claude/CLAUDE.local.md` from that place. The rule skips it, and
+// when an import chain of the start folder holds a path in the repository that it cannot read.
+// An import out of the repository, such as `@~/`, does not make the rule skip a file.
+// Claude Code does not load a `CLAUDE.local.md` from a `.claude/` folder. The rule skips it, and
 // the imports that it holds.
 // The home of a file is its folder, or the folder that holds its `.claude/`. The start folder is
 // the git top above the home, else the home, as in `claude-md-combined-size`. The docs check the

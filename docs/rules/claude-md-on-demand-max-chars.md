@@ -72,8 +72,10 @@ An import loads a file with the file that imports it.[^import] So a file that a 
 example is a subfolder `CLAUDE.md` that the root `CLAUDE.md` imports. The rule follows the
 imports of these three files to four hops. It stays silent on a file that they load, and on the
 imports of that file. `claude-md-startup-max-chars` reports the file at the import. If a chain of
-these imports holds a path that the rule cannot read, the rule makes no report. That path can
-import the linted file. An example is an import from `~/`.
+these imports holds a path in the repository that the rule cannot read, the rule makes no
+report. That path can import the linted file. An example is a dangling link. A path out of the
+repository, such as an import from `~/`, does not stop a report. Such a file seldom imports a
+file of the project.
 
 Not checked:
 

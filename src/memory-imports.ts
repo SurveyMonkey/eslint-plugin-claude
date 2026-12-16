@@ -188,11 +188,11 @@ export function candidates(imported: MemoryImport): string[] {
  *  `UNREADABLE`. */
 export type Located = { real: string } | 'missing' | Unreadable
 
-/** The result for a path where `realOf` gives null. The helper walks up to the
- *  nearest part that exists. The result is `UNREADABLE` in three cases. The
- *  helper meets a dangling link. It meets a part that it cannot read. The
- *  real path is out of `bound`. Otherwise the path is missing. */
-function missingOf(file: string, bound: string): 'missing' | Unreadable {
+/** Where the path `file` is: `'in'` or `'out'` of `bound`, or `UNREADABLE`. For a path that is
+ *  not there, the helper walks up to the nearest part that exists, and adds the parts that do
+ *  not. The result is `UNREADABLE` when the helper meets a dangling link, or a part that it
+ *  cannot read. */
+function placeOf(file: string, bound: string): 'in' | 'out' | Unreadable {
   const rest: string[] = []
   let at = path.resolve(file)
   let real = realOf(at)
@@ -204,9 +204,17 @@ function missingOf(file: string, bound: string): 'missing' | Unreadable {
     at = path.dirname(at)
     real = realOf(at)
   }
-  return typeof real === 'string' && isInside(path.join(real, ...rest), bound)
-    ? 'missing'
-    : UNREADABLE
+  if (typeof real !== 'string') {
+    return UNREADABLE
+  }
+  return isInside(path.join(real, ...rest), bound) ? 'in' : 'out'
+}
+
+/** The result for a path where `realOf` gives null. The result is `UNREADABLE` in three cases.
+ *  The helper meets a dangling link. It meets a part that it cannot read. The real path is out
+ *  of `bound`. Otherwise the path is missing. */
+function missingOf(file: string, bound: string): 'missing' | Unreadable {
+  return placeOf(file, bound) === 'in' ? 'missing' : UNREADABLE
 }
 
 /** Find `file`. A real path out of `bound` is `UNREADABLE`. So is a dangling
@@ -261,6 +269,9 @@ export interface Chain {
   tooDeep: Map<number, string>
   /** True when the chain holds a path that the rule cannot read: a file or link that fails, or an import out of the repository. */
   unreadable: boolean
+  /** True when the chain holds a path in the repository that the rule cannot read, at a hop from
+   *  which an import can still load a file. An import out of the repository does not count. */
+  blind: boolean
 }
 
 interface Step {
@@ -283,6 +294,7 @@ export function followImports(file: string, text: string, bound: string, limit: 
     imported: new Map(),
     tooDeep: new Map(),
     unreadable: false,
+    blind: false,
   }
   const seen = new Set([rootKey])
   const queue: Step[] = [{ file: path.resolve(file), text, hops: 0, top: -1 }]
@@ -294,10 +306,14 @@ export function followImports(file: string, text: string, bound: string, limit: 
         // A word with a colon, such as `@alice:`, is text and not a path to read.
         continue
       }
-      const found =
-        forms.length === 0 ? UNREADABLE : findImport(path.dirname(step.file), forms, bound)
+      const dir = path.dirname(step.file)
+      const found = forms.length === 0 ? UNREADABLE : findImport(dir, forms, bound)
+      // A path at the limit can import no file that loads.
+      const reach = step.hops + 1 < limit
       if (found === UNREADABLE) {
         chain.unreadable = true
+        chain.blind ||=
+          reach && forms.some((form) => placeOf(path.resolve(dir, form), bound) === UNREADABLE)
       }
       if (typeof found !== 'object' || seen.has(found.real)) {
         continue
@@ -319,6 +335,7 @@ export function followImports(file: string, text: string, bound: string, limit: 
       if (loadedText === UNREADABLE) {
         // A file that fails to read can hold any import.
         chain.unreadable = true
+        chain.blind ||= reach
         continue
       }
       chain.loaded.set(found.real, step.hops + 1)
@@ -404,8 +421,8 @@ export type LoadTime = 'launch' | 'demand'
 /** The files that the imports of `file`, whose text is `text`, load to four hops, with more than
  *  `max` characters. Each one comes with the import of `file` that leads to it. `when` tells when
  *  `file` loads. The result leaves out a file that has its own report at the same load time:
- *  - At launch, a file that loads at launch with no import. An import loads a subfolder file at
- *    launch, so the result keeps it.
+ *  - At launch, a file that loads at launch with no import. An import loads a subfolder file or a
+ *    rule file with `paths` at launch, so the result keeps it.
  *  - On demand, a CLAUDE.md, CLAUDE.local.md or rule file.
  *  The result keeps a `.claude/CLAUDE.local.md`, which has no check of its own. It reads no file
  *  out of the folder `bound`. */
@@ -437,25 +454,35 @@ export function longImports(
 // CLAUDE.md or CLAUDE.local.md file, and not those of a rule file.
 const START_FILES = ['CLAUDE.md', path.join('.claude', 'CLAUDE.md'), 'CLAUDE.local.md']
 
-/** True when a startup file can load `file` at launch. A startup file is a CLAUDE.md file of the
- *  folder `start`. The check follows the imports of each startup file to four hops, as
- *  `longImports` does. The result is also true when the check meets a path that it cannot read,
- *  because that path can import `file`. It reads no file out of the folder `bound`. */
+/** True when a startup file can load `file` at launch. A startup file is one of `START_FILES` in
+ *  the folder `start`. The check follows the imports of each startup file to four hops, as
+ *  `longImports` does. The result is also true when the check meets a path in `bound` that it
+ *  cannot read, because that path can import `file`. A path out of `bound`, such as an import
+ *  from `~/`, does not count: such a file seldom imports a file of the project. It reads no file
+ *  out of the folder `bound`. */
 export function mayLoadAtLaunch(file: string, start: string, bound: string): boolean {
   const real = realOf(file)
   const key = typeof real === 'string' ? real : path.resolve(file)
   for (const name of START_FILES) {
-    const found = locate(path.join(start, name), bound)
+    const at = path.join(start, name)
+    const found = locate(at, bound)
     if (found === 'missing') {
       continue
     }
-    const text = found === UNREADABLE ? UNREADABLE : readImported(found.real)
+    if (found === UNREADABLE) {
+      if (placeOf(at, bound) === UNREADABLE) {
+        return true
+      }
+      // A startup file that links out of the repository counts as an import out of it.
+      continue
+    }
+    const text = readImported(found.real)
     if (text === UNREADABLE) {
       return true
     }
     if (text !== null) {
-      const chain = followImports(path.join(start, name), text, bound, IMPORT_DEPTH)
-      if (chain.unreadable || chain.loaded.has(key)) {
+      const chain = followImports(at, text, bound, IMPORT_DEPTH)
+      if (chain.blind || chain.loaded.has(key)) {
         return true
       }
     }

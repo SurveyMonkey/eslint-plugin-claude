@@ -333,11 +333,57 @@ describe(`${RULE}: a file that a startup file imports`, () => {
     expect(ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '@missing.md\n' }))).toEqual(['tooLong'])
   })
 
-  it('makes no report when a chain of a startup file holds a path that it cannot read', () => {
-    // A file out of the repository can import the linted file.
-    expect(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '@~/.claude/mine.md\n' })).toEqual([])
+  // Mid-round ruling 35 on #1453: a file out of the project seldom imports a file of the project.
+  it('still reports when a chain of a startup file imports a path out of the repository', () => {
+    expect(ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '@~/.claude/mine.md\n' }))).toEqual([
+      'tooLong',
+    ])
     const nested = { 'CLAUDE.md': '@a.md\n', 'a.md': '@../outside.md\n' }
-    expect(lint('pkg/CLAUDE.md', big, nested)).toEqual([])
+    expect(ids(lint('pkg/CLAUDE.md', big, nested))).toEqual(['tooLong'])
+  })
+
+  it.skipIf(noLinks)('makes no report when a chain of a startup file holds a dangling link', () => {
+    const dir = tree({ 'CLAUDE.md': '@a.md\n' })
+    link(dir, 'a.md', 'gone.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+  })
+
+  it.skipIf(chmodCannotBlock)(
+    'makes no report when it cannot read a file of a startup chain',
+    () => {
+      const dir = tree({ 'CLAUDE.md': '@a.md\n', 'a.md': '# A\n' })
+      withoutAccess(path.join(dir, 'a.md'), () => {
+        expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+      })
+    },
+  )
+
+  it('stays silent on an import of an imported file at hop five from the root', () => {
+    // The root imports `pkg/CLAUDE.md`, so the chain of its imports counts from the root. The
+    // file `pkg/d.md` is at hop five, and does not load.
+    const files = {
+      'CLAUDE.md': '@pkg/CLAUDE.md\n',
+      'pkg/CLAUDE.md': '@a.md\n',
+      'pkg/a.md': '@b.md\n',
+      'pkg/b.md': '@c.md\n',
+      'pkg/c.md': '@d.md\n',
+      'pkg/d.md': big,
+    }
+    expect(lint('pkg/CLAUDE.md', '@a.md\n', files)).toEqual([])
+    // With no import from the root, `pkg/d.md` is at hop four from `pkg/CLAUDE.md`, and loads.
+    const alone = { ...files, 'CLAUDE.md': '# Project\n' }
+    expect(ids(lint('pkg/CLAUDE.md', '@a.md\n', alone))).toEqual(['importTooLong'])
+  })
+
+  it('finds the start folder with no .git, for a rule file with paths that the root imports', () => {
+    const files = { 'CLAUDE.md': '@.claude/rules/x.md\n', '.claude/rules/x.md': `${SCOPED}${big}` }
+    expect(lint('.claude/rules/x.md', `${SCOPED}${big}`, files, false)).toEqual([])
+  })
+
+  it.skipIf(noLinks)('stays silent on a link that a startup file imports by its real path', () => {
+    const dir = tree({ 'CLAUDE.md': '@docs/guide.md\n', 'docs/guide.md': big })
+    link(dir, 'pkg/CLAUDE.md', '../docs/guide.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
   })
 
   it.skipIf(noLinks)('makes no report when a startup file is a dangling link', () => {

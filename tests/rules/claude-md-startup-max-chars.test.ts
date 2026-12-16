@@ -265,6 +265,21 @@ describe(`${RULE}: imports`, () => {
     expect(lint('CLAUDE.md', '@pkg/CLAUDE.md\n', { 'pkg/CLAUDE.md': chars(40000) })).toEqual([])
   })
 
+  it('reports the imports of an imported subfolder CLAUDE.md, to four hops from the root', () => {
+    const files = {
+      'pkg/CLAUDE.md': '@a.md\n',
+      'pkg/a.md': '@b.md\n',
+      'pkg/b.md': '@c.md\n',
+      'pkg/c.md': big,
+    }
+    const messages = lint('CLAUDE.md', '@pkg/CLAUDE.md\n', files)
+    expect(ids(messages)).toEqual(['importTooLong'])
+    expect(messages[0]?.message).toContain('`pkg/c.md`')
+    // `pkg/d.md` is at hop five from the root, and does not load.
+    const five = { ...files, 'pkg/c.md': '@d.md\n', 'pkg/d.md': big }
+    expect(lint('CLAUDE.md', '@pkg/CLAUDE.md\n', five)).toEqual([])
+  })
+
   it('leaves an imported CLAUDE.md of a subfolder with its own .git to its own check', () => {
     // The rule reads such a subfolder as a start folder, so its CLAUDE.md loads at launch.
     const files = { 'sub/.git/HEAD': 'ref\n', 'sub/CLAUDE.md': big }
