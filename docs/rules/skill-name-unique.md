@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/skill-name-unique, which reports each skill and command file whose command name is also the command name of another file in the same .claude directory or plugin, with a folding of case, spacing, invisible characters, compatibility forms and dashes.
+description: The ESLint rule claude/skill-name-unique, which reports each skill and command file whose command name is also the command name of another file in the same .claude directory or plugin.
 owner: brianespinosa
 created: 2026-09-30
 related_issues: [8]
@@ -39,14 +39,8 @@ The command name of a file comes from these sources:[^name]
 - A command file: its path below `commands/`, without `.md`, with each `/` as `:`. The rule does
   not read the `name` field of a command file.
 
-The rule compares names after it removes the differences that Claude Code ignores for a synced
-skill:[^fold]
-
-- letter case
-- spacing, such as a space, a tab or a no-break space
-- invisible characters, such as a zero-width space or a soft hyphen
-- compatibility forms, such as fullwidth letters
-- dash variants, such as a Unicode hyphen, an en dash or a minus sign
+The rule compares names exactly. The docs give no folding of letter case, width or dash
+variants. So `Deploy` and `deploy` are two names, and so are `deploy` and a fullwidth `deploy`.
 
 The rule does not compare a folder or command name that Claude Code refuses. Claude Code does
 not load such a skill or command, and [`skill-name-characters`](skill-name-characters.md) reports
@@ -77,7 +71,7 @@ A folder in the `skills/` directory of a plugin, or a folder that a manifest `sk
 an exception. Claude Code loads it, and the refused characters become hyphens in the command
 name.[^characters] `skill-name-characters` does not report it. A plugin skill with a loaded `name`
 has that name. Without a loaded `name`, the rule puts the hyphens in the folder name, and then
-compares it. The rule puts in the hyphens before it removes the differences above.
+compares it.
 
 The docs name only the refused characters. A probe of Claude Code 2.1.322 showed a wider change.
 Each UTF-16 code unit that is not an ASCII letter, an ASCII digit, `_` or `-` became one hyphen.
@@ -90,7 +84,7 @@ The rule uses this probe result, because no docs text gives the full mapping. Ex
 - A family emoji of three people is eight code units, so it gives eight hyphens.
 
 So a plugin folder `a.b` and a plugin folder `a-b` give a report in each file. The probe kept the
-letter case, the digits and `_`. The rule still compares the names without case. The probe kept
+letter case, the digits and `_`. The probe kept
 a plugin command file name, a plugin `name` field and a project skill folder name as they are.
 `claude plugin validate` 2.1.322 passed a plugin with the skill folders `a.b`, `a-b`,
 `caf<U+00E9>` and `caf<U+00E8>`. Claude Code loaded the four skills under two command names.
@@ -104,11 +98,8 @@ It loads a plugin skill folder of soft hyphens. Each soft hyphen becomes one hyp
 `/plugin:-` and `/plugin:--` are two names. A plugin folder `<U+00AD>` and a plugin folder `-`
 give a report in each file.
 
-A letter from another alphabet that looks like a Latin letter is a different name. `my_app` and
-`my-app` are different names.
-
-The docs give this folding for a synced skill that has the same name as another command. The
-rule uses it for the names in one scope, because the docs give no other rule.
+A letter from another alphabet that looks like a Latin letter is a different name.[^lookalike]
+`my_app` and `my-app` are different names.
 
 The rule reports on each file of a collision, not only on the second file. A rule that lints
 one file cannot know the order of the files. The report is on the `name` value, or on line 1
@@ -163,11 +154,11 @@ A plugin manifest that the rule cannot read can set `commands`. This holds for a
 `plugin.json` that does not parse to an object. The rule then reads no `commands/` folder of that
 plugin, and gives no command report for it. The rule still compares skill names. A command file that the rule cannot read still counts, because its path gives its name.
 
-Fail, `.claude/skills/deploy/SKILL.md` and `.claude/skills/ship/SKILL.md` with `name: Deploy`:
+Fail, `.claude/skills/deploy/SKILL.md` and `.claude/skills/ship/SKILL.md` with `name: deploy`:
 
 ```markdown
 ---
-name: Deploy
+name: deploy
 ---
 ```
 
@@ -186,6 +177,6 @@ Put the rule in `rules`, in the config block that extends `claude/recommended`. 
 
 [^resolve]: [Extend Claude with skills: Resolve skills that share a name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
 [^name]: [Extend Claude with skills: How a skill gets its command name](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name)
-[^fold]: [Extend Claude with skills: When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
+[^lookalike]: [Extend Claude with skills: When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
 [^characters]: [Extend Claude with skills: Characters a skill name can't hold](https://code.claude.com/docs/en/skills#characters-a-skill-name-cant-hold)
 [^manifest]: [Plugin manifest reference: Fields](https://code.claude.com/docs/en/plugins/manifest-reference#fields)
