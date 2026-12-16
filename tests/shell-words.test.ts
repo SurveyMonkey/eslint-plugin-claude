@@ -612,6 +612,20 @@ describe('scanCommands', () => {
       ['p', '$X', 'x'],
       ['echo', '<`p \\\\$X \\x`>'],
     ])
+    // bash 5.3.9 prints `[x]` for `p \\x`, and `[a b]` for `p \$'a b'` and for `p a\ b`. The
+    // reader removes only the four escapes, so the inner text keeps `\x`, `$'a b'` and `\ `.
+    expect(commandsOf('echo "`p \\\\x`"')).toEqual([
+      ['p', 'x'],
+      ['echo', '`p \\\\x`'],
+    ])
+    expect(commandsOf('echo "`p \\$\'a b\'`"')).toEqual([
+      ['p', 'a b'],
+      ['echo', "`p \\$'a b'`"],
+    ])
+    expect(commandsOf('echo "`p a\\ b`"')).toEqual([
+      ['p', 'a b'],
+      ['echo', '`p a\\ b`'],
+    ])
   })
 
   it('opens no substitution at a ( or a { after $$ in double quotes (#1268)', () => {
@@ -638,6 +652,24 @@ describe('scanCommands', () => {
     // bash 5.3.9 refuses each line ("unexpected EOF"), and runs no part of it.
     expect(commandsOf('echo "$(rm -rf $T')).toEqual([['echo', '$(rm -rf $T']])
     expect(commandsOf('echo "`rm -rf $T')).toEqual([['echo', '`rm -rf $T']])
+  })
+
+  it('gives no commands for an arithmetic expansion in double quotes (#1268)', () => {
+    // bash 5.3.9 prints `avg 2` with `total=6 count=3`, and runs no `total/count` command.
+    expect(commandsOf('echo "avg $((total/count))"')).toEqual([['echo', 'avg $((total/count))']])
+    expect(commandsOf('echo "$((1)) $(date)"')).toEqual([['date'], ['echo', '$((1)) $(date)']])
+    // bash 5.3.9 prints `hi`: the inner `)` is not the one before the last `)`, so the text is a
+    // command substitution that holds a subshell.
+    expect(commandsOf('echo "$((echo hi) )"')).toEqual([
+      ['echo', 'hi'],
+      ['echo', '$((echo hi) )'],
+    ])
+  })
+
+  it('reads a substitution in double quotes with many commands (#1268)', () => {
+    // A spread of 200000 commands into `splice` overflows the call stack.
+    expect(commandsOf(`echo "$(${':;'.repeat(200_000)})"`)).toHaveLength(200_001)
+    expect(commandsOf(`echo "\${| ${':;'.repeat(200_000)} }"`)).toHaveLength(200_001)
   })
 
   it(`reads a case pattern } in a "\${ cmd; }" substitution (#1270)`, () => {
@@ -1786,7 +1818,7 @@ describe('scanCommands', () => {
       ['echo', '$(echo \\) \\" x)', 'y'],
     ])
     // bash removes the backslash before the inner backtick, and then refuses the text of the pair
-    // ("unexpected EOF"). The reader reads the backtick as the start of a new pair.
+    // ("unexpected EOF"). It runs no command of the pair, but the reader gives `echo` and `b`.
     expect(commandsOf('echo "a `echo \\` b` c" d')).toEqual([
       ['echo'],
       ['b'],

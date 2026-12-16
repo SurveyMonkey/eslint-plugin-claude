@@ -616,9 +616,11 @@ export interface Command {
  *  ANSI-C quote (`$'...'`), a backslash escapes the next character. In double quotes, a
  *  substitution is part of the word, and holds quotes of its own. This is true of `$(...)`, a
  *  backtick pair, `${ cmd; }` and `${| cmd; }`. Each also gives its own commands, before the
- *  command of the word. A `$(` or a backtick with no end gives no commands: bash refuses the line. A
- *  `${...}` expansion in double quotes holds quotes of its own too, as in `quoteEnd`. In double
- *  quotes, `$$` is a parameter, so a `(` or a `{` after it starts no substitution.
+ *  command of the word. An arithmetic expansion, `$((...))`, gives no commands, also for a
+ *  substitution in it. A `$(` or a backtick with no end gives no commands: bash refuses the line.
+ *  A `$(` that is too deep for `closingParen` also gives no commands. A `${...}` expansion in
+ *  double quotes holds quotes of its own too, as in `quoteEnd`. In double quotes, `$$` is a
+ *  parameter, so a `(` or a `{` after it starts no substitution and no expansion.
  *  A `${...}` expansion is part of the word, with its spaces, operators and parentheses.
  *  A new line stays in it when the next line has a `}`. A command or process substitution in it
  *  gives its own commands. After the substitution, the rest of the expansion is a new command. */
@@ -677,9 +679,9 @@ export function scanCommands(line: string): Command[] {
       open = false
     }
   }
-  // The index in `commands` where the current command starts. The commands of a `${ cmd; }` in it go
-  // there, so they do not come between the parts of a command that `>&2` or `&>` divides. `shown`
-  // holds each of those commands whose output is the output of the line.
+  // The index in `commands` where the current command starts. The commands of a substitution in
+  // double quotes in it go there, so they do not come between the parts of a command that `>&2` or
+  // `&>` divides. `shown` holds each of those commands whose output is the output of the line.
   let start = 0
   let shown: Command[] = []
   // `divided` is true when the `&` of a redirect ends the command, as in `>&`, `<&` or `&>`. The
@@ -711,9 +713,18 @@ export function scanCommands(line: string): Command[] {
       ...command,
       stdout: out && command.stdout,
     }))
-    commands.splice(start, 0, ...inner)
+    // A spread of a long list into `splice` or `push` overflows the call stack, so these calls add
+    // one item at a time.
+    const after = commands.splice(start)
+    for (const command of [...inner, ...after]) {
+      commands.push(command)
+    }
     start += inner.length
-    shown.push(...inner.filter(({ stdout }) => stdout))
+    for (const command of inner) {
+      if (command.stdout) {
+        shown.push(command)
+      }
+    }
   }
   for (let i = 0; i < line.length; i++) {
     const char = line.charAt(i)
@@ -776,7 +787,10 @@ export function scanCommands(line: string): Command[] {
       i++
     } else if (quote === '"' && char === '$' && line.startsWith('(', i + 1)) {
       const end = closingParen(line, i + 1)
-      if (end < line.length) {
+      // In `$((...))`, the inner parentheses end at the `)` before the last one. bash reads that
+      // text as arithmetic, and runs no command.
+      const arithmetic = line.startsWith('((', i + 1) && closingParen(line, i + 2) === end - 1
+      if (end < line.length && !arithmetic) {
         spliceInner(line.slice(i + 2, end))
       }
       word += line.slice(i, end + 1)
