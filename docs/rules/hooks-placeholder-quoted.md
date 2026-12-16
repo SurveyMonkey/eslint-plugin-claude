@@ -7,7 +7,7 @@ related_issues: [10]
 stale_after: 2027-04-10
 generated:
   by: claude-code
-  at: 2026-10-22T00:00:00Z
+  at: 2026-12-15T00:00:00Z
 ---
 
 # claude/hooks-placeholder-quoted
@@ -39,6 +39,10 @@ The rule also reads inside `$(...)` and a backtick pair. The text there has its 
 `$(cat "$CLAUDE_PROJECT_DIR"/x)` passes. The rule reports `$(cat $CLAUDE_PROJECT_DIR/x)`, also inside
 double quotes. bash splits the path in the substitution.
 
+Past 100 levels of substitutions, the rule stops (`MAX_NESTING`). Then it reports the first placeholder in the text
+of a substitution at level 100. That text holds each deeper level. The report comes also in quotes, and after a
+backslash or a `$$`.
+
 ### What `claude plugin validate` reports
 
 `claude plugin validate` warns about an unquoted variable in a shell-form command of a plugin hooks file. It does
@@ -52,9 +56,12 @@ and of a project subagent.
 - A hook with `shell` set to `"powershell"`. [`hooks-powershell-placeholder`](hooks-powershell-placeholder.md)
   reads the quote rules of PowerShell.
 - A placeholder in a shell comment. The shell does not run a comment.
-- A line with a `case` command in `$(...)`. The rule cannot tell the `)` of a pattern from the `)` that ends the
-  substitution. It also skips a line with a `case` word and a later `in` word in `$(...)`, such as
-  `$(echo case x in y)`.
+- A bare variable after `$$`, such as `$$CLAUDE_PROJECT_DIR`. bash reads `$$` as the process ID, and the name
+  after it as text. After `$$$`, the variable expands, and the rule reads it. Claude Code replaces
+  `${CLAUDE_PROJECT_DIR}` before the shell runs, so `$${CLAUDE_PROJECT_DIR}` gets a report.
+- The text from a `$(...)` with a `case` command in it to the end of its level. The rule cannot tell the `)` of a
+  pattern from the `)` that ends the substitution. It reads the text before that `$(`. It also skips the text
+  from a `$(...)` with a `case` word and a later `in` word, such as `$(echo case x in y)`.
 - A `command` that is not a string, and a handler that is not a `command` hook.
 
 [`hooks-prefer-exec-form`](hooks-prefer-exec-form.md) reports a placeholder in shell form, quoted or not. A hook

@@ -111,6 +111,68 @@ describe(`${name}: an unquoted placeholder`, () => {
     expect(run(`printf "[%s]" <(true) #${P}`)).toEqual([])
   })
 
+  it('reads a substitution after a process substitution and a #', () => {
+    // bash 5.3.9 prints `</dev/fd/63#x><</p/a><b/x>>`: the `#` starts no comment.
+    for (const text of [
+      'cat <(true)#x "$(cat $CLAUDE_PROJECT_DIR/x)"',
+      'cat >(true)#x "$(cat $CLAUDE_PROJECT_DIR/x)"',
+      'cat <(echo "(")#x "$(cat $CLAUDE_PROJECT_DIR/x)"',
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+    // bash 5.3.9 prints `</dev/fd/63>`: a `#` after a blank or after a subshell starts a comment.
+    for (const text of [
+      'cat <(true) #x "$(cat $CLAUDE_PROJECT_DIR/x)"',
+      '(cat <(true))# "$(cat $CLAUDE_PROJECT_DIR/x)"',
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `[y]`: a `#` after the `)` of a case pattern starts a comment.
+    expect(run('case x in a)# $(cat $CLAUDE_PROJECT_DIR/x)\necho y;; esac')).toEqual([])
+  })
+
+  it(`reads the quotes of a \${...} expansion in double quotes`, () => {
+    // bash 5.3.9 prints `['']`, `['}']`, `[]` or `[a]`, then `[</p/a><b/x>]`. In the expansion, a
+    // single quote holds a `"` and a `}`, and a double quote opens a new quote.
+    for (const text of [
+      `echo "\${x:-'"'}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo "\${x:-'}'}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo "\${x#'"'}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo "\${x:-\${y:-'"'}}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo "\${x:-'\\'}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      `echo "\${x:-"a"}" "$(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // bash 5.3.9 prints `[} </p/a><b/x>]`.
+      `echo "\${x:-"}"} $(cat $CLAUDE_PROJECT_DIR/x)"`,
+      // bash 5.3.9 prints `['</p/a><b/x>']`: the shell runs a substitution in the single quotes.
+      `echo "\${x:-'$(cat $CLAUDE_PROJECT_DIR/x)'}"`,
+      // bash 5.3.9 prints `[a '</p/a><b/x>']`: out of the expansion, a single quote is text.
+      `echo "\${x:-a} '$(cat $CLAUDE_PROJECT_DIR/x)'"`,
+    ]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+    // bash 5.3.9 prints `['\'][$(cat $CLAUDE_PROJECT_DIR/x)]` and `['}'][$(cat $CLAUDE_PROJECT_DIR/x)]`.
+    // Then it prints `[''][</p/a b/x>]`, `['</p/a b/x>']` and `[a][$(cat $CLAUDE_PROJECT_DIR/x)]`.
+    for (const text of [
+      `echo "\${x:-'\\'}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-'}'}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-'"'}" "$(cat "$CLAUDE_PROJECT_DIR"/x)"`,
+      `echo "\${x:-'$(cat "$CLAUDE_PROJECT_DIR"/x)'}"`,
+      `echo "\${x:-"a"}" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+    // bash 5.3.9 prints `['']`, `[']` or `[a'']`, then `[']` and `[$(cat $CLAUDE_PROJECT_DIR/x)]`.
+    // The `"'"` word puts `commandsOf` back in step with bash, so the quote state of
+    // `substitutionsIn` decides the result.
+    for (const text of [
+      `echo "\${x:-'"'}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-"'"}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+      `echo "\${x:-"a"'"'}" "'" '$(cat $CLAUDE_PROJECT_DIR/x)'`,
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+  })
+
   it('reports with an explicit bash shell', () => {
     expect(run(`${P}/a.sh`, { shell: 'bash' })).toEqual(['unquoted'])
   })
@@ -234,27 +296,64 @@ describe(`${name}: a quoted placeholder`, () => {
     // A case command out of the substitution, or in a backtick pair, does not stop the rule.
     expect(run(`case x in a) cat ${P}/f;; esac; echo "$(pwd)"`)).toEqual(['unquoted'])
     expect(run(`echo "\`case x in a) cat ${P}/f;; esac\`"`)).toEqual(['unquoted'])
-    // bash 5.3.9 prints `[</p/a><b/x>[[y]]]` when the path is `/p/a b`. The outer level reads the pair.
+    // bash 5.3.9 prints `[</p/a><b/x>[[y]]]` when the path is `/p/a b`. The next level reads the
+    // text of the pair before the `$(`, also when the pair is in double quotes.
     const pair = 'echo `cat $CLAUDE_PROJECT_DIR/x; echo $(case a in a) echo y;; esac)`'
     expect(run(pair)).toEqual(['unquoted'])
+    expect(run(`echo "\`cat $CLAUDE_PROJECT_DIR/x; echo $(case a in a) echo y;; esac)\`"`)).toEqual(
+      ['unquoted'],
+    )
+    // bash 5.3.9 prints `</p/a><b/x>[[y]]`: the text before the `$(` splits.
+    expect(run('cat $CLAUDE_PROJECT_DIR/x; echo "$(case a in a) echo y;; esac)"')).toEqual([
+      'unquoted',
+    ])
+    // bash 5.3.9 prints `[</p/a><b/x>][[y]]`. The next level reads a substitution before the `$(`.
+    expect(run('echo "$(cat $CLAUDE_PROJECT_DIR/x)" "$(case a in a) echo y;; esac)"')).toEqual([
+      'unquoted',
+    ])
+    // bash 5.3.9 prints `[</p/a b/x>[[y]]]`, `</p/a b/x>[[y]]` and `[/p/a b [y]]`.
+    for (const text of [
+      'echo "`cat \\"$CLAUDE_PROJECT_DIR\\"/x; echo $(case a in a) echo y;; esac)`"',
+      'cat "$CLAUDE_PROJECT_DIR"/x; echo "$(case a in a) echo y;; esac)"',
+      'echo "$CLAUDE_PROJECT_DIR $(case a in a) echo y;; esac)"',
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
     expect(run(`echo "$(echo case x) $(cat ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(casework a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(showcase a in b ${P}/f)"`)).toEqual(['unquoted'])
     expect(run(`echo "$(echo case login ${P}/f)"`)).toEqual(['unquoted'])
   })
 
-  it('is silent for a substitution that is too deep to read', () => {
-    expect(run(`${'echo "$('.repeat(150)}cat ${P}${')"'.repeat(150)}`)).toEqual([])
-    expect(run(`${'echo "$('.repeat(101)}cat ${P}${')"'.repeat(101)}`)).toEqual([])
-    // A chain of `MAX_NESTING` levels still reports.
-    expect(run(`${'echo "$('.repeat(100)}cat ${P}${')"'.repeat(100)}`)).toEqual(['unquoted'])
-    expect(run(`${'echo "$('.repeat(20)}cat ${P}${')"'.repeat(20)}`)).toEqual(['unquoted'])
+  it('reports a placeholder in a deep chain of substitutions', () => {
+    // Past `MAX_NESTING` levels, the rule fails closed.
+    for (const n of [20, 100, 101, 150]) {
+      expect(run(`${'echo "$('.repeat(n)}cat ${P}${')"'.repeat(n)}`), `${n}`).toEqual(['unquoted'])
+    }
+    // bash 5.3.9 prints `</p/a><b/x>` in the inner brackets for each chain.
+    for (const n of [98, 99, 100, 101]) {
+      const chain = `${'echo $('.repeat(n)}echo "$(cat $CLAUDE_PROJECT_DIR/x)"${')'.repeat(n)}`
+      expect(run(chain), `${n}`).toEqual(['unquoted'])
+    }
+    // A deep chain with no placeholder in a substitution past the limit gives no report.
+    expect(run(`${'echo "$('.repeat(101)}pwd${')"'.repeat(101)} "${P}"`)).toEqual([])
   })
 
-  it('reports an unquoted chain deeper than MAX_NESTING at the last level that it reads', () => {
+  it('reports an unquoted chain deeper than MAX_NESTING', () => {
     // bash 5.3.9 prints `[</p/a><b/x>]` in the inner brackets when the path is `/p/a b`.
     const chain = `${'echo $('.repeat(101)}cat $CLAUDE_PROJECT_DIR/x${')'.repeat(101)}`
     expect(run(chain)).toEqual(['unquoted'])
+  })
+
+  it('fails closed at level MAX_NESTING and not before it', () => {
+    // bash 5.3.9 prints `</p/a b/x>` in the inner brackets for each chain: the path does not split.
+    // Level 100 reads its quotes. A substitution at level 100 has no next level, so it reports.
+    const chain = (n: number) => `${'echo $('.repeat(n)}cat "$CLAUDE_PROJECT_DIR/x"${')'.repeat(n)}`
+    expect(run(chain(100))).toEqual([])
+    expect(run(chain(101))).toEqual(['unquoted'])
+    // At level 100, a quoted reference out of each substitution gets no report.
+    const pwd = `${'echo $('.repeat(100)}echo "$CLAUDE_PROJECT_DIR/x" $(pwd)${')'.repeat(100)}`
+    expect(run(pwd)).toEqual([])
   })
 })
 
@@ -368,6 +467,35 @@ describe(`${name}: an escaped placeholder`, () => {
   it('reports an escaped braced placeholder, which Claude Code replaces before the shell', () => {
     // With the path `a b`, the shell reads `echo \a b/x`: the backslash escapes only the `a`.
     for (const text of [`echo \\${P}/x`, `echo "$(cat \\${P}/x)"`, `echo $(cat \\${P}/x)`]) {
+      expect(run(text), text).toEqual(['unquoted'])
+    }
+  })
+
+  it('is silent when a $$ parameter takes the $ of a bare placeholder', () => {
+    // bash 5.3.9 prints `[<pid>CLAUDE_PROJECT_DIR/x]`, with a `$` or a `\` before the pid for the
+    // third and fourth case. `$$` is the process ID, so the name after it is plain text.
+    for (const text of [
+      'echo $$CLAUDE_PROJECT_DIR/x',
+      'echo $$$$CLAUDE_PROJECT_DIR/x',
+      'echo \\$$$CLAUDE_PROJECT_DIR/x',
+      'echo \\\\$$CLAUDE_PROJECT_DIR/x',
+      'echo $(cat $$CLAUDE_PROJECT_DIR/x)',
+      'echo `cat \\$$CLAUDE_PROJECT_DIR/x`',
+    ]) {
+      expect(run(text), text).toEqual([])
+    }
+  })
+
+  it('reports a bare placeholder whose $ no $$ takes, and a braced one after $$', () => {
+    // bash 5.3.9 prints `[<pid>/p/a][b/x]`, `[<pid>][/p/a][b/x]`, `[$/p/a][b/x]`, `[\$/p/a][b/x]`
+    // and `[$/p/a][b/x]`. Claude Code replaces the braced form before the shell runs.
+    for (const text of [
+      'echo $$$CLAUDE_PROJECT_DIR/x',
+      'echo $$ $CLAUDE_PROJECT_DIR/x',
+      'echo \\$$CLAUDE_PROJECT_DIR/x',
+      'echo \\\\\\$$CLAUDE_PROJECT_DIR/x',
+      `echo $${P}/x`,
+    ]) {
       expect(run(text), text).toEqual(['unquoted'])
     }
   })
