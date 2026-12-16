@@ -197,7 +197,7 @@ function hereDocumentBody(
     }
     logical += part
     if ((here.strip ? logical.replace(/^\t+/, '') : logical) === here.delimiter) {
-      return { end: lineStart, next: Math.min(at, text.length) }
+      return { end: lineStart, next: at }
     }
     logical = ''
     lineStart = at

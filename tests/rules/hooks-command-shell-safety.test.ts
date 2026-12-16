@@ -299,7 +299,11 @@ describe(`${name}: an unquoted variable in the command`, () => {
     for (const text of [
       // bash prints `[a][b]` for each `p $X`.
       'cat <<EOF\nx\nEOF\necho $X',
+      'cat << EOF\nx\nEOF\necho $X',
+      'cat <<-EOF\n\tx\n\tEOF\necho $X',
       'cat <<A <<B\nA\nB\necho $X',
+      // With a quoted delimiter, a pair joins no lines. bash prints `body \`.
+      "cat <<'EOF'\nbody \\\nEOF\necho $X",
       // An even count of backslashes is no pair, so `EOF` ends the body. bash prints `body \`.
       'cat <<EOF\nbody \\\\\nEOF\necho $X',
       // With an unquoted delimiter, bash runs each substitution in the body, and splits in it.
