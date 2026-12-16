@@ -15,6 +15,7 @@ import {
   groupsOf,
   HOOKS_TARGET,
   hooksListener,
+  matchedValues,
 } from '../hooks-config.ts'
 import { isBelow } from '../min-version.ts'
 
@@ -104,9 +105,7 @@ const rule: Rule.RuleModule = {
             // this version. `hooks-matcher-enum` is silent for it.
             if (segments === null) {
               const expression = compileMatcher(value)
-              const matched = (MATCHER_VALUES.get(event) ?? []).filter((known) =>
-                expression?.test(known),
-              )
+              const matched = matchedValues(event, expression)
               const [segment] = matched
               if (segment !== undefined && matched.every((known) => since.values.includes(known))) {
                 context.report({

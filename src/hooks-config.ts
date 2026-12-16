@@ -26,6 +26,7 @@ import {
   type YAMLMap,
 } from 'yaml'
 import { classifyAgentFile } from './agent-files.ts'
+import { MATCHER_VALUES } from './data/hook-events.ts'
 import { PLATFORMS } from './data/platforms.ts'
 import { isFullMcpName, TOOL_NAMES } from './data/tool-names.ts'
 import {
@@ -159,6 +160,15 @@ export function compileMatcher(pattern: string): RegExp | undefined {
   } catch {
     return undefined
   }
+}
+
+/** The values of `event` in `MATCHER_VALUES` that `expression` matches. An event with no fixed set
+ *  gives none. */
+export function matchedValues(event: string, expression: RegExp | undefined): string[] {
+  return [...MATCHER_VALUES]
+    .filter(([key]) => key === event)
+    .flatMap(([, values]) => values)
+    .filter((value) => expression?.test(value))
 }
 
 /** A tool name with a specifier in parentheses, such as `Bash(rm *)`. The name is the capture. */
