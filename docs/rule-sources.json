@@ -2607,6 +2607,11 @@
       "hash": "245d5a6ca88e67b00c15e0b7c03602d67e464d2ce2e5907ac2142040fc8b8af1"
     },
     {
+      "url": "https://code.claude.com/docs/en/managed-mcp",
+      "heading": "Disable MCP entirely",
+      "hash": "f9fc4a133ee53d984b86137a536bac4e9ac972d7af0757d1c48dd02e3dc758cb"
+    },
+    {
       "url": "https://code.claude.com/docs/en/managed-settings",
       "heading": "Split a file-based policy across teams",
       "hash": "90f8519bb4f8c5dc729549142ee52b9da58d619b759d1fbe32fb1ee654f8fb06"
@@ -2634,6 +2639,11 @@
       "url": "https://code.claude.com/docs/en/mcp",
       "heading": "Exempt a server from deferral",
       "hash": "ee567a8af621a43bb491e21629f1fe42d38287332dc5a1c3d940bc840d994d2a"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Variables",
+      "hash": "90bf94d57d43d2c7a430eb81c047bb80356d95f7af76fc604985f84f7d65fca3"
     }
   ],
   "mcp-anthropic-hosted-url": [

@@ -66,6 +66,39 @@ it('reports when a sibling list is a string or null, and silent when any sibling
   const files = { [managed]: allow(), 'managed-settings.d/30-c.json': allow({ serverName: 'a' }) }
   expect(run(allow(), dropIn, files)).toEqual([])
 })
+it('stays silent when allowManagedMcpServersOnly is true in the file', () => {
+  const both = (only: unknown) =>
+    JSON.stringify({ allowedMcpServers: [], allowManagedMcpServersOnly: only })
+  expect(run(both(true))).toEqual([])
+  expect(run(both(true), dropIn)).toEqual([])
+  expect(run('{"allowManagedMcpServersOnly": true, "allowedMcpServers": []}')).toEqual([])
+})
+it('reports when allowManagedMcpServersOnly is not true', () => {
+  for (const only of [false, 'true', null, 1]) {
+    const code = JSON.stringify({ allowedMcpServers: [], allowManagedMcpServersOnly: only })
+    expect(run(code)).toEqual(['empty'])
+  }
+})
+it('stays silent when a sibling file sets allowManagedMcpServersOnly to true', () => {
+  const only = JSON.stringify({ allowManagedMcpServersOnly: true })
+  expect(run(allow(), dropIn, { [managed]: only })).toEqual([])
+  expect(run(allow(), managed, { [dropIn]: only })).toEqual([])
+  expect(
+    run(allow(), dropIn, { [managed]: JSON.stringify({ allowManagedMcpServersOnly: false }) }),
+  ).toEqual(['empty'])
+})
+it('reports when a sibling sets allowManagedMcpServersOnly to a value that is not true', () => {
+  for (const only of [false, 'true', null, 1]) {
+    const files = { [managed]: JSON.stringify({ allowManagedMcpServersOnly: only }) }
+    expect(run(allow(), dropIn, files)).toEqual(['empty'])
+  }
+})
+it('reads the last of two allowManagedMcpServersOnly keys in the file', () => {
+  const dup = (first: boolean, last: boolean) =>
+    `{"allowedMcpServers": [], "allowManagedMcpServersOnly": ${first}, "allowManagedMcpServersOnly": ${last}}`
+  expect(run(dup(true, false))).toEqual(['empty'])
+  expect(run(dup(false, true))).toEqual([])
+})
 it('stays silent when a sibling cannot be read, as it can hold entries', () => {
   expect(run(allow(), dropIn, { [managed]: '{ not json' })).toEqual([])
   expect(run(allow(), dropIn, { [managed]: '[1]' })).toEqual([])

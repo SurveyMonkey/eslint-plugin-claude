@@ -1,8 +1,8 @@
-// A server with `alwaysLoad: true` loads all its tools upfront and holds startup for up to five
-// seconds (MCP page, "Exempt a server from deferral"). The docs give no number, so the option
-// `max` has the default 2 of the inventory row. A plugin declares servers in `.mcp.json`, in
-// `.json` files and inline, so the rule counts the sources of one plugin. It stays silent when it
-// cannot read a source.
+// A server with `alwaysLoad: true` loads all its tools upfront (MCP page, "Exempt a server from
+// deferral"). In a non-interactive session, startup waits for it (env vars page,
+// `MCP_CONNECT_TIMEOUT_MS`). The docs give no number, so the option `max` has the default 2 of the
+// inventory row. A plugin declares servers in `.mcp.json`, in `.json` files and inline, so the
+// rule counts the sources of one plugin. It stays silent when it cannot read a source.
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -52,6 +52,12 @@ it('reports three servers with alwaysLoad, with no option, on the first', () => 
   expect(found[0]?.message).toContain('At least 3')
   expect(found[0]?.message).toContain('`alwaysLoad: true`')
   expect(found[0]?.message).toContain('2')
+})
+it('limits the startup wait to a non-interactive session in the message', () => {
+  const message = lint(mapOf(load(NAMES.slice(0, 3))), '.mcp.json')[0]?.message
+  expect(message).toContain('In a non-interactive session, startup waits for it')
+  expect(message).toContain('for up to 5 seconds by default')
+  expect(message).not.toContain('startup can wait')
 })
 it('stays silent for two, and for three at max 3; reports four at max 3', () => {
   expect(ids(project(NAMES.slice(0, 2)))).toEqual([])

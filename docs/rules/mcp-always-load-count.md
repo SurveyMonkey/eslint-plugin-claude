@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: The ESLint rule claude/mcp-always-load-count, which reports more than max MCP servers with alwaysLoad true in the configs of a project or a plugin, because each loads all its tools upfront and can hold startup for up to five seconds by default, with the max option.
+description: The ESLint rule claude/mcp-always-load-count, which reports more than max MCP servers with alwaysLoad true in the configs of a project or a plugin, because each loads all its tools upfront, and startup waits for it in a non-interactive session, with the max option.
 owner: brianespinosa
 created: 2026-10-10
 related_issues: [16]
@@ -27,9 +27,9 @@ The rule is `off` in `recommended`. It is a heuristic.
 ## Rule details
 
 A server with `alwaysLoad: true` loads all its tools into context, whatever the `ENABLE_TOOL_SEARCH`
-setting is. Startup can also wait for the server, for up to 5 seconds by default.
-A remote server with a valid `cached` entry does not hold startup. The docs say to use it "for a
-small number of tools" and give no number.[^defer]
+setting is. The docs say to use it "for a small number of tools" and give no number.[^defer]
+In a non-interactive session, startup also waits for the server, for up to 5 seconds by
+default.[^timeout]
 
 The rule counts the servers with `alwaysLoad: true` and reports when the count is above `max`. Only
 the Boolean `true` counts.
@@ -110,3 +110,4 @@ that Claude Code acts at that number. A config that sets only the severity keeps
 ## Sources
 
 [^defer]: [Connect Claude Code to tools via MCP: Exempt a server from deferral](https://code.claude.com/docs/en/mcp#exempt-a-server-from-deferral)
+[^timeout]: [Environment variables: Variables](https://code.claude.com/docs/en/env-vars#variables)
