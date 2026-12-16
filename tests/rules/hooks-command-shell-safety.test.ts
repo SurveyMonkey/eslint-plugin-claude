@@ -826,6 +826,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
     expect(line(`echo "\${x:-$(rm -rf $d)}"`)).toEqual(['destructive'])
     expect(line(`echo "\${ echo "$(rm -rf $d)"; }"`)).toEqual(['destructive'])
     expect(line(`echo "$(echo "\${ rm -rf $d; }")"`)).toEqual(['destructive'])
+    // bash 5.3.9 runs each substitution in an arithmetic expansion.
+    expect(line('echo "$(( $(rm -rf $d) + 1 ))"')).toEqual(['destructive'])
     // The substitution has no `rm`, so the split `$d` gets the weaker report.
     expect(line('echo "$(echo $d)"')).toEqual(['unquoted'])
     // The inner quote holds `$d`, and the value does not come from hook input.

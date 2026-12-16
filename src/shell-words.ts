@@ -616,8 +616,9 @@ export interface Command {
  *  ANSI-C quote (`$'...'`), a backslash escapes the next character. In double quotes, a
  *  substitution is part of the word, and holds quotes of its own. This is true of `$(...)`, a
  *  backtick pair, `${ cmd; }` and `${| cmd; }`. Each also gives its own commands, before the
- *  command of the word. An arithmetic expansion, `$((...))`, gives no commands, also for a
- *  substitution in it. A `$(` or a backtick with no end gives no commands: bash refuses the line.
+ *  command of the word. The text of an arithmetic expansion, `$((...))`, is not a command. Each
+ *  substitution in it gives its commands. A substitution with no end gives no commands: bash
+ *  refuses the line.
  *  A `$(` that is too deep for `closingParen` also gives no commands. A `${...}` expansion in
  *  double quotes holds quotes of its own too, as in `quoteEnd`. In double quotes, `$$` is a
  *  parameter, so a `(` or a `{` after it starts no substitution and no expansion.
@@ -782,15 +783,20 @@ export function scanCommands(line: string): Command[] {
     } else if (quote !== '' && quote.endsWith(char)) {
       quote = ''
     } else if (quote === '"' && line.startsWith('$$', i)) {
-      // `$$` is a parameter, so a `(` or a `{` after it starts no substitution.
+      // `$$` is a parameter, so a `(` or a `{` after it starts no substitution and no expansion.
       word += '$$'
       i++
     } else if (quote === '"' && char === '$' && line.startsWith('(', i + 1)) {
       const end = closingParen(line, i + 1)
       // In `$((...))`, the inner parentheses end at the `)` before the last one. bash reads that
-      // text as arithmetic, and runs no command.
-      const arithmetic = line.startsWith('((', i + 1) && closingParen(line, i + 2) === end - 1
-      if (end < line.length && !arithmetic) {
+      // text as arithmetic. The text is not a command, but bash runs each substitution in it. So
+      // the reader goes on in the text, as in double quotes.
+      if (line.startsWith('((', i + 1) && closingParen(line, i + 2) === end - 1) {
+        word += '$(('
+        i += 2
+        continue
+      }
+      if (end < line.length) {
         spliceInner(line.slice(i + 2, end))
       }
       word += line.slice(i, end + 1)

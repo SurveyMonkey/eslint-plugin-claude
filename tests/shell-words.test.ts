@@ -654,10 +654,37 @@ describe('scanCommands', () => {
     expect(commandsOf('echo "`rm -rf $T')).toEqual([['echo', '`rm -rf $T']])
   })
 
-  it('gives no commands for an arithmetic expansion in double quotes (#1268)', () => {
+  it('gives no commands for the text of an arithmetic expansion in double quotes (#1268)', () => {
     // bash 5.3.9 prints `avg 2` with `total=6 count=3`, and runs no `total/count` command.
     expect(commandsOf('echo "avg $((total/count))"')).toEqual([['echo', 'avg $((total/count))']])
     expect(commandsOf('echo "$((1)) $(date)"')).toEqual([['date'], ['echo', '$((1)) $(date)']])
+    // bash 5.3.9 prints `2`: it runs each substitution in the text. It prints `4` for the
+    // backtick pair, `3` for `${ cmd; }` and `6` for the nested expansion.
+    expect(commandsOf('echo "$(( $(echo 1) + 1 ))"')).toEqual([
+      ['echo', '1'],
+      ['echo', '$(( $(echo 1) + 1 ))'],
+    ])
+    expect(commandsOf('echo "$(( `echo 2` * 2 ))"')).toEqual([
+      ['echo', '2'],
+      ['echo', '$(( `echo 2` * 2 ))'],
+    ])
+    expect(commandsOf(`echo "$(( \${ echo 3; } ))"`)).toEqual([
+      ['echo', '3'],
+      ['echo', `$(( \${ echo 3; } ))`],
+    ])
+    expect(commandsOf('echo "$(( $(echo 1) + $((2 + $(echo 3))) ))"')).toEqual([
+      ['echo', '1'],
+      ['echo', '3'],
+      ['echo', '$(( $(echo 1) + $((2 + $(echo 3))) ))'],
+    ])
+    // bash 5.3.9 prints `a`. A `(` that is not the second `(` of `$((` starts no arithmetic, also
+    // when its `)` is the one before the last one.
+    expect(commandsOf('echo "$(echo a; x=(b))"')).toEqual([
+      ['echo', 'a'],
+      ['x='],
+      ['b'],
+      ['echo', '$(echo a; x=(b))'],
+    ])
     // bash 5.3.9 prints `hi`: the inner `)` is not the one before the last `)`, so the text is a
     // command substitution that holds a subshell.
     expect(commandsOf('echo "$((echo hi) )"')).toEqual([
