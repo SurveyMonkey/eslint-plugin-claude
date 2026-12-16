@@ -17,7 +17,7 @@ const name = 'settings-env-needs-feature-flags' as const
 
 const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'needsFlags' }> = {
   meta: {
-    type: 'suggestion',
+    type: 'problem',
     docs: {
       description:
         'Do not set a variable that needs feature-flag fetching where the file turns it off',
@@ -26,7 +26,7 @@ const rule: JSONRuleDefinition<{ RuleOptions: []; MessageIds: 'needsFlags' }> = 
     schema: [],
     messages: {
       needsFlags:
-        '"{{name}}" needs feature-flag fetching, and "{{off}}" in the same "env" block turns that fetching off. Claude Code then ignores "{{name}}". Remove one of the two.',
+        '"{{name}}" needs feature-flag fetching, and "{{off}}" in the same "env" block turns that fetching off. "claude --cloud" then cannot upload the repository. Remove one of the two.',
     },
   },
   create(context) {

@@ -74,6 +74,11 @@ jsonTester.run('settings-env-needs-feature-flags (valid)', rule, {
       code: '{"env": {"CCR_FORCE_BUNDLE": "1", "CCR_FORCE_BUNDLE": "0", "DISABLE_TELEMETRY": "1"}}',
       filename: project,
     },
+    // The last `env` block counts, as in `JSON.parse`.
+    {
+      code: '{"env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}, "env": {}}',
+      filename: project,
+    },
     // A hidden drop-in is ignored by Claude Code.
     {
       code: env({ CCR_FORCE_BUNDLE: '1', DISABLE_TELEMETRY: '1' }),
@@ -95,6 +100,18 @@ jsonTester.run('settings-env-needs-feature-flags (valid)', rule, {
         errors: [error],
       })),
     ),
+    // `CCR_FORCE_BUNDLE` is on at each on word, with any letter case.
+    ...['true', 'yes', 'on', 'TRUE', 'Yes', 'ON'].map((value) => ({
+      code: env({ CCR_FORCE_BUNDLE: value, DISABLE_TELEMETRY: '1' }),
+      filename: project,
+      errors: [error],
+    })),
+    // The last `env` block counts, as in `JSON.parse`.
+    {
+      code: '{"env": {}, "env": {"CCR_FORCE_BUNDLE": "1", "DISABLE_TELEMETRY": "1"}}',
+      filename: project,
+      errors: [error],
+    },
     // The order of the keys does not matter. The other files get the same check.
     {
       code: env({ DISABLE_TELEMETRY: '1', CCR_FORCE_BUNDLE: 'true' }),

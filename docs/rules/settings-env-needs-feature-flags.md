@@ -52,7 +52,8 @@ two keys of one name, the rule reads the last, as `JSON.parse` does. The names a
 - A value that is not a string. `settings-env-value-format` reports it.
 - `CCR_FORCE_BUNDLE` with a value that leaves it off, such as `0` or `""`.
 - Another way to turn fetching off: a third-party provider, a gateway session, or the VS Code
-  telemetry setting.[^features] A settings file does not show them.
+  telemetry setting.[^features] The rule leaves them out. A host platform can set
+  `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`, and the file does not show that.
 - A hidden file in `managed-settings.d/`. Claude Code ignores it.
 - A user settings file, or a file passed with `--settings`. They are not in a repository.
 
