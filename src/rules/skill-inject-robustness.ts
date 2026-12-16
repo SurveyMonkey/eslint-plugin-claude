@@ -59,12 +59,20 @@ function allows(specifier: string | null, command: string): boolean {
   )
 }
 
-/** The redirect operator at the start of a word, such as `<`, `2>` or `&>>`. */
-const REDIRECT = /^(?:\d*[<>]{1,2}|&>>?)/
+/** The redirect operator at the start of a word, such as `<`, `2>`, `>&` or `&>>`. After `>&`, a
+ *  digit or `-` is a file descriptor, and it reads as inside. */
+const REDIRECT = /^(?:&>>?|\d*[<>]{1,2}&?)/
+
+/** The operator of a here-doc or a here-string, such as `<<EOF` or `<<<`. The docs do not check
+ *  it, because no file is behind it. */
+const HERE = /^\d*<</
+
+/** The operator of a here-doc or a here-string with no text after it in the word. */
+const BARE_HERE = /^\d*<<[<-]?$/
 
 /** True when `path` is outside the working directory. It starts with `/` or `~`, or it has a `..`
  *  that leaves the directory. A relative path is inside. The docs do not check a redirect to
- *  `/dev/null`, so the rule counts it as inside in each place. */
+ *  `/dev/null`. The rule also counts `/dev/null` as inside when it is an argument. */
 function isOutsidePath(path: string): boolean {
   if (path === '/dev/null') {
     return false
@@ -86,29 +94,53 @@ function isOutsidePath(path: string): boolean {
   return false
 }
 
-/** True when the word `word` names a path outside the working directory. The rule removes a
- *  redirect operator first, so `</etc/x` names `/etc/x`. A flag names the value after its `=`,
- *  as in `--file=/etc/x`. The rule judges a flag with no `=` whole.
- *  It starts with `-`, so only a `..` in it can leave. */
+/** True when the word `word` names a path outside the working directory. A flag names the value
+ *  after its `=`, as in `--file=/etc/x`. The rule judges a flag with no `=` whole. It starts with
+ *  `-`, so only a `..` in it can leave. The rule removes one quote at the start of the value, so
+ *  `--file="/etc/x"` names `/etc/x`. */
 function isOutside(word: string): boolean {
-  const target = word.replace(REDIRECT, '')
-  return isOutsidePath(target.startsWith('-') ? target.slice(target.indexOf('=') + 1) : target)
+  const value = word.startsWith('-') ? word.slice(word.indexOf('=') + 1) : word
+  return isOutsidePath(value.replace(/^["']/, ''))
+}
+
+/** The words of `args` that the rule judges as paths. The rule removes a redirect operator, so
+ *  `</etc/x` gives `/etc/x`. An operator alone in its word gives the next word. The rule drops a
+ *  here-doc and a here-string. With `targetsOnly`, the result holds only the redirect targets. */
+function paths(args: readonly string[], targetsOnly: boolean): string[] {
+  const found: string[] = []
+  for (let index = 0; index < args.length; index += 1) {
+    const word = args[index] as string
+    const operator = REDIRECT.exec(word)?.[0]
+    if (HERE.test(word)) {
+      index += BARE_HERE.test(word) ? 1 : 0
+    } else if (operator === undefined) {
+      found.push(...(targetsOnly ? [] : [word]))
+    } else if (operator === word) {
+      index += 1
+      found.push(args[index] ?? '')
+    } else {
+      found.push(word.slice(operator.length))
+    }
+  }
+  return found
 }
 
 /** True for a read-only name that the rule skips. The docs say that the set runs "on paths in
- *  your working directories", so a path outside can prompt. `git` and the commands that take no
- *  path keep the skip. */
+ *  your working directories", so a path outside can prompt. For `git` and the commands that take
+ *  no path, the rule judges only the redirect targets. The docs check a redirect target for each
+ *  command: "A redirect such as `ls > out.txt` adds a check on the target." */
 function readOnly(subcommand: string): boolean {
   const [program, ...args] = wordsOf(subcommand) as [string, ...string[]]
   if (!READ_ONLY.has(program)) {
     return false
   }
-  return program === 'git' || READ_ONLY_WITHOUT_PATH.includes(program) || !args.some(isOutside)
+  const targetsOnly = program === 'git' || READ_ONLY_WITHOUT_PATH.includes(program)
+  return !paths(args, targetsOnly).some(isOutside)
 }
 
-/** True when the rule does not judge the subcommand. These are a read-only command on no outside
- *  path, a no-op, a word that ends a block, a test, a command with a wrapper, and a command with
- *  a variable. */
+/** True when the rule does not judge the subcommand. These are a read-only command that
+ *  `readOnly` skips, a no-op, a word that ends a block, a test, a command with a wrapper, and a
+ *  command with a variable. */
 function skipped(subcommand: string): boolean {
   const program = wordsOf(subcommand)[0] as string
   return (

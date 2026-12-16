@@ -103,6 +103,19 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
     // The docs do not check a redirect to `/dev/null`, with or without a space.
     { code: inline('ls docs 2> /dev/null'), filename: skill },
     { code: inline('cat x 2>/dev/null'), filename: skill },
+    { code: inline('echo x 2>/dev/null'), filename: skill },
+    // The rule also counts `/dev/null` as inside when it is an argument.
+    { code: inline('diff /dev/null new.txt'), filename: skill },
+    // A file descriptor after `>&` or `<&` is no path.
+    ...['cat x 2>&1', 'cat <&3', 'ls >&-'].map((text) => ({ code: inline(text), filename: skill })),
+    // The docs do not check a here-doc or a here-string.
+    ...['cat <<< /etc/x', 'grep x <<< ~/y', 'cat <<-EOF', 'cat x >'].map((text) => ({
+      code: inline(text),
+      filename: skill,
+    })),
+    // `echo`, `pwd` and `git` with a redirect target inside.
+    { code: inline('echo hi > out.txt'), filename: skill },
+    { code: inline('git log > log.txt'), filename: skill },
     // A flag that holds no path, or a relative path after its `=`, is inside.
     { code: inline('grep --color=auto -r todo .'), filename: skill },
     { code: inline('grep --exclude-from=list todo .'), filename: skill },
@@ -281,7 +294,26 @@ markdownTester.run('skill-inject-robustness', ruleOf('skill-inject-robustness'),
       'ls >/tmp/out',
       'ls 2>/tmp/err',
       'ls &>/tmp/out',
+      'ls >>/tmp/out',
+      'ls &>>/tmp/out',
+      'ls >&/tmp/out',
+      'ls >& /tmp/out',
       'grep --file=/etc/x todo .',
+      // The rule removes a quote after the operator or the `=`.
+      'cat <"/etc/passwd"',
+      "ls 2>'/tmp/err'",
+      'grep --file="/etc/x" todo .',
+      // Only `/dev/null` is inside, not each file of `/dev`.
+      'cat /dev/stdin',
+      // A flag with no `=` can leave only with a `..`.
+      'cat -x/../../y',
+      // A here-doc word drops only itself.
+      'cat <<EOF ../x',
+      // `echo`, `pwd` and `git` keep the skip only for their arguments. The docs check a
+      // redirect target for each command.
+      'echo x > ~/out',
+      'pwd >/tmp/p',
+      'git log > /tmp/log',
       // Only a flag splits at the `=`. A path that holds a `=` stays whole.
       'cat /tmp/k=v',
       // The rule cannot tell a pattern from a path, so a pattern that starts with `/` reports.
