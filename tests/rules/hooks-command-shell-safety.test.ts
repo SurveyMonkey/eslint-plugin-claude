@@ -361,6 +361,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'case $(echo $X) in *) :;; esac',
       'case y in $(echo $X)) :;; esac',
       'case y in x|esac) echo $X;; esac',
+      // After `|`, `case` is a pattern. `set -x` shows `printf '[%s]' a b`.
+      'case case in x|case) echo $X;; esac',
       // `case` is a reserved word only in command position. bash prints `[case][a][b][in]`.
       'echo case $X in',
       // The `)` of a pattern ends no process substitution. bash prints `[/dev/fd/63#a][b]`.
