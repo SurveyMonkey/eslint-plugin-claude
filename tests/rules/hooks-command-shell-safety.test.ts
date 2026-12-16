@@ -266,8 +266,10 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'cat << EOF\n$X\nEOF',
       'cat <<-EOF\n\t$X\n\tEOF',
       "cat <<'EOF'\n$X\nEOF",
-      'cat <<"EOF"\n$X\nEOF',
-      'cat <<\\EOF\n$X\nEOF',
+      "cat <<'EOF'\n$(echo $X)\nEOF",
+      'cat <<"EOF"\n$(echo $X)\nEOF',
+      'cat <<\\EOF\n$(echo $X)\nEOF',
+      'cat <<E\\OF\n$(echo $X)\nEOF',
       'cat <<"E"OF\n$(echo $X)\nEOF',
       'cat <<EOF\n"$X" $X\nEOF',
       // Only a line that is the delimiter alone ends the body. bash prints `\tEOF` and `EOF `.
@@ -306,6 +308,8 @@ describe(`${name}: an unquoted variable in the command`, () => {
       'cat <<EOF\n`echo $X`\nEOF',
       `cat <<EOF\n\${ echo $X; }\nEOF`,
       'cat <<-EOF\n\t\t$(echo $X)\n\t\tEOF',
+      // A backslash and new line pair quotes no part of the delimiter `EOFx`.
+      'cat <<EOF\\\nx\n$(echo $X)\nEOFx',
       // A here-string is no here-document. `cat <<<$X` prints `a b`, and `p` prints `[a][b]`.
       'cat <<<$X',
       'cat <<<a\necho $X',
