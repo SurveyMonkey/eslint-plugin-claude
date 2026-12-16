@@ -1096,6 +1096,145 @@ describe(`${name}: an unquoted variable in the command`, () => {
     }
   })
 
+  it(`reads a case pattern } in a \${ cmd; } substitution in double quotes (#1270)`, () => {
+    // bash 5.3.9 splits `$X` in the item of the `}` pattern. For the probe, set `X='a b'`, and put
+    // `printf '<%s>'` in place of the outer `echo`. Put `set -- $X; echo $#` in that item, and a
+    // subject that the `}` pattern matches. Then bash prints `<2>` for most lines. The notes below
+    // give the other lines. In a nested `case` command, change the subject of the command that
+    // holds the `}` pattern. If the scan ends the substitution at the `}` pattern, the outer
+    // double quote holds `$X`, and the rule is silent.
+    for (const text of [
+      `echo "\${ case a in a) echo x;; }) echo $X;; esac; }"`,
+      // A `}` pattern after a new line, or before a backslash and a new line.
+      `echo "\${ case a in a) echo x;;\n}) echo $X;; esac; }"`,
+      `echo "\${ case a in a) echo x;; }\\\n) echo $X;; esac; }"`,
+      // A `}` after `|` or after the optional `(`, also with no blank after `in`.
+      `echo "\${ case a in a) :;; a|}) echo $X;; esac; }"`,
+      `echo "\${ case a in a) :;; (}) echo $X;; esac; }"`,
+      `echo "\${ case a in(a) :;; }) echo $X;; esac; }"`,
+      // In `in(a)`, the pattern list starts at the `(`, so each word of the item is a command word.
+      `echo "\${ case a in(a) (:);; }) echo $X;; esac; }"`,
+      `echo "\${ case a in(a) echo esac;; }) echo $X;; esac; }"`,
+      // A substitution in a pattern ends at its own `)`.
+      `echo "\${ case a in a) :;; $(echo a)|}) echo $X;; esac; }"`,
+      // A lone `;` in an item ends no item, so a `}` after `echo` is text.
+      `echo "\${ case a in a) :; echo }; echo $X;; esac; }"`,
+      // After the optional `(`, `esac` is a pattern.
+      `echo "\${ case a in a) :;; (esac) :;; }) echo $X;; esac; }"`,
+      // `;&` and `;;&` also end an item.
+      `echo "\${ case a in a) :;& }) echo $X;; esac; }"`,
+      `echo "\${ case a in a) :;;& }) echo $X;; esac; }"`,
+      // A nested `case` command in an item, with a `}` pattern in it or after it.
+      `echo "\${ case a in a) case b in b) :;; }) echo $X;; esac;; esac; }"`,
+      `echo "\${ case a in a) case b in }) :;; esac;; }) echo $X;; esac; }"`,
+      // A group in an item ends at its own `}`, and the `case` command goes on after it.
+      `echo "\${ case a in a) { :; };; }) echo $X;; esac; }"`,
+      // A quote, a substitution, an expansion or a new line in the word of the `case` command.
+      `echo "\${ case "a" in a) :;; }) echo $X;; esac; }"`,
+      `echo "\${ case \${ echo }; } in a) :;; }) echo $X;; esac; }"`,
+      `echo "\${ case \${x:-}} in a) :;; }) echo $X;; esac; }"`,
+      `echo "\${ case a\nin\na) :;; }) echo $X;; esac; }"`,
+      // A `case` word with a backslash and a new line in it, or a `case` word after `then`.
+      `echo "\${ ca\\\nse a in a) :;; }) echo $X;; esac; }"`,
+      `echo "\${ if :; then case a in a) :;; }) echo $X;; esac; fi; }"`,
+      // A pattern word is not the word before a command. bash 5.3.9 prints `<}`, then `2>`.
+      `echo "\${ case a in function) echo }; echo $X;; esac; }"`,
+      // `function esac` names a function, and does not end the `case` command.
+      `echo "\${ case a in a) function esac { :; };; }) echo $X;; esac; }"`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
+    }
+    // With `printf '<%s>'` in place of `echo`, bash 5.3.9 prints `<><a><b>` for each line, with
+    // the notes below. A `}` after `esac` ends the substitution, also after a new line, and the
+    // last item needs no `;;`. A `case` word after `for` or `function` opens no `case` command. A
+    // `case` word in a `[[ ]]` test, in an array value or in an expansion also opens none.
+    for (const text of [
+      `echo "\${ case a in a) :;; esac; }" $X`,
+      `echo "\${ case a in a) :;; esac\n}" $X`,
+      `echo "\${ case a in a) :;; es\\\nac }" $X`,
+      `echo "\${ case a in esac }" $X`,
+      // A quote or a substitution in the word of the `case` command.
+      `echo "\${ case "a" in esac }" $X`,
+      `echo "\${ case \${ echo }; } in esac }" $X`,
+      `echo "\${ case \${x} in esac }" $X`,
+      // A process substitution is one word, in the subject or in a pattern.
+      `echo "\${ case <(:) in *) :;; esac; }" $X`,
+      `echo "\${ case >(:) in *) :;; esac; }" $X`,
+      `echo "\${ case a in <(:)) :;; esac; }" $X`,
+      // bash also writes an arithmetic syntax error to stderr.
+      `echo "\${ case a in a) :; esac; echo $[1;;2]; }" $X`,
+      `echo "\${ for case in a; do :; done }" $X`,
+      `echo "\${ [[ case ]] }" $X`,
+      `echo "\${ a=(case x); }" $X`,
+      // bash prints `<a;case><a><b>`.
+      `echo "\${ echo \${x:-a;case }; }" $X`,
+      // A `<` or a `>` ends the `esac` word.
+      `echo "\${ case a in a) :;; esac>/dev/null; }" $X`,
+      `echo "\${ case a in a) :;; esac</dev/null; }" $X`,
+      // bash prints `<ok><a><b>`.
+      `echo "\${ function case { :; }; echo ok; }" $X`,
+      // bash reads `$[ 1 ]` as one word, also with a `[` in it. For the second line, it prints
+      // `<y><a><b>`.
+      `echo "\${ case $[ 1 ] in esac; }" $X`,
+      `echo "\${ case $[ a[1] ] in (0) echo y;; esac; }" $X`,
+      // A quote or a backslash in `$[ ]` holds a bracket.
+      `echo "\${ true || echo $[ "[" ]; }" $X`,
+      `echo "\${ true || echo $[ "]" ]; }" $X`,
+      `echo "\${ true || echo $[ ']' ]; }" $X`,
+      `echo "\${ true || echo $[ \\[ ]; }" $X`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual(['unquoted'])
+    }
+    // With `printf '<%s>'` in place of `echo`, bash 5.3.9 prints `<><a b>` for each line, with the
+    // notes below. So `"$X"` is in quotes. If the scan finds no end of the substitution, it reads
+    // the rest of the text at the inner level, and `$X` is out of quotes there.
+    for (const text of [
+      `echo "\${ case a in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;;\n}) :;; esac; }" "$X"`,
+      `echo "\${ case a in (}) :;; esac; }" "$X"`,
+      `echo "\${ case a in (esac) :;; esac; }" "$X"`,
+      `echo "\${ case a in $(echo a)|}) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;& }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) case b in }) :;; esac;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) { :; };; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;; a|}) :;; esac; }" "$X"`,
+      `echo "\${ case a in(a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;;& }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) case b in b) :;; }) :;; esac;; esac; }" "$X"`,
+      `echo "\${ case "a" in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case \${ echo }; } in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case \${x:-}} in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in a) :;; esac>/dev/null; }" "$X"`,
+      `echo "\${ case $[ 1 ] in esac; }" "$X"`,
+      `echo "\${ case a in a) :;; }\\\n) :;; esac; }" "$X"`,
+      `echo "\${ case a\nin\na) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ ca\\\nse a in a) :;; }) :;; esac; }" "$X"`,
+      `echo "\${ if :; then case a in a) :;; }) :;; esac; fi; }" "$X"`,
+      `echo "\${ case a in a) function esac { :; };; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in function) echo }; :;; esac; }" "$X"`,
+      `echo "\${ case a in(a) (:);; }) :;; esac; }" "$X"`,
+      `echo "\${ case a in(a) : x;; esac; }" "$X"`,
+      `echo "\${ case <(:) in *) :;; esac; }" "$X"`,
+      `echo "\${ true || echo $[ "[" ]; }" "$X"`,
+      `echo "\${ true || echo $[ \\[ ]; }" "$X"`,
+      // bash 5.3.9 prints `<y><a b>`.
+      `echo "\${ case $[ a[1] ] in (0) echo y;; esac; }" "$X"`,
+      // bash 5.3.9 prints `<ok><a b>`.
+      `echo "\${ function case { :; }; echo ok; }" "$X"`,
+      // A `select case` loop reads a name. bash 5.3.9 prints the menu, then `<><a b>`.
+      `echo "\${ select case in a; do :; done </dev/null; }" "$X"`,
+      // A lone `;` or a `&&` ends no item. bash 5.3.9 prints `<}><a b>`.
+      `echo "\${ case a in a) :; echo }; :;; esac; }" "$X"`,
+      `echo "\${ case a in a) : && echo }; :;; esac; }" "$X"`,
+    ]) {
+      expect(line(text), JSON.stringify(text)).toEqual([])
+    }
+    // bash 5.3.9 refuses a `$[` with no `]` ("unexpected EOF"), so the command does not run. The
+    // scan reads the rest of the text in the `$[`. bash also refuses a `'` with no end in a `$[`.
+    expect(line(`echo "\${ echo $[ 1 }" $X`)).toEqual([])
+    expect(line(`echo "\${ echo $[ ' }" $X`)).toEqual([])
+  })
+
   it(`counts each variable after a \${ cmd; } substitution past the limit`, () => {
     // The scan reads 100 levels. Here the substitution is level 101, so the scan cannot find the
     // quotes, and `"$Y"` counts. bash 5.3.9 keeps `"$Y"` as one word.

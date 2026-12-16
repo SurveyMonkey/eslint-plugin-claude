@@ -536,6 +536,31 @@ describe('scanCommands', () => {
     ])
   })
 
+  it(`reads a case pattern } in a "\${ cmd; }" substitution (#1270)`, () => {
+    // bash 5.3.9 runs `rm` when `}` is the subject of the command that holds the `}` pattern. A
+    // `}` pattern after `;;` does not end the substitution, also in a nested `case` command.
+    expect(commandsOf(`echo "\${ case a in a) echo x;; }) rm -rf $T;; esac; }" b`)).toEqual([
+      ['case', 'a', 'in', 'a'],
+      ['echo', 'x'],
+      ['}'],
+      ['rm', '-rf', '$T'],
+      ['esac'],
+      ['echo', `\${ case a in a) echo x;; }) rm -rf $T;; esac; }`, 'b'],
+    ])
+    expect(
+      commandsOf(`echo "\${ case a in a) case b in b) :;; }) rm -rf $T;; esac;; esac; }" b`),
+    ).toEqual([
+      ['case', 'a', 'in', 'a'],
+      ['case', 'b', 'in', 'b'],
+      [':'],
+      ['}'],
+      ['rm', '-rf', '$T'],
+      ['esac'],
+      ['esac'],
+      ['echo', `\${ case a in a) case b in b) :;; }) rm -rf $T;; esac;; esac; }`, 'b'],
+    ])
+  })
+
   it(`takes the rest of the line as one word past 101 levels of "\${ cmd; }"`, () => {
     // `closingBrace` stops at level 102 (`MAX_NESTING`). The reader then gives no inner command.
     const text = `echo ${'"${ echo '.repeat(102)}x${'; }"'.repeat(102)} b`
