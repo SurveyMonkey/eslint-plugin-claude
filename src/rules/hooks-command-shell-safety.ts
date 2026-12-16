@@ -259,7 +259,7 @@ const VALUE_OPERATOR = /^\$\{!?(?:[A-Za-z_]\w*|\d+|[-@*#?$!])(?:\[[^\]]*\])?:?[-
 /** True when bash 5.3.9 refuses the `expansion` in double quotes in `text` ("bad substitution").
  *  bash decodes each `$'...'` in the word of a value operator, and then reads the word again. So
  *  `"${x:-$'"'}"` gives `${x:-"}`, which has no `}`. The check is that the decoded quotes do not
- *  pair. Then bash runs no more commands of the line. bash does not read the word of a pattern
+ *  pair. Then bash does not run the command. bash does not read the word of a pattern
  *  operator again, as in `"${x#$'"'}"`. The reader does not decode an escape, as in `$'\x22'`. */
 function refuses(text: string, expansion: Expansion): boolean {
   const odd = (quote: string) => expansion.quotes.split(quote).length % 2 === 0
@@ -288,8 +288,10 @@ function refuses(text: string, expansion: Expansion): boolean {
  *  `src/shell-words.ts`. A `"` in it opens a new quote. A `'...'` or a `$'...'` in it is a quote
  *  too, so `"${x:-'"'}"` is one word. The scan reads the text of such a quote as a body. When no
  *  `'` ends such a quote, bash runs no part of the text, and the scan stops with no more names.
- *  When bash refuses the expansion (`refuses`), it runs no more commands of that line. So the
- *  scan drops the names of the line, and goes on at the next line.
+ *  When bash refuses the expansion (`refuses`), it does not run that command, or the commands
+ *  after it on the line. So the scan drops the names of those commands, and goes on at the next
+ *  line. In a subshell, bash stops only the subshell: a `( ... )` level, or a command before `&`
+ *  or in a pipeline. So the scan goes on after it.
  *
  *  The scan stops and fails closed in three cases. Then each variable, parameter and `${| cmd; }`
  *  result in the rest of the text counts, also one in quotes:
@@ -328,10 +330,19 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
   // `quoteEnd` of `src/shell-words.ts`.
   let quoteOpen: Expansion[] = []
   const quoteOuter: Expansion[][] = []
-  // The number of names before the current line. When bash refuses an expansion on the line,
-  // `refused` is that number, and the scan drops the names of the line at its end.
-  let lineStart = 0
+  // The number of names before the current command. When bash refuses an expansion in the
+  // command, `refused` is that number, and `refusedLevel` is the parenthesis level. The scan drops
+  // the names after `refused` at the end of the line, or at the end of a subshell (`keep`).
+  // `piped` is true in a pipeline of two or more commands, where each command is a subshell.
+  let commandStart = 0
   let refused: number | undefined
+  let refusedLevel = 0
+  let piped = false
+  /** Drops the names of the refused commands, and goes on with the next command. */
+  const keep = () => {
+    names.length = refused ?? names.length
+    refused = undefined
+  }
   /** Each variable, parameter and `${| cmd; }` result in `rest` counts, also one in quotes. */
   const failClosed = (rest: string) => {
     refused = undefined
@@ -422,8 +433,9 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
       quoteOpen.push({ at: i, quotes: '' })
       i++
     } else if (quote === '"' && char === '}' && quoteOpen.length > 0) {
-      if (refuses(text, quoteOpen.pop() as Expansion)) {
-        refused ??= lineStart
+      if (refuses(text, quoteOpen.pop() as Expansion) && refused === undefined) {
+        refused = commandStart
+        refusedLevel = substitutions.length
       }
     } else if (quote === '"' && char === '"' && quoteOpen.length + quoteOuter.length > 0) {
       // A `"` in an expansion opens a new quote. The `"` that ends that quote gives back the
@@ -493,9 +505,9 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
     } else {
       if (char === '\n') {
         // bash runs the next line after a refused expansion.
-        names.length = refused ?? names.length
-        refused = undefined
-        lineStart = names.length
+        keep()
+        commandStart = names.length
+        piped = false
       }
       boundary = /[\s;|&<>]/.test(char)
       // True when `char` is a `(` after `NAME=` or `NAME+=`. It opens an array value. The scan
@@ -515,6 +527,17 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         }
         if (/[;&|\n]/.test(char)) {
           position = 'start'
+          // A `|` alone, `|&`, or a `&` alone but not `&>`. The command before it is a subshell,
+          // as is each command of a pipeline. So bash goes on with the next command after a
+          // refusal in it.
+          const pipe = char === '|' && !/\|/.test(text.charAt(i + 1) + text.charAt(i - 1))
+          const background =
+            char === '&' && !/[&|]/.test(text.charAt(i - 1)) && !/[&>]/.test(text.charAt(i + 1))
+          if (pipe || background || piped) {
+            keep()
+          }
+          piped = pipe || (piped && char === '&' && text.charAt(i - 1) === '|')
+          commandStart = names.length
         } else if (word !== '') {
           position = positionAfter(position, word)
         }
@@ -555,6 +578,11 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
         position = positions.pop() ?? 'start'
         const kind = substitutions.pop() ?? '('
         arithmetic -= kind === '((' ? 1 : 0
+        if (kind === '(' && refusedLevel > substitutions.length) {
+          // bash goes on after a subshell with a refused expansion. It does not go on after a
+          // process substitution, because it reads that text again.
+          keep()
+        }
         // `)` ends a word, so `]]` or a comment can follow it, as in `[[ (a)]]`. A process
         // substitution is a part of a word, so `#` after `<(a)` starts no comment.
         boundary = kind.startsWith('(')
@@ -583,6 +611,8 @@ function unquotedVariables(text: string, nesting = 0, body = false): string[] {
           i = next - 1
         }
         wordStart = i + 1
+        // The command of a body ends before the next line.
+        commandStart = names.length
       }
     }
   }
