@@ -202,8 +202,8 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
     ...differentCases,
     ...foldedCases,
     ...refusedCases,
-    // A zero-width space in a folder name and a double space in a command name. Each folds to
-    // `ab`. `skill-name-characters` reports each one, and Claude Code loads neither.
+    // A zero-width space in a folder name and a double space in a command name.
+    // `skill-name-characters` reports each one, and Claude Code loads neither.
     { code: bare, filename: put('refused/.claude/skills/a\u{200b}b/SKILL.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/a  b.md', bare) },
     { code: bare, filename: put('refused/.claude/skills/ab/SKILL.md', bare) },
@@ -211,6 +211,13 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
     { code: bare, filename: put('refused/.claude/commands/ops /x.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/ops/x.md', bare) },
     { code: bare, filename: put('refused/.claude/commands/ops/x .md', bare) },
+    // A refused command and a loaded skill `name` with the same text. The command has no name to
+    // share, so neither file reports.
+    { code: bare, filename: put('refusedeq/.claude/commands/ops /x.md', bare) },
+    {
+      code: named(quote('ops :x')),
+      filename: put('refusedeq/.claude/skills/s/SKILL.md', named(quote('ops :x'))),
+    },
     // A project skill folder that Claude Code refuses is not loaded, even with a loaded `name`.
     // The rule compares it in neither file.
     {
@@ -221,8 +228,8 @@ markdownTester.run('skill-name-unique', ruleOf('skill-name-unique'), {
       code: named('deploy'),
       filename: put('projname/.claude/skills/deploy/SKILL.md', named('deploy')),
     },
-    // A plugin skill folder with a refused name loads with hyphens. The rule puts the hyphens in
-    // before it folds the name. `a<U+200B>b` is `a-b`, not `ab`. `a<U+00A0>c` is `a-c`, not `ac`.
+    // A plugin skill folder with a refused name loads with hyphens. `a<U+200B>b` is `a-b`, not
+    // `ab`. `a<U+00A0>c` is `a-c`, not `ac`.
     { code: bare, filename: put('plug/skills/a\u{200b}b/SKILL.md', bare) },
     { code: bare, filename: put('plug/skills/a\u{a0}c/SKILL.md', bare) },
     { code: bare, filename: put('plug/skills/ab/SKILL.md', bare) },
