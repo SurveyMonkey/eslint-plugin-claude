@@ -68,7 +68,8 @@ Not checked:
   start folder, and a project rule file with no `paths`. The rule lints such a file on its own.
 - A `CLAUDE.local.md` in a `.claude/` folder, as the linted file. Claude Code does not load it
   from that place, and `claude-md-location` reports it. When an import loads it, the rule
-  reports it at the import. The rule also skips a linted file that is a link to such a file.
+  reports it at the import. The rule tests the path that Claude Code loads. So a root
+  `CLAUDE.local.md` that is a link to such a file gets its reports.
 - An `AGENTS.md`. Claude Code reads it only when no `CLAUDE.md` file counts, and the docs of the
   warning do not name it.[^large]
 - An imported file that the rule cannot read, or that is out of the repository.

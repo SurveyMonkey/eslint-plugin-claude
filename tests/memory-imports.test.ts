@@ -505,10 +505,11 @@ describe('skipsLinted', () => {
     expect(skipsLinted(path.join(root, '.claude', 'CLAUDE.md'))).toBe(false)
   })
 
-  it.skipIf(noLinks)('tests the real path of a link too', () => {
+  it.skipIf(noLinks)('tests the path that Claude Code loads, and not the real path', () => {
     const root = tree({ '.claude/CLAUDE.local.md': 'x\n', 'notes.md': 'n\n' })
     link(root, 'CLAUDE.local.md', '.claude/CLAUDE.local.md')
-    expect(skipsLinted(path.join(root, 'CLAUDE.local.md'))).toBe(true)
+    // The root path loads at launch, so the link keeps its reports.
+    expect(skipsLinted(path.join(root, 'CLAUDE.local.md'))).toBe(false)
     // A `.claude/CLAUDE.local.md` that links out of `.claude/` still does not load from there.
     link(root, 'pkg/.claude/CLAUDE.local.md', '../../notes.md')
     expect(skipsLinted(path.join(root, 'pkg', '.claude', 'CLAUDE.local.md'))).toBe(true)

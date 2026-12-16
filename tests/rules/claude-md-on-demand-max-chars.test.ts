@@ -252,13 +252,26 @@ describe(`${RULE}: imports`, () => {
     expect(lint('pkg/CLAUDE.md', '@missing.md\n')).toEqual([])
   })
 
-  it.skipIf(noLinks)('tests the real path of a CLAUDE.local.md link, as the import does', () => {
-    // `pkg/CLAUDE.local.md` is a link to `pkg/.claude/CLAUDE.local.md`. The import reads the real path.
-    const dir = tree({ 'pkg/.claude/CLAUDE.local.md': big })
+  it.skipIf(noLinks)('reports a pkg/CLAUDE.local.md that links into .claude/, once', () => {
+    // Claude Code loads the `pkg/` path on demand. The rule tests that path, and not the real path.
+    const dir = tree({ 'pkg/.claude/CLAUDE.local.md': big, 'pkg/big.md': big })
     link(dir, 'pkg/CLAUDE.local.md', '.claude/CLAUDE.local.md')
-    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.local.md', big)).toEqual([])
-    const messages = lintMemory(RULE, dir, 'pkg/CLAUDE.md', '@CLAUDE.local.md\n')
+    expect(ids(lintMemory(RULE, dir, 'pkg/CLAUDE.local.md', big))).toEqual(['tooLong'])
+    // The link has its own report, so an import of it gives no second report.
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', '@CLAUDE.local.md\n')).toEqual([])
+    // An import of the `.claude/` path still gets a report, as that path has no check.
+    const messages = lintMemory(RULE, dir, 'pkg/CLAUDE.md', '@.claude/CLAUDE.local.md\n')
     expect(ids(messages)).toEqual(['importTooLong'])
+    // The rule follows the imports of the link from `pkg/`, where Claude Code loads it.
+    const own = lintMemory(RULE, dir, 'pkg/CLAUDE.local.md', '@big.md\n')
+    expect(ids(own)).toEqual(['importTooLong'])
+    expect(own[0]?.message).toContain('`pkg/big.md`')
+  })
+
+  it.skipIf(noLinks)('skips a pkg/.claude/CLAUDE.local.md that links out of .claude/', () => {
+    const dir = tree({ 'pkg/notes.md': big })
+    link(dir, 'pkg/.claude/CLAUDE.local.md', '../notes.md')
+    expect(lintMemory(RULE, dir, 'pkg/.claude/CLAUDE.local.md', big)).toEqual([])
   })
 })
 

@@ -263,8 +263,8 @@ export interface Chain {
   /** The real path of each file that Claude Code loads, with its hops from the root. The root is at 0. */
   loaded: Map<string, number>
   /** The text of each file in `loaded` except the root, with the index of the import of the root
-   *  that loads it. */
-  imported: Map<string, { text: string; via: number }>
+   *  that loads it. `at` is the path that the import names, before the walk resolves a link. */
+  imported: Map<string, { text: string; via: number; at: string }>
   /** The real path of the file past the limit, for each import of the root that leads to one. The key is the index of the import. */
   tooDeep: Map<number, string>
   /** True when the chain holds a path that the rule cannot read: a file or link that fails, or an import out of the repository. */
@@ -338,8 +338,12 @@ export function followImports(file: string, text: string, bound: string, limit: 
         chain.blind ||= reach
         continue
       }
+      // The first form that leads to the file, as `findImport` takes it.
+      const at = forms
+        .map((form) => path.resolve(dir, form))
+        .find((form) => realOf(form) === found.real) as string
       chain.loaded.set(found.real, step.hops + 1)
-      chain.imported.set(found.real, { text: loadedText, via: top })
+      chain.imported.set(found.real, { text: loadedText, via: top, at })
       queue.push({ file: found.real, text: loadedText, hops: step.hops + 1, top })
     }
   }
@@ -388,11 +392,11 @@ function isClaudeFolderLocal(file: string): boolean {
   )
 }
 
-/** True when a size rule skips the linted file `file`. The rule tests the path and the real path
- *  of the file. The import walk tests the real path, so the rule and the walk agree on a link. */
+/** True when a size rule skips the linted file `file`. The rule tests the path that Claude Code
+ *  loads, and not the real path. So a root `CLAUDE.local.md` that is a link to a
+ *  `.claude/CLAUDE.local.md` keeps its reports. */
 export function skipsLinted(file: string): boolean {
-  const real = realOf(file)
-  return isClaudeFolderLocal(file) || (typeof real === 'string' && isClaudeFolderLocal(real))
+  return isClaudeFolderLocal(file)
 }
 
 /** True for a CLAUDE.md, CLAUDE.local.md or rule file, which a size rule lints on its own. A
@@ -424,8 +428,10 @@ export type LoadTime = 'launch' | 'demand'
  *  - At launch, a file that loads at launch with no import. An import loads a subfolder file or a
  *    rule file with `paths` at launch, so the result keeps it.
  *  - On demand, a CLAUDE.md, CLAUDE.local.md or rule file.
- *  The result keeps a `.claude/CLAUDE.local.md`, which has no check of its own. It reads no file
- *  out of the folder `bound`. */
+ *  The test applies to the real path of the file, and to the path that the import names. A link
+ *  such as a root `CLAUDE.local.md` has its own report, so the result leaves out the file that
+ *  it loads. The result keeps a `.claude/CLAUDE.local.md` that an import names, which has no
+ *  check of its own. It reads no file out of the folder `bound`. */
 export function longImports(
   file: string,
   text: string,
@@ -438,7 +444,10 @@ export function longImports(
   const result: LongImport[] = []
   for (const [real, loaded] of imported) {
     const size = charCount(loaded.text)
-    const own = when === 'launch' ? loadsAtLaunch(real, loaded.text) : hasOwnSizeCheck(real)
+    const own =
+      when === 'launch'
+        ? loadsAtLaunch(real, loaded.text) || loadsAtLaunch(loaded.at, loaded.text)
+        : hasOwnSizeCheck(real) || hasOwnSizeCheck(loaded.at)
     if (size > max && !own) {
       result.push({
         token: imports[loaded.via] as MemoryImport,

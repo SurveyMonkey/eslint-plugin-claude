@@ -81,8 +81,9 @@ Not checked:
 
 - A `.claude/CLAUDE.local.md` in any folder, as the linted file. Claude Code does not load it
   from that place, and `claude-md-location` reports it. The rule follows no import from it.
-  When an import loads it, the rule reports it at the import. The rule also skips a linted file
-  that is a link to such a file.
+  When an import loads it, the rule reports it at the import. The rule tests the path that
+  Claude Code loads. So a subfolder `CLAUDE.local.md` that is a link to such a file gets its
+  reports.
 - A file that a start folder `CLAUDE.md` file imports, and the imports of that file. They load
   at launch, and `claude-md-startup-max-chars` reports them at the import.
 - The files in `~/.claude/rules/`, which are out of the repository (ADR 001, Decision 14). The
