@@ -89,7 +89,7 @@ const rule: Rule.RuleModule = {
             }
           }
         }
-        // The values of this event that Claude Code at `minVersion` does not send yet.
+        // The entries of this event whose values Claude Code at `minVersion` does not send yet.
         const later = MATCHER_VALUE_SINCE.filter(
           (since) => since.event === event && isBelow(minVersion, since.version),
         )
