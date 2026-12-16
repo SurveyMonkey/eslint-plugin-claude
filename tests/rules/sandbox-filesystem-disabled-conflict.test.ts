@@ -56,6 +56,27 @@ describe(`${name}: a file that Claude Code reads the key from`, () => {
     expect(creds?.message).not.toContain('`filesystem.denyRead`')
   })
 
+  it('reports disabled with credentials.preset "standard", and names the preset', () => {
+    const messages = lint(sandbox({ disabled: true }, { preset: 'standard' }))
+    expect(messages.map((message) => message.messageId)).toEqual(['conflict'])
+    expect(messages[0]?.message).toContain('`credentials.preset`')
+    expect(messages[0]?.message).toContain('"standard"')
+    expect(messages[0]?.message).not.toContain('`filesystem.denyRead`')
+    expect(messages[0]?.message).not.toContain('`credentials.files`')
+  })
+
+  it('reports one fault for the preset and the other entries, and names all three', () => {
+    const code = sandbox(
+      { disabled: true, denyRead: ['~/.ssh'] },
+      { preset: 'standard', files: [DENY_FILE] },
+    )
+    const messages = lint(code)
+    expect(messages.map((message) => message.messageId)).toEqual(['conflict'])
+    expect(messages[0]?.message).toContain('`filesystem.denyRead`')
+    expect(messages[0]?.message).toContain('`credentials.files`')
+    expect(messages[0]?.message).toContain('`credentials.preset`')
+  })
+
   it('reads a quoted true as true, as Claude Code does in managed settings', () => {
     expect(ids(sandbox({ disabled: 'true', denyRead: ['~/.aws'] }))).toEqual(['conflict'])
   })
@@ -75,6 +96,30 @@ describe(`${name}: what is not a conflict`, () => {
     expect(ids(sandbox({ disabled: true, allowWrite: ['./out'], denyWrite: ['/etc'] }))).toEqual([])
     expect(ids(sandbox({ disabled: true, denyRead: [] }))).toEqual([])
     expect(ids(sandbox({ disabled: true }, { files: [] }))).toEqual([])
+  })
+
+  it('is silent for preset "none", an unset preset, and a preset of another type or value', () => {
+    expect(ids(sandbox({ disabled: true }, { preset: 'none' }))).toEqual([])
+    expect(ids(sandbox({ disabled: true }, {}))).toEqual([])
+    const others = [
+      'Standard',
+      'standard-plus',
+      ' standard',
+      'other',
+      true,
+      1,
+      null,
+      ['standard'],
+      {},
+    ]
+    for (const value of others) {
+      expect(ids(sandbox({ disabled: true }, { preset: value })), JSON.stringify(value)).toEqual([])
+    }
+  })
+
+  it('is silent for preset "standard" without disabled', () => {
+    expect(ids(sandbox({}, { preset: 'standard' }))).toEqual([])
+    expect(ids(sandbox({ disabled: false }, { preset: 'standard' }))).toEqual([])
   })
 
   it('is silent for a mask entry, which stays in force', () => {
