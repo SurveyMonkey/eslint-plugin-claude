@@ -234,9 +234,11 @@ describe(`${RULE}: imports`, () => {
     const files = {
       'pkg/sub/CLAUDE.md': big,
       'pkg/sub/CLAUDE.local.md': big,
+      'pkg/sub/.claude/CLAUDE.md': big,
       '.claude/rules/r.md': big,
     }
-    const code = '@sub/CLAUDE.md @sub/CLAUDE.local.md @../.claude/rules/r.md\n'
+    const code =
+      '@sub/CLAUDE.md @sub/CLAUDE.local.md @sub/.claude/CLAUDE.md @../.claude/rules/r.md\n'
     expect(lint('pkg/CLAUDE.md', code, files)).toEqual([])
   })
 
