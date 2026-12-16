@@ -62,8 +62,8 @@ Not checked:
 - The imports of a rule file. The docs name the imports of a `CLAUDE.md` or `CLAUDE.local.md`
   file only.[^import]
 - An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. A rule lints it
-  on its own. A `.claude/CLAUDE.local.md` is not in this group, because no size rule lints it on
-  its own.
+  on its own. A `.claude/CLAUDE.local.md` is not in this group, because this rule and
+  `claude-md-on-demand-max-chars` do not lint it on its own.
 - A `CLAUDE.local.md` in a `.claude/` folder, as the linted file. Claude Code does not load it
   from that place, and `claude-md-location` reports it. When an import loads it, the rule
   reports it at the import.

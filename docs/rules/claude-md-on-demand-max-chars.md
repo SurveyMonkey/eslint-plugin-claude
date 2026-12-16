@@ -83,7 +83,7 @@ Not checked:
 - An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. The rule lints
   it on its own, or it loads at launch. If your ESLint config ignores that file, as ESLint
   ignores `node_modules/`, no check reads it. A `.claude/CLAUDE.local.md` is not in this
-  group, because no size rule lints it on its own.
+  group, because this rule and `claude-md-startup-max-chars` do not lint it on its own.
 - An imported file that the rule cannot read, or that is out of the repository.
 - A byte order mark at the start of the linted file. ESLint removes it before the rule runs, so
   the rule counts one character fewer than `wc -m`.
