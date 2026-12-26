@@ -73,13 +73,17 @@ files import the linted file.
 
 Not checked:
 
+- A `.claude/CLAUDE.local.md` in any folder, as the linted file. Claude Code does not load it
+  from that place, and `claude-md-location` reports it. The rule follows no import from it.
+  When an import loads it, the rule reports it at the import.
 - The files in `~/.claude/rules/`, which are out of the repository (ADR 001, Decision 14). The
   rule follows no import into that folder.
 - The imports of a rule file. The docs name the imports of a `CLAUDE.md` or `CLAUDE.local.md`
   file only.
 - An imported file that is itself a `CLAUDE.md`, `CLAUDE.local.md` or rule file. The rule lints
   it on its own, or it loads at launch. If your ESLint config ignores that file, as ESLint
-  ignores `node_modules/`, no check reads it.
+  ignores `node_modules/`, no check reads it. A `.claude/CLAUDE.local.md` is not in this
+  group, because this rule and `claude-md-startup-max-chars` do not lint it on its own.
 - An imported file that the rule cannot read, or that is out of the repository.
 - A byte order mark at the start of the linted file. ESLint removes it before the rule runs, so
   the rule counts one character fewer than `wc -m`.
