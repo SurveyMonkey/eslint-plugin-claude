@@ -291,6 +291,57 @@ describe(`${name}: allowedChannelPlugins and channelsEnabled`, () => {
   })
 })
 
+describe(`${name}: allowedAdminConsoleOrgUUIDs and forceLoginOrgUUID`, () => {
+  const UUID = '123e4567-e89b-12d3-a456-426614174000'
+
+  it('reports allowedAdminConsoleOrgUUIDs when the managed file also sets forceLoginOrgUUID', () => {
+    for (const file of MANAGED_FILES) {
+      expect(
+        ids({ allowedAdminConsoleOrgUUIDs: [UUID], forceLoginOrgUUID: UUID }, file),
+        file,
+      ).toEqual(['adminConsole'])
+      expect(
+        ids({ forceLoginOrgUUID: [UUID], allowedAdminConsoleOrgUUIDs: UUID }, file),
+        file,
+      ).toEqual(['adminConsole'])
+    }
+  })
+
+  it('reports the key allowedAdminConsoleOrgUUIDs, at its line and column', () => {
+    const text = `{\n  "forceLoginOrgUUID": "${UUID}",\n  "allowedAdminConsoleOrgUUIDs": []\n}`
+    expect(lint(text, MANAGED).map(({ line, column }) => [line, column])).toEqual([[3, 3]])
+  })
+
+  it('is silent when only one key is set', () => {
+    for (const file of MANAGED_FILES) {
+      expect(ids({ allowedAdminConsoleOrgUUIDs: [UUID] }, file), file).toEqual([])
+      expect(ids({ forceLoginOrgUUID: UUID }, file), file).toEqual([])
+    }
+  })
+
+  it('is silent when forceLoginOrgUUID is null: a null removes the key', () => {
+    expect(ids({ allowedAdminConsoleOrgUUIDs: [UUID], forceLoginOrgUUID: null }, MANAGED)).toEqual(
+      [],
+    )
+    expect(ids({ allowedAdminConsoleOrgUUIDs: null, forceLoginOrgUUID: UUID }, MANAGED)).toEqual([])
+  })
+
+  it('is silent in a project file: settings-key-scope reports the key there', () => {
+    for (const file of PROJECT_FILES) {
+      expect(
+        ids({ allowedAdminConsoleOrgUUIDs: [UUID], forceLoginOrgUUID: UUID }, file),
+        file,
+      ).toEqual([])
+    }
+  })
+
+  it('is silent in a hidden drop-in', () => {
+    expect(ids({ allowedAdminConsoleOrgUUIDs: [UUID], forceLoginOrgUUID: UUID }, HIDDEN)).toEqual(
+      [],
+    )
+  })
+})
+
 describe(`${name}: files`, () => {
   it('is silent in a hidden drop-in, which Claude Code ignores', () => {
     expect(ids({ verbose: true, viewMode: 'default' }, HIDDEN)).toEqual([])
@@ -365,6 +416,37 @@ describe(`${name}: the sibling files of a managed source, on disk`, () => {
       'managed-settings.d/10-c.txt': '{"channelsEnabled": true}',
     })
     expect(at(root, 'managed-settings.d/20-a.json', CHANNELS)).toEqual(['channels'])
+  })
+
+  describe('allowedAdminConsoleOrgUUIDs', () => {
+    const UUID = '123e4567-e89b-12d3-a456-426614174000'
+    const ADMIN = JSON.stringify({ allowedAdminConsoleOrgUUIDs: [UUID] })
+
+    it('reports when a sibling sets forceLoginOrgUUID', () => {
+      const drop = repo({ 'managed-settings.d/10-b.json': `{"forceLoginOrgUUID": "${UUID}"}` })
+      expect(at(drop, 'managed-settings.json', ADMIN)).toEqual(['adminConsole'])
+      expect(at(drop, 'managed-settings.d/20-a.json', ADMIN)).toEqual(['adminConsole'])
+      const main = repo({ 'managed-settings.json': `{"forceLoginOrgUUID": "${UUID}"}` })
+      expect(at(main, 'managed-settings.d/20-a.json', ADMIN)).toEqual(['adminConsole'])
+    })
+
+    it('is silent when no sibling sets forceLoginOrgUUID, or one sets it to null', () => {
+      const none = repo({ 'managed-settings.d/10-b.json': '{"model": "opus"}' })
+      expect(at(none, 'managed-settings.json', ADMIN)).toEqual([])
+      const nulled = repo({ 'managed-settings.d/10-b.json': '{"forceLoginOrgUUID": null}' })
+      expect(at(nulled, 'managed-settings.json', ADMIN)).toEqual([])
+    })
+
+    it('is silent when a sibling cannot be read and this file has no forceLoginOrgUUID', () => {
+      const root = repo({ 'managed-settings.d/10-b.json': '[1]' })
+      expect(at(root, 'managed-settings.d/20-a.json', ADMIN)).toEqual([])
+    })
+
+    it('reports when this file sets both keys, even if a sibling cannot be read', () => {
+      const root = repo({ 'managed-settings.d/10-b.json': '[1]' })
+      const both = JSON.stringify({ allowedAdminConsoleOrgUUIDs: [UUID], forceLoginOrgUUID: UUID })
+      expect(at(root, 'managed-settings.d/20-a.json', both)).toEqual(['adminConsole'])
+    })
   })
 
   it('is silent when a sibling does not parse to an object', () => {

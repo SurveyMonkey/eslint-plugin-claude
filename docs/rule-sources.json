@@ -5975,6 +5975,11 @@
       "hash": "095dcc80146fc46cdfc0c5db1c040555ad58ee0f71bba70d69a4e1252ac74750"
     },
     {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "allowedAdminConsoleOrgUUIDs",
+      "hash": "26a401f7fa8b86e2b7343190acb7e9a55ca64f9be0f54f6dc0a5c78c27cb0ab8"
+    },
+    {
       "url": "https://code.claude.com/docs/en/channels",
       "heading": "Restrict which channel plugins can run",
       "hash": "e1063cbd2e0d7251f85ad4968492b978f8b800a9551002805b2e686ce1ff2235"
@@ -7067,6 +7072,11 @@
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "disableRemoteControl",
+      "hash": "6dd2936e8dc8283222d9184d1b4a7d59fcea7862b0ecf9e7205e2f22cd200da0"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "crossSessionInbound",
       "hash": "7066d8161c8d8d0ecb40f18067195d2af9989662ada205cbb095398ee62ceec1"
     },
@@ -7250,6 +7260,11 @@
       "url": "https://code.claude.com/docs/en/settings-reference",
       "heading": "vimInsertModeRemaps",
       "hash": "f60ebfb3da0be8f200d7def3beae972716ff7c76a06110d1a137f0e7f0da733b"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "heading": "sshHostCommands",
+      "hash": "c67c2038e938f0a112f5d6bf0bf1a9bcabd0ee56127bd86756e1fe35e7ee7389"
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference",
