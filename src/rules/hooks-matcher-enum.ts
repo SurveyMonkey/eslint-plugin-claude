@@ -1,5 +1,6 @@
-// Eleven events match on a fixed set of values, such as the source of a session or the trigger of a
+// Twelve events match on a fixed set of values, such as the source of a session or the trigger of a
 // compaction (docs/rules/hooks-matcher-enum.md). A matcher value outside the set never matches.
+// A regular expression that matches no value of the set never matches either.
 import type { Rule } from 'eslint'
 import {
   MATCHER_VALUES,
@@ -7,7 +8,15 @@ import {
   REMOVED_MATCHER_VALUES,
 } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener, quotedList } from '../hooks-config.ts'
+import {
+  compileMatcher,
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+  isToolSpec,
+  quotedList,
+} from '../hooks-config.ts'
 
 const name = 'hooks-matcher-enum' as const
 
@@ -21,6 +30,8 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       unknown: 'Claude Code never sends "{{segment}}" on {{event}}. The values are {{values}}.',
+      noMatch:
+        'The matcher "{{matcher}}" is a regular expression that matches no value that Claude Code sends on {{event}}. The values are {{values}}.',
     },
   },
   create(context) {
@@ -30,9 +41,30 @@ const rule: Rule.RuleModule = {
         if (matcher === undefined || known === undefined) {
           continue
         }
-        // A matcher with another character is a regular expression, and the rule does not read it.
-        const segments = exactValues(matcher.value, NARROW_MATCHER_EVENTS.includes(event))
+        const narrow = NARROW_MATCHER_EVENTS.includes(event)
+        const segments = exactValues(matcher.value, narrow)
         const removed = REMOVED_MATCHER_VALUES.get(event) ?? []
+        // A matcher with another character is a regular expression. `*` means match-all. It
+        // does not compile, so it gets no report here. Keep it that way.
+        if (segments === null) {
+          const expression = compileMatcher(matcher.value)
+          // `hooks-matcher-syntax` owns a wrong separator on a narrow event, and a tool name with
+          // a specifier. Each fault gets one report. The rule reads the values after the fix.
+          const owned =
+            (narrow && exactValues(matcher.value, false) !== null) ||
+            (event === 'PreSkillShellCommand' && isToolSpec(matcher.value))
+          if (
+            expression !== undefined &&
+            !owned &&
+            ![...known, ...removed].some((value) => expression.test(value))
+          ) {
+            context.report({
+              loc: matcher.loc,
+              messageId: 'noMatch',
+              data: { matcher: matcher.value, event, values: quotedList(known) },
+            })
+          }
+        }
         for (const segment of segments ?? []) {
           if (!known.includes(segment) && !removed.includes(segment)) {
             context.report({

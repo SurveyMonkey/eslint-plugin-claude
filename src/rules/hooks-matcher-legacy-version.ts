@@ -9,7 +9,14 @@ import {
   NO_MATCHER_EVENTS,
 } from '../data/hook-events.ts'
 import { docsUrl } from '../docs-url.ts'
-import { exactValues, groupsOf, HOOKS_TARGET, hooksListener } from '../hooks-config.ts'
+import {
+  compileMatcher,
+  exactValues,
+  groupsOf,
+  HOOKS_TARGET,
+  hooksListener,
+  matchedValues,
+} from '../hooks-config.ts'
 import { isBelow } from '../min-version.ts'
 
 const name = 'hooks-matcher-legacy-version' as const
@@ -82,15 +89,38 @@ const rule: Rule.RuleModule = {
             }
           }
         }
-        for (const since of MATCHER_VALUE_SINCE) {
-          if (since.event === event && isBelow(minVersion, since.version)) {
-            for (const segment of exactValues(value, narrow) ?? []) {
-              if (since.values.includes(segment)) {
+        // The entries of this event whose values Claude Code at `minVersion` does not send yet.
+        const later = MATCHER_VALUE_SINCE.filter(
+          (since) => since.event === event && isBelow(minVersion, since.version),
+        )
+        const segments = exactValues(value, narrow)
+        for (const since of later) {
+          for (const segment of segments ?? []) {
+            if (since.values.includes(segment)) {
+              context.report({
+                loc,
+                messageId: 'value',
+                data: { min: minVersion, segment, event, version: since.version },
+              })
+            }
+          }
+        }
+        // A regular expression counts when each current value that it matches is a later value.
+        // The values can come from two versions. It gets one report, for the first version.
+        // `hooks-matcher-enum` is silent for it.
+        if (segments === null) {
+          const matched = matchedValues(event, compileMatcher(value))
+          const laterValues = later.flatMap((since) => since.values)
+          if (matched.every((known) => laterValues.includes(known))) {
+            for (const since of later) {
+              const [segment] = matched.filter((known) => since.values.includes(known))
+              if (segment !== undefined) {
                 context.report({
                   loc,
                   messageId: 'value',
                   data: { min: minVersion, segment, event, version: since.version },
                 })
+                break
               }
             }
           }
