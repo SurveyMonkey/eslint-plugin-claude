@@ -212,8 +212,9 @@ describe(`${name}: JSON output that Claude Code discards`, () => {
   })
 
   // "Claude Code discards their JSON output fields, such as `systemMessage` ..." (hooks#instructionsloaded,
-  // hooks#sessionend), and "Claude Code ignores the hook's output and exit code" (hooks#stopfailure).
-  it.each(['InstructionsLoaded', 'SessionEnd', 'StopFailure'])(
+  // hooks#sessionend), and "Claude Code ignores the hook's output and exit code" (hooks#stopfailure,
+  // hooks#interrupt).
+  it.each(['InstructionsLoaded', 'Interrupt', 'SessionEnd', 'StopFailure'])(
     'is silent for the JSON fields of a %s command past the cap',
     (event) => {
       expect(ids(echo({ systemMessage: long }), event)).toEqual([])

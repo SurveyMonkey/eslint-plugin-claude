@@ -108,6 +108,8 @@ describe('the matcher data', () => {
         'compact',
       ],
       PreSkillShellCommand: ['Bash', 'PowerShell'],
+      // "`Interrupt` | interrupt source | `user`, `session`, `system`".
+      Interrupt: ['user', 'session', 'system'],
     })
   })
 })

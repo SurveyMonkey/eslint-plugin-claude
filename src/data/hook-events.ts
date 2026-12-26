@@ -9,7 +9,8 @@ import type { HandlerType } from '../hooks-config.ts'
 // on a newer release can add a name with the `additionalEvents` option of
 // `hooks-event-name-known`. `PreSkillShellCommand`
 // requires Claude Code v2.1.332 or later
-// (https://code.claude.com/docs/en/hooks#preskillshellcommand).
+// (https://code.claude.com/docs/en/hooks#preskillshellcommand). `Interrupt`
+// requires v2.1.335 or later (https://code.claude.com/docs/en/hooks#interrupt).
 export const HOOK_EVENTS: readonly string[] = [
   'SessionStart',
   'Setup',
@@ -30,6 +31,7 @@ export const HOOK_EVENTS: readonly string[] = [
   'TaskCompleted',
   'Stop',
   'StopFailure',
+  'Interrupt',
   'TeammateIdle',
   'InstructionsLoaded',
   'ConfigChange',
@@ -135,6 +137,8 @@ export const MATCHER_VALUES: ReadonlyMap<string, readonly string[]> = new Map([
   ],
   // The matcher table: "`PreSkillShellCommand` | tool that runs the command | `Bash`, `PowerShell`".
   ['PreSkillShellCommand', ['Bash', 'PowerShell']],
+  // The matcher table: "`Interrupt` | interrupt source | `user`, `session`, `system`".
+  ['Interrupt', ['user', 'session', 'system']],
 ])
 
 /** A matcher value that Claude Code no longer sends, for each event. The docs list it as removed,
@@ -300,6 +304,7 @@ export const CUT_STDOUT_EVENTS: readonly string[] = ['PreCompact']
  *    `systemMessage` and `continue`."
  *  - SessionEnd (#sessionend): "Claude Code discards their JSON output fields, such as `systemMessage`."
  *  - StopFailure (#stopfailure): "Claude Code ignores the hook's output and exit code, apart from `terminalSequence`."
+ *  - Interrupt (#interrupt): "Apart from `terminalSequence`, Claude Code ignores the hook's output and exit code."
  *  - Notification (#notification): "Claude Code discards their `systemMessage` and `continue` fields but still emits
  *    `terminalSequence`".
  *  - MessageDisplay (#messagedisplay): "Claude Code acts on `displayContent` from their JSON output and discards
@@ -326,6 +331,7 @@ export const DISCARDED_JSON_OUTPUT: ReadonlyMap<string, 'all' | readonly string[
   ['InstructionsLoaded', 'all'],
   ['SessionEnd', 'all'],
   ['StopFailure', 'all'],
+  ['Interrupt', 'all'],
   ['Notification', ['systemMessage', 'continue']],
   ['MessageDisplay', ['systemMessage', 'continue']],
   ['ConfigChange', ['systemMessage', 'continue']],

@@ -21,6 +21,7 @@ const name = 'hooks-handler-field-ignored' as const
 
 type MessageId =
   | 'asyncType'
+  | 'asyncEvent'
   | 'continueOnBlockType'
   | 'continueOnBlockEvent'
   | 'shellWithArgs'
@@ -72,10 +73,20 @@ function problemsOf({ source, event, handler }: HookHandler, limits: Options): P
   const known = type !== undefined && isHandlerType(type)
   const async = isTrue(handler, 'async')
   const background = type === 'command' && (async || isTrue(handler, 'asyncRewake'))
+  // On `Interrupt`, one message covers `async` and `asyncRewake`. It takes the place of
+  // `timeoutAsync` and `onFailureAsync`, so each fault gets one report.
+  const interrupt = event === 'Interrupt'
 
   if (known && type !== 'command') {
     add('async', 'asyncType', { field: 'async', type })
     add('asyncRewake', 'asyncType', { field: 'asyncRewake', type })
+  }
+  if (interrupt && type === 'command') {
+    for (const field of ['async', 'asyncRewake']) {
+      if (isTrue(handler, field)) {
+        add(field, 'asyncEvent', { field })
+      }
+    }
   }
   if (known && type !== 'prompt') {
     add('continueOnBlock', 'continueOnBlockType', { type })
@@ -90,7 +101,7 @@ function problemsOf({ source, event, handler }: HookHandler, limits: Options): P
     add('once', 'onceIgnored', { where: place })
   }
   const timeout = memberOf(handler, 'timeout')?.value
-  if (type === 'command' && async && !isTrue(handler, 'asyncRewake')) {
+  if (type === 'command' && async && !isTrue(handler, 'asyncRewake') && !interrupt) {
     add('timeout', 'timeoutAsync')
   } else if (event === 'SessionEnd' && timeout?.kind === 'number') {
     const plugin = source.kind === 'plugin'
@@ -113,7 +124,7 @@ function problemsOf({ source, event, handler }: HookHandler, limits: Options): P
     add('onFailure', 'onFailureType', { type })
   } else if (ON_FAILURE_IGNORED.includes(event)) {
     add('onFailure', 'onFailureEvent', { event })
-  } else if (background) {
+  } else if (background && !interrupt) {
     add('onFailure', 'onFailureAsync')
   }
   return problems
@@ -149,6 +160,7 @@ const rule: Rule.RuleModule = {
     messages: {
       asyncType:
         '"{{field}}" works on a command hook only. Claude Code ignores it on a "{{type}}" hook.',
+      asyncEvent: 'Claude Code ignores "{{field}}" on Interrupt.',
       continueOnBlockType:
         '"continueOnBlock" works on a prompt hook only. Claude Code ignores it on a "{{type}}" hook.',
       continueOnBlockEvent:

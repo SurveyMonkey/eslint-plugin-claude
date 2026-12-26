@@ -19,10 +19,10 @@ const hooks = (...events: string[]) =>
   JSON.stringify({ hooks: Object.fromEntries(events.map((e) => [e, []])) })
 
 describe('HOOK_EVENTS', () => {
-  // The hooks reference, "Hook lifecycle", lists 34 events.
-  it('holds the 34 documented events, each once', () => {
-    expect(HOOK_EVENTS).toHaveLength(34)
-    expect(new Set(HOOK_EVENTS).size).toBe(34)
+  // The hooks reference, "Hook lifecycle", lists 35 events.
+  it('holds the 35 documented events, each once', () => {
+    expect(HOOK_EVENTS).toHaveLength(35)
+    expect(new Set(HOOK_EVENTS).size).toBe(35)
   })
 })
 
@@ -47,6 +47,8 @@ jsonTester.run('hooks-event-name-known', rule, {
     { code: hooks('PreToolUse', 'Stop'), filename: '.claude/settings.json' },
     // The hooks reference, "PreSkillShellCommand": the event since v2.1.332.
     { code: hooks('PreSkillShellCommand'), filename: '.claude/settings.json' },
+    // The hooks reference, "Interrupt": the event since v2.1.335.
+    { code: hooks('Interrupt'), filename: '.claude/settings.json' },
     { code: JSON.stringify({ description: 'no hooks' }), filename: '.claude/settings.json' },
     {
       code: JSON.stringify({ hooks: './hooks/other.json' }),

@@ -33,6 +33,7 @@ const NO_PROMPT = [
   'ElicitationResult',
   'FileChanged',
   'InstructionsLoaded',
+  'Interrupt',
   'MessageDisplay',
   'Notification',
   'PostCompact',

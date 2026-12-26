@@ -37,12 +37,12 @@ and appends a marker.[^precompact] It does not save the output to a file.[^json-
 
 Claude Code keeps no JSON output of some events. It discards the JSON output fields of a `Setup`, `WorktreeRemove`,
 `InstructionsLoaded` or `SessionEnd` hook.[^setup][^worktreeremove][^instructionsloaded][^sessionend] It ignores the
-output of a `StopFailure` hook, apart from `terminalSequence`.[^stopfailure]
+output of a `StopFailure` or `Interrupt` hook, apart from `terminalSequence`.[^stopfailure][^interrupt]
 
 It discards the `systemMessage` and `continue` fields of a `PreCompact` hook.[^precompact-fields] The docs name no
 string field of `PreCompact` JSON that Claude Code adds to the context. So the rule measures no JSON field of
-`PreCompact`. The rule also measures no JSON field of `Setup`, `WorktreeRemove`, `InstructionsLoaded`, `SessionEnd` or
-`StopFailure`.
+`PreCompact`. The rule also measures no JSON field of `Setup`, `WorktreeRemove`, `InstructionsLoaded`, `SessionEnd`,
+`StopFailure` or `Interrupt`.
 
 Some events discard only `systemMessage` and `continue`: `PostCompact`, `Notification`, `MessageDisplay`,
 `ConfigChange` and `WorktreeCreate`.[^postcompact][^notification][^messagedisplay][^configchange][^worktreecreate]
@@ -126,6 +126,7 @@ cuts the text and saves no file. At another value, the message says "The configu
 [^instructionsloaded]: [Hooks reference: InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded)
 [^sessionend]: [Hooks reference: SessionEnd](https://code.claude.com/docs/en/hooks#sessionend)
 [^stopfailure]: [Hooks reference: StopFailure](https://code.claude.com/docs/en/hooks#stopfailure)
+[^interrupt]: [Hooks reference: Interrupt](https://code.claude.com/docs/en/hooks#interrupt)
 [^notification]: [Hooks reference: Notification](https://code.claude.com/docs/en/hooks#notification)
 [^messagedisplay]: [Hooks reference: MessageDisplay](https://code.claude.com/docs/en/hooks#messagedisplay)
 [^configchange]: [Hooks reference: ConfigChange](https://code.claude.com/docs/en/hooks#configchange)
