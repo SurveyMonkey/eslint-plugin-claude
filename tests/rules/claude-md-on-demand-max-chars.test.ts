@@ -3,8 +3,10 @@
 // (https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md).
 // The rule finds the start folder from the git top, so each case builds a tree on disk. The
 // globs are in tests/configs.test.ts.
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { lintMemory, tree } from '../memory-tree.test-support.ts'
+import { link, lintMemory, noLinks, tree } from '../memory-tree.test-support.ts'
+import { chmodCannotBlock, withoutAccess } from '../rule-tester.test-support.ts'
 
 const RULE = 'claude-md-on-demand-max-chars'
 
@@ -248,5 +250,171 @@ describe(`${RULE}: imports`, () => {
 
   it('makes no report for an import that it cannot find', () => {
     expect(lint('pkg/CLAUDE.md', '@missing.md\n')).toEqual([])
+  })
+
+  it.skipIf(noLinks)('reports a pkg/CLAUDE.local.md that links into .claude/, once', () => {
+    // Claude Code loads the `pkg/` path on demand. The rule tests that path, and not the real path.
+    const dir = tree({ 'pkg/.claude/CLAUDE.local.md': big, 'pkg/big.md': big })
+    link(dir, 'pkg/CLAUDE.local.md', '.claude/CLAUDE.local.md')
+    expect(ids(lintMemory(RULE, dir, 'pkg/CLAUDE.local.md', big))).toEqual(['tooLong'])
+    // The link has its own report, so an import of it gives no second report.
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', '@CLAUDE.local.md\n')).toEqual([])
+    // An import of the `.claude/` path still gets a report, as that path has no check.
+    const messages = lintMemory(RULE, dir, 'pkg/CLAUDE.md', '@.claude/CLAUDE.local.md\n')
+    expect(ids(messages)).toEqual(['importTooLong'])
+    // The rule follows the imports of the link from `pkg/`, where Claude Code loads it.
+    const own = lintMemory(RULE, dir, 'pkg/CLAUDE.local.md', '@big.md\n')
+    expect(ids(own)).toEqual(['importTooLong'])
+    expect(own[0]?.message).toContain('`pkg/big.md`')
+  })
+
+  it.skipIf(noLinks)('skips a pkg/.claude/CLAUDE.local.md that links out of .claude/', () => {
+    const dir = tree({ 'pkg/notes.md': big })
+    link(dir, 'pkg/.claude/CLAUDE.local.md', '../notes.md')
+    expect(lintMemory(RULE, dir, 'pkg/.claude/CLAUDE.local.md', big)).toEqual([])
+  })
+})
+
+// An `@path` import loads the file with the file that imports it
+// (https://code.claude.com/docs/en/memory#import-additional-files). So a file that a startup file
+// imports loads at session start, and `claude-md-startup-max-chars` reports it at the import.
+describe(`${RULE}: a file that a startup file imports`, () => {
+  const big = chars(40001)
+
+  it('stays silent on a subfolder CLAUDE.md that the root CLAUDE.md imports', () => {
+    const files = { 'CLAUDE.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': big }
+    expect(lint('pkg/CLAUDE.md', big, files)).toEqual([])
+    // The same file with no import loads on demand.
+    expect(
+      ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '# Project\n', 'pkg/CLAUDE.md': big })),
+    ).toEqual(['tooLong'])
+  })
+
+  it('stays silent when a .claude/CLAUDE.md or CLAUDE.local.md of the start folder imports it', () => {
+    for (const start of ['.claude/CLAUDE.md', 'CLAUDE.local.md']) {
+      const at = start === 'CLAUDE.local.md' ? '@pkg/CLAUDE.md\n' : '@../pkg/CLAUDE.md\n'
+      expect(lint('pkg/CLAUDE.md', big, { [start]: at, 'pkg/CLAUDE.md': big }), start).toEqual([])
+    }
+  })
+
+  it('still reports a file that only a .claude/CLAUDE.local.md or a rule file imports', () => {
+    // Claude Code does not load a `.claude/CLAUDE.local.md`. The docs name the imports of a
+    // CLAUDE.md file, and not those of a rule file.
+    for (const start of ['.claude/CLAUDE.local.md', '.claude/rules/a.md']) {
+      const at = start.startsWith('.claude/rules/')
+        ? '@../../pkg/CLAUDE.md\n'
+        : '@../pkg/CLAUDE.md\n'
+      const files = { [start]: at, 'pkg/CLAUDE.md': big }
+      expect(ids(lint('pkg/CLAUDE.md', big, files)), start).toEqual(['tooLong'])
+    }
+  })
+
+  it('stays silent on a file that a chain of imports loads, to four hops, and not to five', () => {
+    const chain = { 'CLAUDE.md': '@1.md\n', '1.md': '@2.md\n', '2.md': '@3.md\n' }
+    // `pkg/CLAUDE.md` is at hop four, and loads at launch.
+    const four = { ...chain, '3.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': big }
+    expect(lint('pkg/CLAUDE.md', big, four)).toEqual([])
+    // `pkg/CLAUDE.md` is at hop five, and does not load at launch.
+    const five = { ...chain, '3.md': '@4.md\n', '4.md': '@pkg/CLAUDE.md\n', 'pkg/CLAUDE.md': big }
+    expect(ids(lint('pkg/CLAUDE.md', big, five))).toEqual(['tooLong'])
+  })
+
+  it('stays silent on the imports of a file that a startup file imports', () => {
+    const files = {
+      'CLAUDE.md': '@pkg/CLAUDE.md\n',
+      'pkg/CLAUDE.md': '@notes.md\n',
+      'pkg/notes.md': big,
+    }
+    expect(lint('pkg/CLAUDE.md', '@notes.md\n', files)).toEqual([])
+  })
+
+  it('stays silent on a rule file with paths, or a subfolder rule file, that the root imports', () => {
+    const files = {
+      'CLAUDE.md': '@.claude/rules/x.md @pkg/.claude/rules/a.md\n',
+      '.claude/rules/x.md': `${SCOPED}${big}`,
+      'pkg/.claude/rules/a.md': big,
+    }
+    expect(lint('.claude/rules/x.md', `${SCOPED}${big}`, files)).toEqual([])
+    expect(lint('pkg/.claude/rules/a.md', big, files)).toEqual([])
+    // The same rule file with paths and no import loads on demand.
+    const alone = { '.claude/rules/x.md': `${SCOPED}${big}` }
+    expect(ids(lint('.claude/rules/x.md', `${SCOPED}${big}`, alone))).toEqual(['tooLong'])
+  })
+
+  it('still reports when a startup file is a directory, or its import is missing', () => {
+    expect(ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md/x': 'x\n' }))).toEqual(['tooLong'])
+    expect(ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '@missing.md\n' }))).toEqual(['tooLong'])
+  })
+
+  // Mid-round ruling 35 on #1453: a file out of the project seldom imports a file of the project.
+  it('still reports when a chain of a startup file imports a path out of the repository', () => {
+    expect(ids(lint('pkg/CLAUDE.md', big, { 'CLAUDE.md': '@~/.claude/mine.md\n' }))).toEqual([
+      'tooLong',
+    ])
+    const nested = { 'CLAUDE.md': '@a.md\n', 'a.md': '@../outside.md\n' }
+    expect(ids(lint('pkg/CLAUDE.md', big, nested))).toEqual(['tooLong'])
+  })
+
+  it.skipIf(noLinks)('makes no report when a chain of a startup file holds a dangling link', () => {
+    const dir = tree({ 'CLAUDE.md': '@a.md\n' })
+    link(dir, 'a.md', 'gone.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+  })
+
+  it.skipIf(chmodCannotBlock)(
+    'makes no report when it cannot read a file of a startup chain',
+    () => {
+      const dir = tree({ 'CLAUDE.md': '@a.md\n', 'a.md': '# A\n' })
+      withoutAccess(path.join(dir, 'a.md'), () => {
+        expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+      })
+    },
+  )
+
+  it('stays silent on an import of an imported file at hop five from the root', () => {
+    // The root imports `pkg/CLAUDE.md`, so the chain of its imports counts from the root. The
+    // file `pkg/d.md` is at hop five, and does not load.
+    const files = {
+      'CLAUDE.md': '@pkg/CLAUDE.md\n',
+      'pkg/CLAUDE.md': '@a.md\n',
+      'pkg/a.md': '@b.md\n',
+      'pkg/b.md': '@c.md\n',
+      'pkg/c.md': '@d.md\n',
+      'pkg/d.md': big,
+    }
+    expect(lint('pkg/CLAUDE.md', '@a.md\n', files)).toEqual([])
+    // With no import from the root, `pkg/d.md` is at hop four from `pkg/CLAUDE.md`, and loads.
+    const alone = { ...files, 'CLAUDE.md': '# Project\n' }
+    expect(ids(lint('pkg/CLAUDE.md', '@a.md\n', alone))).toEqual(['importTooLong'])
+  })
+
+  it('finds the start folder with no .git, for a rule file with paths that the root imports', () => {
+    const files = { 'CLAUDE.md': '@.claude/rules/x.md\n', '.claude/rules/x.md': `${SCOPED}${big}` }
+    expect(lint('.claude/rules/x.md', `${SCOPED}${big}`, files, false)).toEqual([])
+  })
+
+  it.skipIf(noLinks)('stays silent on a link that a startup file imports by its real path', () => {
+    const dir = tree({ 'CLAUDE.md': '@docs/guide.md\n', 'docs/guide.md': big })
+    link(dir, 'pkg/CLAUDE.md', '../docs/guide.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+  })
+
+  it.skipIf(noLinks)('makes no report when a startup file is a dangling link', () => {
+    const dir = tree({})
+    link(dir, 'CLAUDE.md', 'gone.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+  })
+
+  it.skipIf(chmodCannotBlock)('makes no report when it cannot read a startup file', () => {
+    const dir = tree({ 'CLAUDE.md': '# Project\n' })
+    withoutAccess(path.join(dir, 'CLAUDE.md'), () => {
+      expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
+    })
+  })
+
+  it.skipIf(noLinks)('stays silent when a startup file is a link to the linted file', () => {
+    const dir = tree({ 'pkg/CLAUDE.md': big })
+    link(dir, 'CLAUDE.md', 'pkg/CLAUDE.md')
+    expect(lintMemory(RULE, dir, 'pkg/CLAUDE.md', big)).toEqual([])
   })
 })
