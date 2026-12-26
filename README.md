@@ -474,6 +474,7 @@ default if it has one.
 | [settings-schema-url](docs/rules/settings-schema-url.md)                                     | Point "$schema" of a settings file at the Claude Code settings schema                  |       | ✅ 🔒 |     |
 | [settings-committed-helper-command](docs/rules/settings-committed-helper-command.md)         | Do not set a shell command key in the shared settings file                             |       | ✅ 🔒 |     |
 | [settings-env-deprecated-var](docs/rules/settings-env-deprecated-var.md)                     | Do not set an env variable that Claude Code deprecates                                 |       | ✅ 🔒 |     |
+| [settings-env-needs-feature-flags](docs/rules/settings-env-needs-feature-flags.md)           | Do not set a variable that needs feature-flag fetching where the file turns it off     |       | ✅ 🔒 |     |
 | [settings-env-prompt-caching-off](docs/rules/settings-env-prompt-caching-off.md)             | Do not turn prompt caching off from the shared settings file                           |       | ✅ 🔒 |     |
 | [settings-env-routing](docs/rules/settings-env-routing.md)                                   | Do not route the traffic of every user from the shared settings file                   |       | ✅ 🔒 |     |
 | [settings-local-location](docs/rules/settings-local-location.md)                             | Keep .claude/settings.local.json at the repository root                                |       | ✅ 🔒 |     |

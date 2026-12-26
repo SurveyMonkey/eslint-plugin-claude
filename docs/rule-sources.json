@@ -6234,6 +6234,18 @@
       "hash": "b0c16d472d0fa76780edcb1a403c76c2794d7fa4568b6e0c3a289e2ba9d917af"
     }
   ],
+  "settings-env-needs-feature-flags": [
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Variables",
+      "hash": "90bf94d57d43d2c7a430eb81c047bb80356d95f7af76fc604985f84f7d65fca3"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "heading": "Features that need feature-flag fetching",
+      "hash": "6c053b7fd95d27347622c1d05f0e79e3016bd6e245963158f7b8ae84ae8a970e"
+    }
+  ],
   "settings-env-numeric-spelling": [
     {
       "url": "https://code.claude.com/docs/en/env-vars",

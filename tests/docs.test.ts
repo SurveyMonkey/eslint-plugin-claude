@@ -390,6 +390,7 @@ it('gives each rule a doc and a URL that names it', () => {
     'settings-env-deprecated-var',
     'settings-env-format-heuristic',
     'settings-env-ignored-var',
+    'settings-env-needs-feature-flags',
     'settings-env-numeric-spelling',
     'settings-env-prompt-caching-off',
     'settings-env-routing',
