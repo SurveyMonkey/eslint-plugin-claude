@@ -585,6 +585,75 @@ describe('scanCommands', () => {
     expect(commandsOf(`echo $'a\\'; rm x`)).toEqual([['echo', "a'; rm x"]])
   })
 
+  it(`reads a quote in a \${...} expansion in double quotes (#1269)`, () => {
+    // With `d='a b'` and `extquote` on, bash 5.3.9 prints `['']`, then `[a][b]`. The `'` pair in
+    // the expansion holds the `"`. So the `"` after the `}` ends the double quote.
+    expect(commandsOf(`echo "\${x:-'"'}" $d; rm x`)).toEqual([
+      ['echo', `\${x:-'"'}`, '$d'],
+      ['rm', 'x'],
+    ])
+    // The pair holds a `}`: bash prints `['}']`. A backslash in it is text: bash prints `['a\']`.
+    // In a nested expansion, the pair holds the `"` too: bash prints `['']`.
+    expect(commandsOf(`echo "\${x:-'}'}" $d`)).toEqual([['echo', `\${x:-'}'}`, '$d']])
+    expect(commandsOf(`echo "\${x:-'a\\'}" $d`)).toEqual([['echo', `\${x:-'a\\'}`, '$d']])
+    expect(commandsOf(`echo "\${x:-\${y:-'"'}}" $d`)).toEqual([['echo', `\${x:-\${y:-'"'}}`, '$d']])
+    // An ANSI-C quote is a quote too: bash prints `[}]`.
+    expect(commandsOf(`echo "\${x:-$'}'}" $d`)).toEqual([['echo', `\${x:-$'}'}`, '$d']])
+    // A `"` in the expansion opens a new quote. There, a `'` is text: bash prints `[a b]` and `[']`.
+    expect(commandsOf(`echo "\${x:-"a b"}" "\${x:-"'"}" $d`)).toEqual([
+      ['echo', `\${x:-a b}`, `\${x:-'}`, '$d'],
+    ])
+    // Two levels of a new quote: bash prints `[a b]`, then `[a][b]`. In the inner quote, a `'` is
+    // text: bash prints `[']`, then `[a][b]`.
+    expect(commandsOf(`echo "\${x:-"\${y:-"a b"}"}" "\${x:-"\${y:-"'"}"}" $d`)).toEqual([
+      ['echo', `\${x:-\${y:-a b}}`, `\${x:-\${y:-'}}`, '$d'],
+    ])
+    // After a new quote ends, the expansion holds quotes again: bash prints `[a'']`. A `}` out of an
+    // expansion is text: bash prints `[}]`, then `['']`.
+    expect(commandsOf(`echo "\${x:-"a"'"'}" $d`)).toEqual([['echo', `\${x:-a'"'}`, '$d']])
+    expect(commandsOf(`echo "}" "\${x:-'"'}" $d`)).toEqual([['echo', '}', `\${x:-'"'}`, '$d']])
+    // `$$` is the process ID, so `'a\'` is a plain quote: bash prints `[63734'a\']`.
+    expect(commandsOf(`echo "\${x:-$$'a\\'}" $d`)).toEqual([['echo', `\${x:-$$'a\\'}`, '$d']])
+    // Out of an expansion, a `'` is text: bash prints `[']`.
+    expect(commandsOf(`echo "$x'" $d`)).toEqual([['echo', "$x'", '$d']])
+    // In a substitution in the quote, the pair holds the `"` too: bash prints `[[''][a][b]]`.
+    expect(commandsOf(`echo "\${ echo "\${x:-'"'}" $d; }" b`)).toEqual([
+      ['echo', `\${x:-'"'}`, '$d'],
+      ['echo', `\${ echo "\${x:-'"'}" $d; }`, 'b'],
+    ])
+  })
+
+  it(`ends an ANSI-C quote in a "\${...}" at its own quote, also when bash refuses the word (#1269)`, () => {
+    // bash 5.3.9 prints "bad substitution: no closing `}' in "${x:-"}"" for the first line, and
+    // the same with `'` for the second. It reads the word to the `'` of the quote, and refuses it
+    // only when it expands it. On the next line, bash runs `rm`.
+    expect(commandsOf(`echo "\${x:-$'"'}" $d; rm x\nrm y`)).toEqual([
+      ['echo', `\${x:-$'"'}`, '$d'],
+      ['rm', 'x'],
+      ['rm', 'y'],
+    ])
+    expect(commandsOf(`echo "\${x:-$'\\''}" $d; rm x`)).toEqual([
+      ['echo', `\${x:-$'\\''}`, '$d'],
+      ['rm', 'x'],
+    ])
+    // After a pattern operator, bash accepts the word: with `x=q`, it prints `[q]`, then `[x]`.
+    expect(commandsOf(`echo "\${x#$'"'}"; rm x`)).toEqual([
+      ['echo', `\${x#$'"'}`],
+      ['rm', 'x'],
+    ])
+    // `$$` is the process ID, so `'a"'` is a plain quote: bash prints `[63734'a']`, then `[x]`.
+    expect(commandsOf(`echo "\${x:-$$'a"'}"; rm x`)).toEqual([
+      ['echo', `\${x:-$$'a"'}`],
+      ['rm', 'x'],
+    ])
+  })
+
+  it(`takes the rest of the text as one word for a quote with no end in a "\${...}" (#1269)`, () => {
+    // bash 5.3.9 runs no part of the text: "unexpected EOF while looking for matching `''".
+    expect(commandsOf(`echo "\${x:-'a}" $d`)).toEqual([['echo', `\${x:-'a}" $d`]])
+    expect(commandsOf(`echo "\${x:-$'a}" $d\nrm x`)).toEqual([['echo', `\${x:-$'a}" $d\nrm x`]])
+  })
+
   it(`ends a \${...} expansion at a new line when the next line has no }`, () => {
     // bash reads the body of a quoted here-document as text, then runs `rm`. The reader does not
     // know a here-document. Out of one, bash refuses a `${` with no `}`.
@@ -1628,6 +1697,29 @@ describe('closingParen', () => {
     expect(closingParen(text, open(text))).toBe(text.lastIndexOf(')'))
     // bash 5.3.9 exits with status 2: "unexpected EOF while looking for matching".
     const open1 = `printf '[%s]\\n' $(echo $'a\\') b`
+    expect(closingParen(open1, open(open1))).toBe(open1.length)
+  })
+
+  it(`skips a quote in a \${...} expansion in double quotes (#1269)`, () => {
+    // bash 5.3.9 prints `['']`, then `[b]`, then `[c]`. The `'` pair holds the `"`, so the last `)`
+    // ends the `$(`.
+    const text = `printf '[%s]\\n' $(echo "\${x:-'"'}" b) c`
+    expect(closingParen(text, open(text))).toBe(text.lastIndexOf(')'))
+    // A `'` in a new quote in the expansion is text: bash prints `[']`, then `[b]`, then `[c]`.
+    const nested = `printf '[%s]\\n' $(echo "\${x:-"'"}" b) c`
+    expect(closingParen(nested, open(nested))).toBe(nested.lastIndexOf(')'))
+    // bash 5.3.9 runs no command of this line: "unexpected EOF while looking for matching `}'".
+    // It still finds the `)`, and runs the next line. A `'` after `$$` is a plain quote: bash
+    // prints `[63734'a']` or `[63734'a\']`, then `[b]`, then `[c]`.
+    for (const text of [
+      `printf '[%s]\\n' $(echo "\${x:-$'"'}" b) c`,
+      `printf '[%s]\\n' $(echo "\${x:-$$'a"'}" b) c`,
+      `printf '[%s]\\n' $(echo "\${x:-$$'a\\'}" b) c`,
+    ]) {
+      expect(closingParen(text, open(text)), text).toBe(text.lastIndexOf(')'))
+    }
+    // With no `'` to end the quote, bash runs no part of the text. The reader takes the rest.
+    const open1 = `printf '[%s]\\n' $(echo "\${x:-'a}" b) c`
     expect(closingParen(open1, open(open1))).toBe(open1.length)
   })
 

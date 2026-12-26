@@ -1713,6 +1713,176 @@ describe(`${name}: an unquoted variable in the command`, () => {
   })
 })
 
+describe(`${name}: a quote in a \${...} expansion in double quotes (#1269)`, () => {
+  /** The name in each report for the command `text`. */
+  const names = (text: string) =>
+    lintJson(
+      name,
+      settings(hooks('Stop', [command({ command: text })])),
+      '/repo/.claude/settings.json',
+    ).map(({ message }) => /uses (\S+) with/.exec(message)?.[1])
+
+  // For each probe, set `d='a b'`, and put `printf '<%s>'` in place of `echo`. bash 5.3.9 has
+  // `extquote` on. Where bash splits `$d`, it prints `<a><b>` for it. Else it prints `<a b>`.
+  it(`reports a variable after a quote that holds a " or a }`, () => {
+    for (const text of [
+      // bash prints `<''><a><b>`, and `<'}'><a><b>` for the next line.
+      `echo "\${x:-'"'}" $d`,
+      `echo "\${x:-'}'}" $d`,
+      // Another operator, and a nested expansion: bash prints `<>` and `<''>` first.
+      `echo "\${x#'"'}" $d`,
+      `echo "\${x:-\${y:-'"'}}" $d`,
+      // An ANSI-C quote, and a nested double quote: bash prints `<a>` first.
+      `echo "\${x:-$'a'}" $d`,
+      `echo "\${x:-"a"}" $d`,
+      `echo "\${x:-"\${y:-"a"}"}" $d`,
+      // bash prints `<'>`, `<a''>` and `<}><''>` first.
+      `echo "\${x:-"\${y:-"'"}"}" $d`,
+      `echo "\${x:-"a"'"'}" $d`,
+      `echo "}" "\${x:-'"'}" $d`,
+      // bash accepts these ANSI-C quotes: the quotes pair, or the operator is a pattern. With
+      // `x` and `u` unset, bash prints `<>`, `<abc>`, `<''>`, `<>`, `<>` and `<>` first.
+      `echo "\${x:-$'""'}" $d`,
+      `echo "\${x:-$'a"b"c'}" $d`,
+      `echo "\${x:-$'\\'\\''}" $d`,
+      `echo "\${x:-$'"'$'"'}" $d`,
+      `echo "\${x#$'"'}" $d`,
+      `echo "\${x:-\${u#$'"'}}" $d`,
+      // A pattern operator, and then a value operator with no ANSI-C quote: bash prints `<a>`.
+      `echo "\${x#$'"'}\${y:-a}" $d`,
+      // `$$` is the process ID, so `'a"'` is a plain quote: bash prints `<63734'a'>` first.
+      `echo "\${x:-$$'a"'}" $d`,
+      // In a substitution: bash prints `<<''><a><b>>`.
+      `echo $(echo "\${x:-'"'}" $d)`,
+      `echo "$(echo "\${x:-'"'}" $d)"`,
+      `echo "\${ echo "\${x:-'"'}" $d; }"`,
+    ]) {
+      expect(names(text), text).toEqual(['$d'])
+    }
+  })
+
+  it('reports a variable in a substitution in the quote, which bash runs', () => {
+    // With `printf '<%s>'` in the substitution, bash prints `<'<a><b>'>` for the first two lines,
+    // and `<<a><b>>` for the third.
+    for (const text of [
+      `echo "\${x:-'$(echo $d)'}"`,
+      `echo "\${x:-'\`echo $d\`'}"`,
+      `echo "\${x:-$'$(echo $d)'}"`,
+    ]) {
+      expect(names(text), text).toEqual(['$d'])
+    }
+  })
+
+  it('is silent for a quoted variable after the quote, or in it', () => {
+    for (const text of [
+      // bash prints `<a b>` for `$d` on each line.
+      `echo "\${x:-a}" "$d"`,
+      `echo "\${x:-'"'}" "$d"`,
+      `echo "\${x:-'}'}" "$d"`,
+      `echo "\${x:-$'a'}" "$d"`,
+      `echo "\${x:-"a"}" "$d"`,
+      `echo "\${x:-"\${y:-"a"}"}" "$d"`,
+      `echo "\${x:-"\${y:-"'"}"}" "$d"`,
+      `echo "\${x:-"a"'"'}" "$d"`,
+      `echo "}" "\${x:-'"'}" "$d"`,
+      `echo "\${x:-$'""'}" "$d"`,
+      `echo "\${x#$'"'}" "$d"`,
+      `echo "\${x:-$$'a"'}" "$d"`,
+      `echo "\${ echo "\${x:-'"'}" "$d"; }"`,
+      // bash prints `<a b>`, `<'a b'>` and `<'<a b>'>`.
+      `echo "\${x:-"$d"}"`,
+      `echo "\${x:-'$d'}"`,
+      `echo "\${x:-'$(echo "$d")'}"`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+
+  it('is silent for a command that bash refuses, and for the rest of its line', () => {
+    // bash prints "bad substitution: no closing `}' in "${x:-"}"" for the first three lines, and
+    // the same with `'` for the fourth. It prints the error for the decoded word of each other
+    // line, as in "${x#${u:-"}}". It does not run the command, or a command after it on the
+    // line, also not one in the same `{ ...; }` group.
+    for (const text of [
+      `echo "\${x:-$'"'}" $d`,
+      `echo $d "\${x:-$'"'}"`,
+      `echo "\${x:-$'"'}"; echo $d`,
+      `echo "\${x:-$'\\''}" $d`,
+      `echo "\${x:-$'"'}" && echo $d`,
+      `echo "\${x:-$'"'}" &>/dev/null; echo $d`,
+      `{ echo "\${x:-$'"'}"; echo $d; }`,
+      `echo "\${x:-$'"'}"; echo $d; echo "\${x:-$'"'}"`,
+      `true | cat\necho "\${x:-$'"'}"; echo $d`,
+      `true | cat & echo "\${x:-$'"'}"; echo $d`,
+      // bash reads the text of a process substitution again, and runs no command of the line:
+      // "unexpected EOF while looking for matching `}'".
+      `cat <(echo "\${x:-$'"'}"); echo $d`,
+      `echo "\${x+$'"'}" $d`,
+      `echo "\${x=$'"'}" $d`,
+      `echo "\${x?$'"'}" $d`,
+      `echo "\${x#\${u:-$'"'}}" $d`,
+      `echo "\${u:-a$'"'}" $d`,
+      `echo "\${u:-'a'$'"'}" $d`,
+      `echo "\${!y:-$'"'}" $d`,
+      `echo "\${y[0]:-$'"'}" $d`,
+      `echo "\${1:-$'"'}" $d`,
+      `echo "\${@:-$'"'}" $d`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+
+  it('reports a variable on the line after a line that bash refuses', () => {
+    // bash prints "bad substitution" for the refused line, and then `<a><b>` for `$d` on the
+    // other line.
+    expect(names(`echo "\${x:-$'"'}" $a\necho $d`)).toEqual(['$d'])
+    expect(names(`echo $d\necho "\${x:-$'"'}" $a`)).toEqual(['$d'])
+    expect(names(`echo "\${x:-$'"'}"\necho "$d"`)).toEqual([])
+    // The reader stops at its depth limit on the refused line. It fails closed for the rest.
+    const deep = `${'"$(echo '.repeat(52)}x${')"'.repeat(52)}`
+    expect(names(`echo "\${x:-$'"'}" ${deep}\necho $d`)).toEqual(['$d'])
+    // The same at level 100 of `$(`, for a backtick pair and a `${ cmd; }` past the limit.
+    const level = (inner: string) => `echo ${'$(echo '.repeat(100)}${inner}${')'.repeat(100)}`
+    expect(names(level(`echo "\${x:-$'"'}" \`echo $d\``))).toEqual(['$d'])
+    expect(names(level(`echo "\${x:-$'"'}" "\${ echo $d; }"`))).toEqual(['$d'])
+  })
+
+  it('reports a variable in a command that bash runs beside a refused command', () => {
+    // bash prints "bad substitution", and `<a><b>` for `$d`. It runs a command before the refused
+    // command. A subshell stops at the error, and bash goes on after it. A command before `&` or
+    // in a pipeline is a subshell. bash runs the command of a here-document before the next line.
+    for (const text of [
+      `echo $d; echo "\${x:-$'"'}"`,
+      `echo $d && echo "\${x:-$'"'}"`,
+      `echo $d | echo "\${x:-$'"'}"`,
+      `echo "\${x:-$'"'}" | echo $d`,
+      `true | echo "\${x:-$'"'}"; echo $d`,
+      `true |& echo "\${x:-$'"'}"; echo $d`,
+      `echo "\${x:-$'"'}" & echo $d`,
+      `(echo "\${x:-$'"'}"); echo $d`,
+      `(echo "\${x:-$'"'}"; echo $a); echo $d`,
+      `cat <<EOF\n$(echo $d)\nEOF\necho "\${x:-$'"'}"`,
+      `cat <<EOF; echo "\${x:-$'"'}" $a\n$(echo $d)\nEOF`,
+    ]) {
+      expect(names(text), text).toEqual(['$d'])
+    }
+  })
+
+  it('is silent for a quote with no end, because bash runs no part of the text', () => {
+    // bash prints "unexpected EOF while looking for matching `''" for each line. A quote with no
+    // end hides a later substitution and a later line too.
+    for (const text of [
+      `echo "\${x:-'a}" $d`,
+      `echo "\${x:-'a}" $(echo $d)`,
+      `echo "\${x:-$'a}" $(echo $d)`,
+      `echo "\${x:-$'a} $(echo $d)`,
+      `echo "\${x:-'a}"\necho $d`,
+    ]) {
+      expect(names(text), text).toEqual([])
+    }
+  })
+})
+
 describe(`${name}: rm on a variable`, () => {
   it('reports rm with a recursive flag on an unquoted variable', () => {
     for (const text of [

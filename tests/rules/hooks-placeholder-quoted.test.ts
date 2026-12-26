@@ -97,6 +97,14 @@ describe(`${name}: an unquoted placeholder`, () => {
     expect(run(`echo \${x:-"a #b ${P}"}`)).toEqual([])
   })
 
+  it(`finds the end of a $( after a quote in a "\${...}" expansion (#1269)`, () => {
+    // With the path `/p/a b`, bash 5.3.9 prints `[[''][</p/a><b/x>]]`. The `'` pair in the
+    // expansion holds the `"`, so the `$(cat` is out of quotes in the outer `$(`.
+    expect(run(`echo "$(echo "\${x:-'"'}" $(cat $CLAUDE_PROJECT_DIR/x))"`)).toEqual(['unquoted'])
+    // bash 5.3.9 prints `[[''][/p/a b/x]]`.
+    expect(run(`echo "$(echo "\${x:-'"'}" "$CLAUDE_PROJECT_DIR/x")"`)).toEqual([])
+  })
+
   it('is silent for a placeholder in a comment, which bash does not run', () => {
     // bash 5.3 prints `hi`, and an empty line.
     expect(run(`echo hi # ${P}`)).toEqual([])
