@@ -53,6 +53,13 @@ string.
   The value of an assignment, as in `"${| REPLY=$X; }"`, does not split. Out of quotes, bash splits
   the result of `${| cmd; }`, the value of `REPLY`. So `echo ${| REPLY=$X; }` gets a report, and the
   message names `${| cmd; }`. The skips for an assignment value and a `[[ ]]` test apply to it too.
+  The scan also skips the word after `case` and the patterns of each item, as in `case $X in $Y)`.
+  bash splits neither. A variable in the commands of an item gets a report. The scan skips the
+  body of a here-document (`<<EOF` or `<<-EOF`), where bash splits no word. With an unquoted
+  delimiter, bash runs each substitution in the body. So `$(printf '%s' $X)` in the body gets a
+  report. With a quoted delimiter (`<<'EOF'`, `<<"EOF"` or `<<\EOF`), bash expands nothing in the
+  body. bash 5.3 does not split a here-string (`<<<$X`) either, but the rule keeps its report
+  there.
 - `destructive`: `rm` with a recursive flag (`-r`, `-R`, `-rf`, `--recursive`) and an operand that holds a variable
   when the text has the variable name outside quotes, or the variable gets its value from hook input. The variable can also be a positional parameter, `$@` or `$*`, as in `rm -rf $1` and `rm -rf ${1}`. The rule matches the variable by its name, and not by where it is in the text. The rule does not follow the indirection. It treats `${!X}` as the name `X`. A name in a nested expansion counts too, as `Y` in `"${X:-$Y}"` and `"${X:-${Y}}"`. A variable holds hook input when the text
   assigns it from `$(...)` with `jq` or `cat`, or reads it with `read`. The rule also reads `rm` in a bash 5.3
