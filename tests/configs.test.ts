@@ -456,6 +456,13 @@ const noSkillsDir = JSON.stringify({
   strictKnownMarketplaces: [{ source: 'github', repo: 'acme/*' }],
 })
 const withSkillsDir = JSON.stringify({ strictKnownMarketplaces: [skillsDir] })
+// A managed marketplace that the allowlist of the same file does not match.
+const refusedMarketplace = JSON.stringify({
+  strictKnownMarketplaces: [skillsDir],
+  extraKnownMarketplaces: {
+    acme: { source: { source: 'directory', path: '/opt/acme/marketplace' } },
+  },
+})
 // A rule file that sets a scope.
 const SCOPED_RULE = '---\npaths:\n  - "src/**/*.ts"\n---\n# Rule\n'
 // A file of 201 lines, one over the limit of the line rules.
@@ -1591,6 +1598,22 @@ const TREE: Record<string, string> = {
   'packages/sd/.vscode/settings.json': noSkillsDir,
   'packages/sd2/managed-settings.json': noSkillsDir,
   'packages/sd2/managed-settings.d/10-a.json': withSkillsDir,
+  // `settings-extra-known-marketplaces-not-allowed` reads the merged managed source. The list of
+  // `managed-settings.json` refuses the marketplace of each file. A hidden drop-in, a file of
+  // another extension, a nested directory and another settings file hold the same pair, and the
+  // rule does not read them. In `packages/na2`, a drop-in allows the marketplace.
+  'packages/na/managed-settings.json': refusedMarketplace,
+  'packages/na/managed-settings.d/10-a.json': JSON.stringify({
+    extraKnownMarketplaces: { tools: { source: { source: 'github', repo: 'acme/tools' } } },
+  }),
+  'packages/na/managed-settings.d/.20-hidden.json': refusedMarketplace,
+  'packages/na/managed-settings.d/30-b.txt': refusedMarketplace,
+  'packages/na/managed-settings.d/sub/40-c.json': refusedMarketplace,
+  'packages/na/.vscode/settings.json': refusedMarketplace,
+  'packages/na2/managed-settings.json': refusedMarketplace,
+  'packages/na2/managed-settings.d/10-a.json': JSON.stringify({
+    strictKnownMarketplaces: [{ source: 'directory', path: '/opt/acme/marketplace' }],
+  }),
   // `claude-md-agents-md-variant`: the variants that Claude Code never reads, and a Markdown file
   // below `.agents/`. The same text where Claude Code reads it or where no rule reads it.
   'packages/av/AGENTS.local.md': '# Notes\n',
@@ -3245,6 +3268,7 @@ const MARKET_SETTINGS_RULES = [
     severity: 'warn',
   },
   { name: 'settings-strict-known-marketplaces-skills-dir', files: MANAGED_FILES, severity: 'warn' },
+  { name: 'settings-extra-known-marketplaces-not-allowed', files: MANAGED_FILES, severity: 'warn' },
 ] as const
 const MARKET_SETTINGS_OFF_RULES = MARKET_SETTINGS_RULES.filter(
   ({ severity }) => severity === 'off',
@@ -4564,6 +4588,11 @@ const EXPECTED = [
   'packages/sd/managed-settings.json: claude/settings-strict-known-marketplaces-skills-dir@1',
   'packages/sd/managed-settings.d/10-a.json: claude/settings-strict-known-marketplaces-skills-dir@1',
   'packages/sd/managed-settings.d/.20-hidden.json: claude/settings-managed-file@2',
+  // `settings-extra-known-marketplaces-not-allowed` reads the merged managed source. `packages/na2`
+  // allows the marketplace in a drop-in, and is silent.
+  'packages/na/managed-settings.json: claude/settings-extra-known-marketplaces-not-allowed@1',
+  'packages/na/managed-settings.d/10-a.json: claude/settings-extra-known-marketplaces-not-allowed@1',
+  'packages/na/managed-settings.d/.20-hidden.json: claude/settings-managed-file@2',
   // `claude-md-agents-md-variant` reads the two variant names and Markdown below `.agents/`.
   'packages/av/AGENTS.local.md: claude/claude-md-agents-md-variant@2',
   'packages/av/AGENTS.override.md: claude/claude-md-agents-md-variant@2',

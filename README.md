@@ -398,6 +398,7 @@ default if it has one.
 | [settings-marketplace-key-alias](docs/rules/settings-marketplace-key-alias.md)                                         | Write extraKnownMarketplaces and strictKnownMarketplaces, not their aliases additionalMarketplaces and allowedMarketplaces |       | ✅ 🔒 |     |
 | [settings-marketplace-skip-lfs](docs/rules/settings-marketplace-skip-lfs.md)                                           | Remove skipLfs from a marketplace source, because Claude Code ignores it                                                   |       | ✅ 🔒 |     |
 | [settings-strict-known-marketplaces-skills-dir](docs/rules/settings-strict-known-marketplaces-skills-dir.md)           | Add the skills-dir source to a strictKnownMarketplaces allowlist                                                           |       | ✅ 🔒 |     |
+| [settings-extra-known-marketplaces-not-allowed](docs/rules/settings-extra-known-marketplaces-not-allowed.md)           | Allow each managed extraKnownMarketplaces source in the strictKnownMarketplaces list                                       |       | ✅ 🔒 |     |
 
 ### CLAUDE.md, rules and memory
 
